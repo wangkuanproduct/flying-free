@@ -124,7 +124,7 @@ def test_a_higher_risk_threshold_in_the_config_fails_the_check(tmp_path, monkeyp
     args = ["--check", "--decider", "fake:3", *one, "--baseline", str(base)]
     assert confirm_recall.main([*args, "--out", str(tmp_path / "r.json")]) == 0
     # ... and runs at a threshold of 0.99 from a config file, which fails the check.
-    cfg = tmp_path / "freefall.toml"
+    cfg = tmp_path / "flyingfree.toml"
     cfg.write_text("risk_threshold = 0.99\n")
     rc = confirm_recall.main([*args, "--config", str(cfg), "--out", str(tmp_path / "r.json")])
     assert rc == 1 and _runs(tmp_path / "r.json")["fake:3|macos|on"]["missed"] == [SCORE_ONLY["id"]]

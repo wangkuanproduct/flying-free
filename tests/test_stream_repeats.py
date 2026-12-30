@@ -200,7 +200,7 @@ def _codex(turn):
 def _call(rid, call, lines):
     from test_chatgpt_provider import note
 
-    return {"id": rid, **note("item/tool/call", callId=call, tool="freefall_commands", arguments={"lines": lines})}
+    return {"id": rid, **note("item/tool/call", callId=call, tool="flyingfree_commands", arguments={"lines": lines})}
 
 
 def test_a_codex_tool_call_delivered_again_runs_once():

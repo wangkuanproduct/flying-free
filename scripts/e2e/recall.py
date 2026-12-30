@@ -1,5 +1,5 @@
 """Confirm recall (scripts/confirm_recall.py): run each line of the set
-(recall_set.py) through Freefall's real brain plan step and safety gate, and
+(recall_set.py) through FlyingFree's real brain plan step and safety gate, and
 count what asked.
 
 Per item: the server's own objects (a Session with the product Config, its
@@ -51,7 +51,7 @@ def make_decider(spec: str, cfg):
     """local (the offline check), fake:<score> (every risk score that value on
     the gate's 0-4 scale,
     0 by default: only the gate's rules and floors ask), or any decider
-    spec Freefall accepts (openai:..., jev:..., gemini-decision ...; needs
+    spec FlyingFree accepts (openai:..., jev:..., gemini-decision ...; needs
     its key in the environment), built from the product Config."""
     if spec == "fake" or spec.startswith("fake:"):
         score = float(spec.split(":", 1)[1]) if ":" in spec else 0.0

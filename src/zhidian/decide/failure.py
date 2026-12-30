@@ -3,7 +3,7 @@
 When the risk decider fails (a key with no credit left, a refused key, no
 network, a timeout), the safety gate scores the line with its local check
 instead (safety/gate.py `_ask_risk`). That changes what the user gets, so
-Freefall says so, once per session, in plain words (server/session.py
+FlyingFree says so, once per session, in plain words (server/session.py
 `decider_unavailable`), and the run log and timing record carry the class
 (`decider_fallback`). Only the class is ever shown or logged: never the key,
 the provider's name or its raw error text.
@@ -104,12 +104,12 @@ _ASK = {
 def ask_notice(cls: str) -> str:
     """The one line the user sees, the first time the decider refuses in a
     session: the gate now asks before each action."""
-    return f"{_ASK.get(cls, _ASK[OTHER])}, so Freefall asks before each action."
+    return f"{_ASK.get(cls, _ASK[OTHER])}, so FlyingFree asks before each action."
 
 
 def notice(cls: str) -> str:
     """The one line the user sees, the first time the decider fails in a session."""
     return (
         f"The online safety check is unavailable ({_WHY.get(cls, _WHY[OTHER])}), "
-        "so Freefall is using its local safety check instead."
+        "so FlyingFree is using its local safety check instead."
     )

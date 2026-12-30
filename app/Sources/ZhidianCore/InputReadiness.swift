@@ -1,12 +1,12 @@
 import Foundation
 
-/// What stops a typed or spoken request before Freefall can act on it,
+/// What stops a typed or spoken request before FlyingFree can act on it,
 /// checked when the request is made, so a missing permission is named in the
 /// answer card instead of the request going nowhere.
 ///
 /// The usual case is an install done by someone else (or by an AI agent in a
-/// terminal): the permissions end up on the terminal, not on Freefall.app,
-/// and Freefall "does not take input". Each problem says it is Freefall that
+/// terminal): the permissions end up on the terminal, not on FlyingFree.app,
+/// and FlyingFree "does not take input". Each problem says it is FlyingFree that
 /// needs the switch, where the switch is, and what to do after.
 public enum InputReadiness {
     public enum Input: Sendable { case typed, spoken }
@@ -58,7 +58,7 @@ public enum InputReadiness {
     }
 
     public struct Problem: Equatable, Sendable {
-        /// Stable name, also written to the status file `freefall-client doctor` reads.
+        /// Stable name, also written to the status file `flyingfree-client doctor` reads.
         public let id: String
         /// Short, for the companion (40 characters at most).
         public let short: String
@@ -69,25 +69,25 @@ public enum InputReadiness {
     static let settings = L10n.tr("System Settings > Privacy & Security")
 
     public static func screenRecording() -> Problem {
-        Problem(id: "screen-recording", short: L10n.tr("Allow Screen Recording for Freefall"),
-                full: L10n.tr("Freefall cannot see the screen: Screen Recording is off for Freefall. Open @1 > ", "\(settings)")
-                    + L10n.tr("Screen & System Audio Recording, turn on Freefall (not your terminal), then quit and reopen Freefall. ")
-                    + L10n.tr("If it is already on, remove Freefall with - and add this copy with +."))
+        Problem(id: "screen-recording", short: L10n.tr("Allow Screen Recording for FlyingFree"),
+                full: L10n.tr("FlyingFree cannot see the screen: Screen Recording is off for FlyingFree. Open @1 > ", "\(settings)")
+                    + L10n.tr("Screen & System Audio Recording, turn on FlyingFree (not your terminal), then quit and reopen FlyingFree. ")
+                    + L10n.tr("If it is already on, remove FlyingFree with - and add this copy with +."))
     }
 
     /// Settings note for a switch that is on in System Settings but does not
-    /// hold for this copy of Freefall: macOS keeps the grant of an older build
+    /// hold for this copy of FlyingFree: macOS keeps the grant of an older build
     /// (an update or a rebuild changes the signature). Nil when nothing is off.
-    /// `page` is the page that lists Freefall: Device Control and Data Access
+    /// `page` is the page that lists FlyingFree: Device Control and Data Access
     /// on macOS 27.0 to 27.2 (public #1582, #1595).
     public static func staleGrantNote(_ p: Permissions, page: String = ControlPermission.page()) -> String? {
         var off: [String] = []
         if !p.screenRecordingWorks { off.append(L10n.tr("Screen Recording")) }
         if !p.accessibility { off.append(page) }
         guard !off.isEmpty else { return nil }
-        return L10n.tr("Already on for Freefall in System Settings? macOS can keep the entry of an older copy after an ")
-            + L10n.tr("update or a rebuild. In @1, select Freefall, remove it with -, ", "\(off.joined(separator: " and "))")
-            + L10n.tr("add this copy with +, then quit and reopen Freefall.")
+        return L10n.tr("Already on for FlyingFree in System Settings? macOS can keep the entry of an older copy after an ")
+            + L10n.tr("update or a rebuild. In @1, select FlyingFree, remove it with -, ", "\(off.joined(separator: " and "))")
+            + L10n.tr("add this copy with +, then quit and reopen FlyingFree.")
     }
 
     /// `page` is where the switch is: on macOS 27.0 to 27.2 the permission is
@@ -96,10 +96,10 @@ public enum InputReadiness {
     public static func accessibility(controlName: String = ControlPermission.name(),
                                      page: String = ControlPermission.page()) -> Problem {
         Problem(id: "accessibility",
-                short: controlName == L10n.tr("Accessibility") ? L10n.tr("Allow Accessibility for Freefall") : L10n.tr("Allow Freefall in Protection Override"),
-                full: L10n.tr("Freefall cannot read or use other apps: @1 is off for Freefall, so no screen is sent ", "\(controlName)")
-                    + L10n.tr("and nothing is clicked or typed. Open @1 > @2, turn on Freefall ", "\(settings)", "\(page)")
-                    + L10n.tr("(not your terminal). If it is already on, turn it off and on again, or remove Freefall with - ")
+                short: controlName == L10n.tr("Accessibility") ? L10n.tr("Allow Accessibility for FlyingFree") : L10n.tr("Allow FlyingFree in Protection Override"),
+                full: L10n.tr("FlyingFree cannot read or use other apps: @1 is off for FlyingFree, so no screen is sent ", "\(controlName)")
+                    + L10n.tr("and nothing is clicked or typed. Open @1 > @2, turn on FlyingFree ", "\(settings)", "\(page)")
+                    + L10n.tr("(not your terminal). If it is already on, turn it off and on again, or remove FlyingFree with - ")
                     + L10n.tr("and add this copy with +."))
     }
 
@@ -108,12 +108,12 @@ public enum InputReadiness {
         case .allowed, .notAsked:
             return nil  // not asked yet: starting the mic asks macOS
         case .denied:
-            return Problem(id: "microphone", short: L10n.tr("Allow the microphone for Freefall"),
-                           full: L10n.tr("Freefall cannot hear you: the microphone is off for Freefall. Open @1 > ", "\(settings)")
-                               + L10n.tr("Microphone and turn on Freefall, or type your request instead."))
+            return Problem(id: "microphone", short: L10n.tr("Allow the microphone for FlyingFree"),
+                           full: L10n.tr("FlyingFree cannot hear you: the microphone is off for FlyingFree. Open @1 > ", "\(settings)")
+                               + L10n.tr("Microphone and turn on FlyingFree, or type your request instead."))
         case .restricted:
             return Problem(id: "microphone", short: L10n.tr("The microphone is blocked here"),
-                           full: L10n.tr("Freefall cannot hear you: the microphone is restricted on this Mac (by a profile ")
+                           full: L10n.tr("FlyingFree cannot hear you: the microphone is restricted on this Mac (by a profile ")
                                + L10n.tr("or Screen Time). Type your request instead."))
         }
     }
@@ -123,9 +123,9 @@ public enum InputReadiness {
     /// Monitoring, so they refuse to start (public #2862, #2379).
     public static func inputMonitoring() -> Problem {
         Problem(id: "input-monitoring", short: L10n.tr("Allow Input Monitoring for Drive"),
-                full: driveNeedsInputMonitoring + L10n.tr(": Freefall must notice when you touch the mouse or keyboard, to stop ")
-                    + L10n.tr("at once. Open @1 > Input Monitoring, turn on Freefall (not your terminal), then quit and ", "\(settings)")
-                    + L10n.tr("reopen Freefall. Background mode works without it."))
+                full: driveNeedsInputMonitoring + L10n.tr(": FlyingFree must notice when you touch the mouse or keyboard, to stop ")
+                    + L10n.tr("at once. Open @1 > Input Monitoring, turn on FlyingFree (not your terminal), then quit and ", "\(settings)")
+                    + L10n.tr("reopen FlyingFree. Background mode works without it."))
     }
 
     /// The reason a Drive session gives when its input tap cannot start.
@@ -153,11 +153,11 @@ public enum InputReadiness {
         problems(p, for: input, driveOrLive: driveOrLive, controlName: controlName, page: page).first
     }
 
-    // MARK: - Status file for `freefall-client doctor`
+    // MARK: - Status file for `flyingfree-client doctor`
 
-    /// What the app found, written to Application Support so `freefall-client doctor`
+    /// What the app found, written to Application Support so `flyingfree-client doctor`
     /// (run in a terminal, whose own permissions are a different app's) can
-    /// say what Freefall.app itself is missing. No keys, no text, no paths
+    /// say what FlyingFree.app itself is missing. No keys, no text, no paths
     /// other than the app's own.
     public struct Status: Codable, Equatable, Sendable {
         public var version = 1
@@ -202,7 +202,7 @@ public enum InputReadiness {
     }
 
     public static func statusURL(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
-        home.appendingPathComponent("Library/Application Support/Freefall/readiness.json")
+        home.appendingPathComponent("Library/Application Support/FlyingFree/readiness.json")
     }
 
     /// Writes the status, readable by this user only. Never throws: a status

@@ -2,7 +2,7 @@
 # Verify an installed copy after ejecting the source volume. Do not touch /Applications.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
-DMG="${1:-$ROOT/dist/Freefall.dmg}"
+DMG="${1:-$ROOT/dist/FlyingFree.dmg}"
 work="$(mktemp -d /private/tmp/flying-free.XXXXXXXX)"
 mount="$work/volume"
 app="$work/Flying Free.app"
@@ -17,7 +17,7 @@ codesign --verify --strict --deep "$app"
 cd "$work"
 for run in 1 2; do
     env -i HOME="$work/home" USER="${USER:-}" LOGNAME="${LOGNAME:-}" PATH=/bin:/sbin \
-      "$app/Contents/MacOS/Freefall" --self-test "$out/$run" >"$out/$run.log" 2>&1
+      "$app/Contents/MacOS/FlyingFree" --self-test "$out/$run" >"$out/$run.log" 2>&1
     field() { plutil -extract "$1" raw -o - "$out/$run/result.json"; }
     test "$(field ok)" = true
     test "$(field provider_spec)" = fake:demo

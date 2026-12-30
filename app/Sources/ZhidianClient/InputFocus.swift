@@ -106,7 +106,7 @@ struct FocusedInput {
 
 /// What reading keyboard focus gave.
 enum FocusRead {
-    /// The app does not answer Accessibility (or Freefall is not trusted).
+    /// The app does not answer Accessibility (or FlyingFree is not trusted).
     case unreadable
     /// The app answered: nothing has keyboard focus.
     case nothing

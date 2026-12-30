@@ -10,9 +10,9 @@ struct CommandPanelRoot: View {
 }
 
 /// The floating command box's window: a non-activating panel, as Spotlight
-/// uses. It becomes the key window without making Freefall the active app,
+/// uses. It becomes the key window without making FlyingFree the active app,
 /// so the app the user was in stays in front. With VS Code in front, the box
-/// used to activate Freefall, VS Code took the front back within 0.4 s, the
+/// used to activate FlyingFree, VS Code took the front back within 0.4 s, the
 /// box never got the keyboard and the typed request went into VS Code.
 /// `.nonactivatingPanel` is set at creation: AppKit does not apply it fully
 /// when added to the style mask later.
@@ -35,7 +35,7 @@ final class CommandBoxPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
 
-    /// Input Freefall posted itself never reaches the box: the agent cannot
+    /// Input FlyingFree posted itself never reaches the box: the agent cannot
     /// type into it, press its gear or switch the mode (a Drive run clicked
     /// the box twice and switched to Dry-run). A user's input goes through.
     override func sendEvent(_ event: NSEvent) {
@@ -85,14 +85,14 @@ final class CommandPanelFit {
         let p = CommandBoxPanel.make(size: host.view.frame.size)
         p.contentViewController = host
         p.setContentSize(host.view.frame.size)
-        p.title = L10n.tr("Freefall")
+        p.title = L10n.tr("FlyingFree")
         p.titleVisibility = .hidden
         p.titlebarAppearsTransparent = true
         p.level = .floating
         p.hidesOnDeactivate = false
         p.isReleasedWhenClosed = false
         p.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        p.setAccessibilityLabel(L10n.tr("Freefall command box"))
+        p.setAccessibilityLabel(L10n.tr("FlyingFree command box"))
         p.setFrameOrigin(CommandBox.floatingOrigin(size: p.frame.size, visibleFrame: initial))
         panel = p
         let check: @Sendable (Notification) -> Void = { [weak self] _ in

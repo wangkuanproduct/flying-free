@@ -1,5 +1,5 @@
 """Live model catalogs (OpenRouter, Vercel AI Gateway) filtered to models that
-can drive Freefall: they take images and call tools.
+can drive FlyingFree: they take images and call tools.
 
 The catalog request is a plain GET of the public model list: no key, no
 cookie, no prompt, no screen. It goes to the same host as the provider
@@ -11,8 +11,8 @@ left while a cache exists, the cache is used whatever its age and its date
 is shown.
 
 `tested_models.json` (committed next to this file) lists the models that
-passed the Freefall benchmark; they are marked "tested with
-Freefall".
+passed the FlyingFree benchmark; they are marked "tested with
+FlyingFree".
 """
 
 from __future__ import annotations

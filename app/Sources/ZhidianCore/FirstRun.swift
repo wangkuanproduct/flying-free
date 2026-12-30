@@ -6,39 +6,39 @@ import Foundation
 /// pages, switched their rows and asked why the Mac password was needed
 /// (docs/onboarding.md, Permissions).
 public enum PermissionPrompt {
-    /// Every row: the switch to turn on is Freefall's, the rest of the list is not ours.
-    public static let onlyFreefall = L10n.tr("Turn on only the switch next to Freefall. Leave the other apps in the list as they are.")
+    /// Every row: the switch to turn on is FlyingFree's, the rest of the list is not ours.
+    public static let onlyFlyingFree = L10n.tr("Turn on only the switch next to FlyingFree. Leave the other apps in the list as they are.")
 
     /// macOS asks for the Mac's password (or Touch ID) to change a privacy switch.
-    public static let password = L10n.tr("macOS may ask for your Mac password to change the switch. That goes to macOS, never to Freefall.")
+    public static let password = L10n.tr("macOS may ask for your Mac password to change the switch. That goes to macOS, never to FlyingFree.")
 
     /// An open macOS alert was brought to the front instead of asking again.
     public static let answerOpenAlert = L10n.tr("A macOS alert was waiting behind your windows and is in front now. ")
         + L10n.tr("Answer it (Open System Settings, or Deny), then click this button again.")
     // The command box closes when it brings the alert forward, since it floats above it.
 
-    /// When Freefall is not in the list on the page that opened.
-    public static let notListed = L10n.tr("Freefall not in the list? Click + under the list and pick Freefall in Applications, ")
-        + L10n.tr("or drag Freefall in from the Finder window that Show in Finder opens.")
+    /// When FlyingFree is not in the list on the page that opened.
+    public static let notListed = L10n.tr("FlyingFree not in the list? Click + under the list and pick FlyingFree in Applications, ")
+        + L10n.tr("or drag FlyingFree in from the Finder window that Show in Finder opens.")
 
     /// What happens after the click, in order, for `p`.
     public static func steps(_ p: OnboardingPermission) -> String {
         switch p {
         case .accessibility:
-            return L10n.tr("macOS shows an alert first: click Open System Settings. ") + onlyFreefall + " " + password
-                + L10n.tr(" Freefall comes back here by itself.")
+            return L10n.tr("macOS shows an alert first: click Open System Settings. ") + onlyFlyingFree + " " + password
+                + L10n.tr(" FlyingFree comes back here by itself.")
         case .screenRecording:
-            return L10n.tr("System Settings opens on Screen & System Audio Recording. ") + onlyFreefall + " " + password
-                + L10n.tr(" macOS then asks to quit and reopen Freefall: click Quit & Reopen, setup comes back here.")
+            return L10n.tr("System Settings opens on Screen & System Audio Recording. ") + onlyFlyingFree + " " + password
+                + L10n.tr(" macOS then asks to quit and reopen FlyingFree: click Quit & Reopen, setup comes back here.")
         case .microphone:
             return L10n.tr("macOS asks once in its own alert: click Allow. Nothing is recorded until you hold the talk keys.")
         case .inputMonitoring:
-            return L10n.tr("System Settings opens on Input Monitoring. ") + onlyFreefall + " " + password
-                + L10n.tr(" Freefall comes back here by itself.")
+            return L10n.tr("System Settings opens on Input Monitoring. ") + onlyFlyingFree + " " + password
+                + L10n.tr(" FlyingFree comes back here by itself.")
         }
     }
 
-    /// Rows whose grant macOS applies at once, so Freefall can come back to
+    /// Rows whose grant macOS applies at once, so FlyingFree can come back to
     /// the front by itself. Screen Recording is not one: macOS shows its own
     /// Quit & Reopen sheet in System Settings, and coming forward would hide it.
     public static func returnsByItself(_ p: OnboardingPermission) -> Bool {
@@ -49,19 +49,19 @@ public enum PermissionPrompt {
 /// One way to each permission page. macOS shows Accessibility and Screen
 /// Recording alerts from one helper; while one of its alerts is open, a new
 /// Screen Recording request shows nothing and System Settings never lists
-/// Freefall (seen on a test Mac, macOS 26.6: docs/onboarding.md). Freefall
+/// FlyingFree (seen on a test Mac, macOS 26.6: docs/onboarding.md). FlyingFree
 /// used to put up the alert and open System Settings at once; the user
 /// answered in System Settings and the alert stayed open behind it, so the
 /// next permission could not be granted. Now the alert's own Open System
-/// Settings button opens the page, and Freefall opens it only when no alert came.
+/// Settings button opens the page, and FlyingFree opens it only when no alert came.
 public enum PermissionAsk {
-    /// How long macOS gets to put its alert up before Freefall opens the page itself.
+    /// How long macOS gets to put its alert up before FlyingFree opens the page itself.
     public static let alertWait: Duration = .milliseconds(1200)
 
     public enum Outcome: Equatable, Sendable {
         /// macOS showed its alert; its Open System Settings button opens the page.
         case alertShown
-        /// Freefall opened the page itself (already allowed, or no alert came).
+        /// FlyingFree opened the page itself (already allowed, or no alert came).
         case openedPage
         /// A macOS permission alert was already open (often behind other
         /// windows); it was brought to the front and nothing was asked, since
@@ -74,10 +74,10 @@ public enum PermissionAsk {
     /// `bringOpenAlertForward` brings an already open macOS permission
     /// alert to the front and says whether there was one. On macOS 26 even a
     /// plain `AXIsProcessTrusted()` from an app never asked before puts up the
-    /// Accessibility alert, so one is often waiting from Freefall's start.
+    /// Accessibility alert, so one is often waiting from FlyingFree's start.
     /// `request` asks macOS (it may show its alert); after `wait`,
-    /// `alertShown` says whether an alert took the front (Freefall is no
-    /// longer the active app). Freefall opens the page itself only when none
+    /// `alertShown` says whether an alert took the front (FlyingFree is no
+    /// longer the active app). FlyingFree opens the page itself only when none
     /// did, or when the permission is already allowed.
     @discardableResult
     public static func ask(alreadyAllowed: Bool, bringOpenAlertForward: () -> Bool = { false }, request: () -> Void,
@@ -89,8 +89,8 @@ public enum PermissionAsk {
         if bringOpenAlertForward() { return .answerOpenAlertFirst }
         request()
         do { try await wait() } catch { return .cancelled }
-        // The alert can come up late, and with Freefall still the active app
-        // (test Mac log: Freefall opened the page while the Accessibility alert
+        // The alert can come up late, and with FlyingFree still the active app
+        // (test Mac log: FlyingFree opened the page while the Accessibility alert
         // came up, and that alert then stayed open). Look a few more times
         // before opening the page as the only way in.
         var shown = alertShown()
@@ -120,10 +120,10 @@ public enum PermissionAsk {
         return .openedPage
     }
 
-    /// How long Freefall waits for the alert to be answered (polls of `poll`).
+    /// How long FlyingFree waits for the alert to be answered (polls of `poll`).
     public static let alertAnswerPolls = 120
 
-    /// Extra looks for a late alert after `alertWait`, before Freefall opens the page itself.
+    /// Extra looks for a late alert after `alertWait`, before FlyingFree opens the page itself.
     public static let alertLatePolls = 4
 
     /// After the alert is answered, the page opens, and opens again while
@@ -145,7 +145,7 @@ public enum PermissionAsk {
     }
 }
 
-/// When Freefall may read its Accessibility grant (FreefallClient AXPermission.mayCheck):
+/// When FlyingFree may read its Accessibility grant (FlyingFreeClient AXPermission.mayCheck):
 /// once it has asked (its Accessibility button, `askedKey`), or on an install
 /// that finished setup before. A fresh install reads nothing at start, so no
 /// hidden Accessibility alert is open before the permissions page.
@@ -174,8 +174,8 @@ public enum PermissionAlertWindow {
 public enum PermissionReturn {
     /// True once: the row `awaiting` (the one whose button was clicked) went
     /// from off to on while another app is in front.
-    public static func bringBack(awaiting: OnboardingPermission?, before: [Bool], after: [Bool], freefallActive: Bool) -> Bool {
-        guard let p = awaiting, PermissionPrompt.returnsByItself(p), !freefallActive else { return false }
+    public static func bringBack(awaiting: OnboardingPermission?, before: [Bool], after: [Bool], flyingfreeActive: Bool) -> Bool {
+        guard let p = awaiting, PermissionPrompt.returnsByItself(p), !flyingfreeActive else { return false }
         let i = p.rawValue
         guard i < before.count, i < after.count else { return false }
         return !before[i] && after[i]
@@ -196,7 +196,7 @@ public enum FirstTask {
         if let open {
             return L10n.tr("Start a task: type it below and click Start, or press @1 in any app to open this box.", "\(open)")
         }
-        return L10n.tr("Start a task: type it below and click Start, or click Freefall in the menu bar. Hold @1 to say it.", "\(talk)")
+        return L10n.tr("Start a task: type it below and click Start, or click FlyingFree in the menu bar. Hold @1 to say it.", "\(talk)")
     }
 
     /// A first task refused for a missing permission: one line saying which,
@@ -215,7 +215,7 @@ public enum FirstTask {
         case "input-monitoring": (name, pane) = (L10n.tr("Input Monitoring"), "Privacy_ListenEvent")
         default: return nil
         }
-        return Fix(line: L10n.tr("Not started: @1 is off for Freefall. Turn it on, then click Start again.", "\(name)"),
+        return Fix(line: L10n.tr("Not started: @1 is off for FlyingFree. Turn it on, then click Start again.", "\(name)"),
                    button: L10n.tr("Open @1", "\(name)"), pane: pane)
     }
 
@@ -233,7 +233,7 @@ public enum FirstTask {
         switch state {
         case "done":
             if dryRun {
-                return L10n.tr("Done: @1 ran as a dry run. Freefall planned it and clicked nothing, so nothing opened. ", "\(name)")
+                return L10n.tr("Done: @1 ran as a dry run. FlyingFree planned it and clicked nothing, so nothing opened. ", "\(name)")
                     + L10n.tr("The Demo model always runs this way; pick a real model in Settings > Models to get work done.")
             }
             return L10n.tr("Done: @1 finished.", "\(name)")

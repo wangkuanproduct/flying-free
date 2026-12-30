@@ -5,8 +5,8 @@ import SwiftUI
 /// Transparent panel covering one screen at screen-saver level. Click-through
 /// everywhere except over a pill (stop, cancel, now): `OverlayController`
 /// turns mouse events on only while the pointer is over one. Never activates
-/// Freefall. `sharingType = .none` keeps it out of ScreenCaptureKit unless the
-/// user lets the model see Freefall.
+/// FlyingFree. `sharingType = .none` keeps it out of ScreenCaptureKit unless the
+/// user lets the model see FlyingFree.
 final class OverlayPanel: NSPanel {
     let displayID: CGDirectDisplayID
 
@@ -35,7 +35,7 @@ final class OverlayPanel: NSPanel {
     override var canBecomeKey: Bool { true }  // Esc on the confirmation pill
     override var canBecomeMain: Bool { false }
 
-    /// Input Freefall posted itself never reaches the pill: the agent cannot
+    /// Input FlyingFree posted itself never reaches the pill: the agent cannot
     /// answer its own question.
     override func sendEvent(_ event: NSEvent) {
         if Self.dropsInjected(event.type, event.cgEvent) { return }
@@ -298,7 +298,7 @@ struct PillContent: View {
                                 hovering: c.hoverStart != nil, armed: c.armed(at: time),
                                 onApprove: { model.answerConfirm(true, source: $0) },
                                 onCancel: { model.answerConfirm(false) })
-                        // Every move, so a move Freefall posts restarts the rest Now needs.
+                        // Every move, so a move FlyingFree posts restarts the rest Now needs.
                         .onContinuousHover { phase in
                             if case .active = phase { model.hoverConfirm(true) } else { model.hoverConfirm(false) }
                         }
@@ -375,13 +375,13 @@ public final class OverlayController {
         CATransaction.flush()
     }
 
-    /// Let the model see Freefall: include the overlay in screen capture.
+    /// Let the model see FlyingFree: include the overlay in screen capture.
     public func setVisibleToCapture(_ on: Bool) {
         visibleToCapture = on
         panels.forEach { $0.sharingType = on ? .readOnly : .none }
     }
 
-    /// True when the user lets the model see Freefall: then anything on the
+    /// True when the user lets the model see FlyingFree: then anything on the
     /// pill can reach the model through a frame.
     public private(set) var visibleToCapture = false
 
@@ -495,7 +495,7 @@ public final class OverlayController {
     /// the companion on, the whole pill, as before. With it off, only the
     /// capsule's Stop button, so an agent click next to it still lands; a
     /// confirmation takes its whole capsule (Approve and Cancel). A status
-    /// pill yields for a moment while Freefall clicks; a confirmation never.
+    /// pill yields for a moment while FlyingFree clicks; a confirmation never.
     static func clickRect(companionOn: Bool, confirmPending: Bool, yields: Bool,
                           pill: CGRect?, capsule: CGRect?, stop: CGRect?) -> CGRect? {
         if yields && !confirmPending { return nil }

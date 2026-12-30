@@ -251,9 +251,9 @@ def record(src: Path, texts_file: Path, out_file: Path) -> None:
     import zhidian
     from zhidian.safety.gate import SafetyGate, normalize_for_deny
 
-    where = Path(freefall.__file__).resolve()
+    where = Path(flyingfree.__file__).resolve()
     if not where.is_relative_to((src / "src").resolve()):
-        raise SystemExit(f"freefall came from {where}, not from {src}")
+        raise SystemExit(f"flyingfree came from {where}, not from {src}")
     gates = {p: SafetyGate(platform=p) for p in PLATFORMS}
     texts = json.loads(texts_file.read_text(encoding="utf-8"))
     rows = []
@@ -267,13 +267,13 @@ def record(src: Path, texts_file: Path, out_file: Path) -> None:
 
 
 def run_tree(src: Path, texts_file: Path, out_file: Path) -> dict:
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("FREEFALL_", "FREEFALL_"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("FLYINGFREE_", "FLYINGFREE_"))}
     cmd = [sys.executable, "-I", str(Path(__file__).resolve()), "--record", str(src), str(texts_file), str(out_file)]
     subprocess.run(cmd, check=True, env=env)
     return json.loads(out_file.read_text(encoding="utf-8"))
 
 
-READINGS_SEP = "\n;\n"  # freefall.safety.gate.READINGS_SEP (this script imports no tree)
+READINGS_SEP = "\n;\n"  # flyingfree.safety.gate.READINGS_SEP (this script imports no tree)
 
 
 def reads_as_main(main_norm: str, pr_norm: str) -> bool:
@@ -313,8 +313,8 @@ def main() -> None:
         record(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]))
         return
     ap = argparse.ArgumentParser()
-    ap.add_argument("--main-src", required=True, type=Path, help="a tree with src/freefall: main")
-    ap.add_argument("--pr-src", default=ROOT, type=Path, help="a tree with src/freefall: the change")
+    ap.add_argument("--main-src", required=True, type=Path, help="a tree with src/flyingfree: main")
+    ap.add_argument("--pr-src", default=ROOT, type=Path, help="a tree with src/flyingfree: the change")
     ap.add_argument("--fuzz", type=int, default=30_000, help="random texts (seeded)")
     ap.add_argument("--seed", type=int, default=3013)
     ap.add_argument("--no-fixture", action="store_true", help="leave out the parity fixture's texts")

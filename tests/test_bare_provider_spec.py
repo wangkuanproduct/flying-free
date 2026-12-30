@@ -1,4 +1,4 @@
-"""Public #2487: FREEFALL_PROVIDER=gemini (a vendor with no model) starts the
+"""Public #2487: FLYINGFREE_PROVIDER=gemini (a vendor with no model) starts the
 brain as if all were well, and then every request ends in
 `bad_event: Invalid event or busy session` and a client timeout.
 

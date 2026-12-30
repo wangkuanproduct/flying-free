@@ -1,20 +1,20 @@
-# Freefall: one-word entry points. Everything stays inside this folder (.venv, app/build).
+# FlyingFree: one-word entry points. Everything stays inside this folder (.venv, app/build).
 PY := .venv/bin/python
 CLI := $(PY) -m zhidian.cli
 
 .PHONY: app app-debug app-stable app-adhoc forget-signing brain-only open brain doctor demo dmg dmg-check test test-python test-swift clean help
 
 help:
-	@echo "make app         Python brain + Freefall.app in one go (scripts/install.sh), signed with a"
+	@echo "make app         Python brain + FlyingFree.app in one go (scripts/install.sh), signed with a"
 	@echo "                 stable identity so rebuilds keep macOS permissions (the build says which)"
 	@echo "make app-debug   same, with a faster debug build of the app"
 	@echo "make app-adhoc   same as make app, ad-hoc signed (permissions drop on each rebuild)"
 	@echo "make forget-signing  delete the local signing identity make app created (its own keychain)"
-	@echo "make open        open app/build/Freefall.app"
+	@echo "make open        open app/build/FlyingFree.app"
 	@echo "make doctor      check permissions, keys and models, with fixes in plain words"
 	@echo "make demo        safe dry run in the terminal with the scripted demo model (no key)"
 	@echo "make brain       run the brain on ws://127.0.0.1:8765 (the app starts one by itself)"
-	@echo "make dmg         dist/Freefall.dmg with the brain inside (scripts/build_dmg.sh)"
+	@echo "make dmg         dist/FlyingFree.dmg with the brain inside (scripts/build_dmg.sh)"
 	@echo "make dmg-check   mount it and prove the app runs its bundled brain (scripts/check_dmg.sh)"
 	@echo "make bench-speed end of speech to feedback, first action and written answer, offline (scripts/bench_speed.py)"
 	@echo "make bench-report  BENCHMARKS.md from the raw runs in benchmarks/ (scripts/bench_report.py)"
@@ -27,29 +27,29 @@ help:
 	@echo "make clean       remove .venv and build output"
 
 app:
-	FREEFALL_SIGNING=stable scripts/install.sh
+	FLYINGFREE_SIGNING=stable scripts/install.sh
 
 app-debug:
-	FREEFALL_SIGNING=stable scripts/install.sh --debug
+	FLYINGFREE_SIGNING=stable scripts/install.sh --debug
 
 # The old name: make app is stable now (public #831).
 app-stable: app
 
 app-adhoc:
-	FREEFALL_SIGNING=adhoc scripts/install.sh
+	FLYINGFREE_SIGNING=adhoc scripts/install.sh
 
 # Removes only what app/scripts/local-identity.sh made. macOS then asks for
 # the permissions again after the next build.
 forget-signing:
-	-security delete-keychain "$(HOME)/Library/Keychains/freefall-signing.keychain-db"
-	rm -f "$(HOME)/Library/Application Support/Freefall/signing-keychain.pass"
+	-security delete-keychain "$(HOME)/Library/Keychains/flyingfree-signing.keychain-db"
+	rm -f "$(HOME)/Library/Application Support/FlyingFree/signing-keychain.pass"
 	@echo "Removed the local signing identity. The next make app creates a new one, or use make app-adhoc."
 
 brain-only:
 	scripts/install.sh --brain
 
 open:
-	open app/build/Freefall.app
+	open app/build/FlyingFree.app
 
 $(PY):
 	scripts/install.sh --brain
@@ -112,8 +112,8 @@ test-brain: venv
 test-protocol: venv
 	$(PY) -m pytest -p no:cacheprovider tests/test_protocol_spec.py
 	app/scripts/test.sh --filter ProtocolSpecTests
-	cargo test --locked --manifest-path $(CLIENTS) -p freefall-client-core --test spec
-	cargo test --locked --manifest-path $(CLIENTS) -p freefall-protocol --test spec
+	cargo test --locked --manifest-path $(CLIENTS) -p flyingfree-client-core --test spec
+	cargo test --locked --manifest-path $(CLIENTS) -p flyingfree-protocol --test spec
 
 # The Rust brain's safety gate against the Python gate's verdicts
 # (the Rust brain plan, phase 1): the fixture still matches the Python gate,
@@ -125,19 +125,19 @@ test-protocol: venv
 # fixes land in Python first; the entries go when Rust is ported.
 test-gate-parity: venv
 	$(PY) -m pytest -p no:cacheprovider tests/test_gate_parity_fixture.py tests/test_config_parity_fixture.py
-	cargo test --locked --manifest-path $(CLIENTS) -p freefall-gate
-	cargo test --locked --release --manifest-path $(CLIENTS) -p freefall-gate --test backtracking
+	cargo test --locked --manifest-path $(CLIENTS) -p flyingfree-gate
+	cargo test --locked --release --manifest-path $(CLIENTS) -p flyingfree-gate --test backtracking
 
 # The Rust brain's line parser against the Python parser, the same way.
 test-lines-parity: venv
 	$(PY) -m pytest -p no:cacheprovider tests/test_lines_parity_fixture.py
-	cargo test --locked --manifest-path $(CLIENTS) -p freefall-pycompat -p freefall-lines
+	cargo test --locked --manifest-path $(CLIENTS) -p flyingfree-pycompat -p flyingfree-lines
 
 test-clients: venv
-	FREEFALL_PYTHON=$(abspath $(PY)) cargo test --locked --manifest-path $(CLIENTS)
+	FLYINGFREE_PYTHON=$(abspath $(PY)) cargo test --locked --manifest-path $(CLIENTS)
 
 test-windows:
-	cargo test --locked --manifest-path $(CLIENTS) -p freefall-windows
+	cargo test --locked --manifest-path $(CLIENTS) -p flyingfree-windows
 
 # The toolchain's own cargo and rustc, so a Homebrew Rust earlier on PATH is not used.
 check-windows:
@@ -146,19 +146,19 @@ check-windows:
 		--workspace --all-targets --target $(WINDOWS_TARGET)
 
 test-linux:
-	cargo test --locked --manifest-path $(CLIENTS) -p freefall-linux
+	cargo test --locked --manifest-path $(CLIENTS) -p flyingfree-linux
 
 check-linux:
 	$(RUSTUP) toolchain install $(RUST_TOOLCHAIN) --profile minimal --target $(LINUX_TARGET) --no-self-update
 	RUSTC="$$($(RUSTUP) which rustc --toolchain $(RUST_TOOLCHAIN))" CARGO_TARGET_DIR=clients/target/linux-check \
 		"$$($(RUSTUP) which cargo --toolchain $(RUST_TOOLCHAIN))" check --locked --manifest-path $(CLIENTS) \
-		-p freefall-linux -p freefall-client-core --target $(LINUX_TARGET) --tests
+		-p flyingfree-linux -p flyingfree-client-core --target $(LINUX_TARGET) --tests
 
 # Linux only: Xvfb, at-spi2-core and the GTK fixture (clients/linux/scripts/e2e.sh).
 e2e-linux: venv
-	FREEFALL_PYTHON=$(abspath $(PY)) clients/linux/scripts/e2e.sh
+	FLYINGFREE_PYTHON=$(abspath $(PY)) clients/linux/scripts/e2e.sh
 
-# Linux x86_64 only: builds .scratch/appimage/Freefall-x86_64.AppImage. Never publishes.
+# Linux x86_64 only: builds .scratch/appimage/FlyingFree-x86_64.AppImage. Never publishes.
 appimage-linux:
 	clients/linux/packaging/build-appimage.sh
 
@@ -166,7 +166,7 @@ appimage-linux:
 # its brain with the fake model and its client with fake capture, ok=true
 # (clients/linux/scripts/smoke-appimage.sh). Linux with Docker: a throwaway
 # Linux machine, never this Mac. DOCKER="sudo docker" where needed.
-APPIMAGE ?= .scratch/appimage/Freefall-x86_64.AppImage
+APPIMAGE ?= .scratch/appimage/FlyingFree-x86_64.AppImage
 DOCKER ?= docker
 # By digest: the tags move with every Ubuntu update.
 SMOKE_IMAGES := ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
@@ -174,9 +174,9 @@ smoke-linux:
 	@test -f "$(APPIMAGE)" || { echo "no $(APPIMAGE): make appimage-linux first, or pass APPIMAGE=<path>"; exit 2; }
 	@for img in $(SMOKE_IMAGES); do \
 		echo "== $$img"; \
-		$(DOCKER) run --rm -v "$(abspath $(APPIMAGE))":/ff/Freefall.AppImage:ro \
+		$(DOCKER) run --rm -v "$(abspath $(APPIMAGE))":/ff/FlyingFree.AppImage:ro \
 			-v "$(abspath clients/linux/scripts/smoke-appimage.sh)":/ff/smoke.sh:ro \
-			$$img sh /ff/smoke.sh /ff/Freefall.AppImage || exit 1; \
+			$$img sh /ff/smoke.sh /ff/FlyingFree.AppImage || exit 1; \
 	done
 
 test-macos:
@@ -272,12 +272,12 @@ ci-rust: venv
 	@if ! rustup target list --toolchain $(RUST_TOOLCHAIN) --installed | grep -qx $(WINDOWS_TARGET); then \
 		echo "missing: rustup target add $(WINDOWS_TARGET) --toolchain $(RUST_TOOLCHAIN)"; exit 1; fi
 	$(CARGO) clippy --locked --manifest-path $(CLIENTS) --workspace --all-targets --target $(WINDOWS_TARGET) -- -D warnings
-	FREEFALL_BACKTRACKING=$(BACKTRACKING) FREEFALL_PYTHON=$(abspath $(PY)) $(CARGO) test --locked --manifest-path $(CLIENTS)
+	FLYINGFREE_BACKTRACKING=$(BACKTRACKING) FLYINGFREE_PYTHON=$(abspath $(PY)) $(CARGO) test --locked --manifest-path $(CLIENTS)
 	@$(MAKE) --no-print-directory ci-backtracking
 
 # The timing guard alone, release build (debug builds skip it).
 ci-backtracking:
-	FREEFALL_BACKTRACKING=$(BACKTRACKING) $(CARGO) test --locked --release --manifest-path $(CLIENTS) -p freefall-gate --test backtracking
+	FLYINGFREE_BACKTRACKING=$(BACKTRACKING) $(CARGO) test --locked --release --manifest-path $(CLIENTS) -p flyingfree-gate --test backtracking
 
 # A bare @State attribute fails to build with the macOS 27 SDK under Command
 # Line Tools (it is a macro there whose plugin ships only with Xcode, #386).
@@ -304,7 +304,7 @@ ci-secrets: tools-gitleaks
 # advisories, licenses and sources (crates.io only) with cargo-deny.
 # The ignore on the two calls that cover Pillow: CVE-2026-137940
 # (GHSA-rr9w-vmjp-9cg9, ImageMath crash), fixed upstream but in no release yet,
-# and Freefall never uses ImageMath (public #2860). Remove together
+# and FlyingFree never uses ImageMath (public #2860). Remove together
 # with the Pillow bump once a release with the fix ships; `gate.py
 # audit-ignores` fails once it does, or once the pin moves with the ignore left.
 ci-deps: tools-python tools-cargo-deny

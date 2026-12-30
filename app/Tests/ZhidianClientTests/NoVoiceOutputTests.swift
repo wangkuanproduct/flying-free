@@ -30,8 +30,8 @@ import Testing
     }
 
     @Test func voiceOutputIsOff() {
-        #expect(!Freefall.voiceOutput)
-        #expect(!Freefall.capabilities.contains("voice.out"))
+        #expect(!FlyingFree.voiceOutput)
+        #expect(!FlyingFree.capabilities.contains("voice.out"))
     }
 
     @MainActor @Test(arguments: [false, true])
@@ -66,7 +66,7 @@ import Testing
         #expect(!s.speakLive)
         s.opened()
         s.handle(Envelope(type: EventType.sessionCreated, ts: 0,
-                          data: ["session": "s_fake", "brain": "freefall/0.4", "provider": "fake:demo"]))
+                          data: ["session": "s_fake", "brain": "flyingfree/0.4", "provider": "fake:demo"]))
         s.startLive(provider: "fake:x")
         let start = try #require(sent.value.first { $0.type == EventType.liveStart })
         let text = try start.encoded()

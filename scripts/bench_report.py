@@ -80,14 +80,14 @@ SECTIONS = (
         ),
     ),
     Section(
-        "Push to talk: Freefall's own time, and a stub model slowed to measured times",
+        "Push to talk: FlyingFree's own time, and a stub model slowed to measured times",
         "The talk keys are released as the speech ends, so the endpoint column is the release; it can read up to "
         "about forty ms before the end of speech because the last audio chunk is sent when it starts. Speech to text takes no "
         "time in either run (not measured here). Both runs use a stub model and a stub safety decider; no real "
-        "model runs in either. In the first they answer at once, so it shows the time Freefall itself adds. The "
+        "model runs in either. In the first they answer at once, so it shows the time FlyingFree itself adds. The "
         "second adds a fixed wait to each stub, set to the medians measured live on the fixture app: time to first "
         "token of Gemini Flash Lite through OpenRouter, and one OpenAI Decisions API call. Its numbers are that "
-        "fixed wait plus Freefall's own time, not a model's speed.",
+        "fixed wait plus FlyingFree's own time, not a model's speed.",
         (
             Step(
                 "speed-release-zero-model",
@@ -226,7 +226,7 @@ def simulator_note(name: str, data: dict) -> str:
         stub = "stub model that answers at once"
     else:
         stub = f"stub model with a fixed {data['stub_delay_ms']:.0f} ms wait to its first token"
-    return f"**Simulator run, {stub}: not a real model run.** It measures Freefall's own overhead, not model speed."
+    return f"**Simulator run, {stub}: not a real model run.** It measures FlyingFree's own overhead, not model speed."
 
 
 def command(args: dict) -> str:
@@ -439,7 +439,7 @@ def render(runs_dir: Path = RUNS) -> str:
         *model_table(runs_dir),
         "",
         "**Simulator runs with a stub model, not real model runs.** Every table in this part measures the time "
-        "Freefall itself adds (its wire, planner loop and safety gate), not how fast any model is. Where a table "
+        "FlyingFree itself adds (its wire, planner loop and safety gate), not how fast any model is. Where a table "
         "shows model time, it is a fixed wait the stub was told to take. Each raw file says so in its own fields: "
         '`"kind": "simulator"`, `"model": "stub"` (or `"none"`), `"stub_delay_ms"` and '
         '`"not_a_real_model_run": true`. [`scripts/bench_speed.py`](scripts/bench_speed.py) writes these fields '
@@ -447,7 +447,7 @@ def render(runs_dir: Path = RUNS) -> str:
         "success and task-time table in "
         "[Planner models on fixture tasks](#planner-models-on-fixture-tasks-partial).",
         "",
-        "How long Freefall takes from the moment you stop talking to what you see: feedback, the first action and "
+        "How long FlyingFree takes from the moment you stop talking to what you see: feedback, the first action and "
         "the first written answer. Each speed test runs offline with no model, no network and no real input, so "
         "anyone can rerun it.",
         "",

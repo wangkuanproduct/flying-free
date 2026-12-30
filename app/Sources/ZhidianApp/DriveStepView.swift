@@ -30,13 +30,13 @@ struct DriveStepView: View {
                     done()
                 }
                 .buttonStyle(PrimaryButton())
-                .accessibilityIdentifier("freefall.drive-step.use-drive")
+                .accessibilityIdentifier("flyingfree.drive-step.use-drive")
                 Button(DriveDefault.useBackground) {
                     state.answerDriveStep(useDrive: false)
                     done()
                 }
                 .buttonStyle(LinkButton())
-                .accessibilityIdentifier("freefall.drive-step.use-background")
+                .accessibilityIdentifier("flyingfree.drive-step.use-background")
             }
             Spacer(minLength: 0)
         }

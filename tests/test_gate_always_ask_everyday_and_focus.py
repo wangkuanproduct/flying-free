@@ -357,7 +357,7 @@ def test_reader_session_with_an_old_table_asks_before_a_pixel_click(monkeypatch)
     """Background, confirmations off, a client that sends element tables:
     the newest table is for an older frame, so the gate cannot name what
     the click lands on. It asks; a no never reaches the client."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -376,7 +376,7 @@ def test_reader_session_with_an_old_table_asks_before_a_pixel_click(monkeypatch)
 
 
 def test_reader_session_with_no_table_for_the_frame_asks(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -394,7 +394,7 @@ def test_reader_session_with_no_table_for_the_frame_asks(monkeypatch):
 
 
 def test_reader_session_with_a_fresh_table_clicks_unasked(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -411,7 +411,7 @@ def test_reader_session_with_a_fresh_table_clicks_unasked(monkeypatch):
 
 
 def test_reader_session_return_with_no_named_focus_asks(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -433,7 +433,7 @@ def test_login_with_tab_in_one_typed_line_asks(monkeypatch):
     clicks Email, then types the email, a Tab, the password and Return in
     one line. The brain names only Email, and the client checks focus once
     before it types. The line asks, and goes out with `confirmed` after a yes."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -460,7 +460,7 @@ def test_return_after_a_refused_password_field_asks(monkeypatch, key):
     """The client refused `type "hunter2"` into a
     password field the brain could not name, the user said yes, and the
     Return after it went out unasked. Now it asks too."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -499,7 +499,7 @@ OFFSCREEN_CASES = [
 def test_a_weak_field_asks_when_its_strong_name_is_scrolled_out_of_view(
     monkeypatch, platform, weak, typed, strong, category
 ):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
     field = el(platform, 1, "field", weak)
     # Scrolled up the page: inside the frame, but out of view.
     away = {k: v for k, v in el(platform, 2, "field", strong).items() if k != "n"}
@@ -566,7 +566,7 @@ def test_text_inside_an_offscreen_button_is_judged_by_that_button():
 def test_a_click_over_a_hidden_always_ask_element_asks(monkeypatch, platform):
     """A pixel click lands on the visible "Save", but main's smallest element
     there was a collapsed "Pay now" item: the click asks, as it did on main."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
     save = dict(n=1, role="button", title="Save", x=0, y=0, w=60, h=30)
     pay = dict(role="menuitem", title="Pay now", x=10, y=10, w=30, h=10)
 
@@ -587,7 +587,7 @@ def test_a_click_over_a_hidden_always_ask_element_asks(monkeypatch, platform):
 def test_pressing_text_inside_a_hidden_pay_button_asks(monkeypatch, platform):
     """`press #1` on visible text whose centre is inside a "Pay now" button
     scrolled out of view asks, as it did when that button was a row."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
     text = dict(n=1, role="text", title="Open", x=10, y=10, w=20, h=10)
     pay = dict(role="button", title="Pay now", x=0, y=0, w=100, h=50)
 

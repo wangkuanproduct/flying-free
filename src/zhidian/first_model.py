@@ -11,7 +11,7 @@ a company on its own: it stays on that default and asks for its key, because a
 client without a consent step (the Windows and Linux ones) could otherwise send
 the screen to a company the user never chose. `pick` is the app's rule, kept
 here in step with `ModelChoice.firstWorking`
-(app/Sources/FreefallCore/ModelChoice.swift), which runs it before its consent
+(app/Sources/FlyingFreeCore/ModelChoice.swift), which runs it before its consent
 step:
 
 1. Providers with a key whose benchmarked route passed every safety check,

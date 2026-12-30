@@ -56,7 +56,7 @@ import Testing
 
 @MainActor
 @Test func spokenRepliesStayOffEvenForSomeoneWhoTurnedThemOn() {
-    let suite = "ai.freefall.app.voice-default-tests"
+    let suite = "ai.flyingfree.app.voice-default-tests"
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }
@@ -64,14 +64,14 @@ import Testing
     #expect(!AppState(store: store).voiceOn)
     store.set(true, forKey: "voiceOn")  // turned on in an earlier version: this one does not speak back
     let state = AppState(store: store)
-    #expect(!Freefall.voiceOutput && !state.voiceOn)
+    #expect(!FlyingFree.voiceOutput && !state.voiceOn)
     #expect(state.sessionConfig(at: URL(string: "ws://127.0.0.1:8765/v1/session")!).speech == nil, "no speech settings reach the session")
 }
 
 /// Live replies in text: its model's voice is never asked for, whatever was saved.
 @MainActor
 @Test func liveNeverAsksForItsVoice() {
-    let suite = "ai.freefall.app.live-voice-default-tests"
+    let suite = "ai.flyingfree.app.live-voice-default-tests"
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }
@@ -88,7 +88,7 @@ import Testing
 /// `AppState.store` is neither read nor written by that state.
 @MainActor
 @Test func anInjectedStoreIsTheOnlyOneTheStateReadsAndWrites() {
-    let suite = "ai.freefall.app.injected-store-tests"
+    let suite = "ai.flyingfree.app.injected-store-tests"
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }

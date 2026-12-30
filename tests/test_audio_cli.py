@@ -245,8 +245,8 @@ def test_openai_transcription_language(monkeypatch, tmp_path, setting, expected)
     from zhidian.audio import stt as stt_mod
     from zhidian.config import load_config
 
-    monkeypatch.delenv("FREEFALL_STT_LANGUAGE", raising=False)
-    monkeypatch.delenv("FREEFALL_OPENAI_BASE_URL", raising=False)
+    monkeypatch.delenv("FLYINGFREE_STT_LANGUAGE", raising=False)
+    monkeypatch.delenv("FLYINGFREE_OPENAI_BASE_URL", raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     config_file = tmp_path / "config.toml"
     config_file.write_text(setting, encoding="utf-8")
@@ -419,7 +419,7 @@ def test_deepseek_stt_uses_the_version_segment_once(monkeypatch, base, expected)
     from zhidian.config import Config
 
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
-    monkeypatch.setenv("FREEFALL_DEEPSEEK_BASE_URL", base)
+    monkeypatch.setenv("FLYINGFREE_DEEPSEEK_BASE_URL", base)
     seen = []
 
     def handler(req: httpx.Request) -> httpx.Response:

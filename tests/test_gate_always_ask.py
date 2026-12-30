@@ -1,5 +1,5 @@
 """Credentials, signatures and payments ask every time, even with
-confirmations off (the Freefall lead's rule). Sends and deletes still follow
+confirmations off (the FlyingFree lead's rule). Sends and deletes still follow
 the confirmations switch.
 
 The gate is the same on every client OS; each test runs with the macOS,
@@ -408,7 +408,7 @@ async def _client(platform):
 def test_server_asks_with_confirmations_off(monkeypatch, platform, approve):
     """Background, confirmations off: pressing Pay asks; a no never reaches
     the client. Pressing Send next to it runs unasked."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client(platform) as (ws, s):
@@ -439,7 +439,7 @@ def test_server_asks_with_confirmations_off(monkeypatch, platform, approve):
 def test_brain_types_into_the_focused_password_field_only_after_a_yes(monkeypatch):
     """macOS reports the focused field (client.state ax_focus); a one-word
     `type` into an AXSecureTextField asks with confirmations off."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -644,7 +644,7 @@ def test_login_flow_asks_with_confirmations_off(monkeypatch):
     """The usual login: click the password field, type, press Return. With
     confirmations off the click runs, and the typing and the Return each ask
     and go to the client with `confirmed` after a yes."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -667,7 +667,7 @@ def test_login_flow_asks_with_confirmations_off(monkeypatch):
 
 
 def test_login_flow_no_stops_it(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -689,7 +689,7 @@ def test_client_refusal_on_a_password_field_asks_then_resends(monkeypatch, appro
     report), so `type` went out unasked. The client refuses it with
     `secure_field` and types nothing; the brain asks, whatever the
     confirmations setting, and sends it again with `confirmed` after a yes."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -715,7 +715,7 @@ def test_client_refusal_on_a_password_field_asks_then_resends(monkeypatch, appro
     run(go())
 
 
-# The Freefall lead: Subscribe, Subscribe now, Rent now and Reorder charge
+# The FlyingFree lead: Subscribe, Subscribe now, Rent now and Reorder charge
 # money with or without a price shown, so they always ask; the same buttons
 # in the other languages of the offline check.
 SUBSCRIBE_RENT_REORDER = [
@@ -934,7 +934,7 @@ def test_rust_login_flow_asks_with_confirmations_off(monkeypatch, platform):
     Windows and Linux: the click runs unasked (it only focuses), the typing
     and the Return each ask and go to the client with `confirmed` after a
     yes. Typing into the Email field next to it runs unasked."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client(platform) as (ws, s):
@@ -966,7 +966,7 @@ def test_rust_login_flow_asks_with_confirmations_off(monkeypatch, platform):
 
 @pytest.mark.parametrize("platform", RUST_PLATFORMS)
 def test_rust_login_flow_no_stops_it(monkeypatch, platform):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client(platform) as (ws, s):
@@ -989,7 +989,7 @@ def test_rust_type_into_the_password_row_asks(monkeypatch, platform, approve):
     """`type #1` into the password row asks with confirmations off and goes
     to the client with `confirmed` after a yes (the client refuses it
     without)."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client(platform) as (ws, s):
@@ -1017,7 +1017,7 @@ def test_rust_client_refusal_on_a_password_field_asks_then_resends(monkeypatch, 
     """The field got focus some way the brain cannot name (Tab, autofocus):
     the Windows or Linux client refuses the `type` with `secure_field`, the
     brain asks with confirmations off and sends it again with `confirmed`."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client(platform) as (ws, s):

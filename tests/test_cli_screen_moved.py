@@ -128,7 +128,7 @@ def allow_lines(brain):
 
 
 # The reporter's batch with the browser minimised: the click is on the taskbar.
-MINIMISED_BATCH = ["click 640 790", "press cmd+l", 'type "freefall"', "press return"]
+MINIMISED_BATCH = ["click 640 790", "press cmd+l", 'type "flyingfree"', "press return"]
 
 
 # ------------------------------------------------ 1. a click on the taskbar
@@ -218,7 +218,7 @@ def test_a_front_that_never_settles_ends_the_wait_at_the_cap(monkeypatch):
     screen = ShellScreen(front=T, at=TASKBAR, after_click=flicker)
     brain, sink, ks, sent, printed, logged = live_brain(screen)
     dispatch(brain, "click 640 790")
-    t = dispatch(brain, 'type "freefall"')
+    t = dispatch(brain, 'type "flyingfree"')
     assert events(logged, "screen_moved")[0]["settled"] is False
     assert t.extra.get("screen_moved_skipped") and [s for s, _ in sink.sent] == ["click 640 790"]
 
@@ -271,8 +271,8 @@ def test_a_new_turn_runs_its_lines_again():
     assert brain._screen_moved is not None
     brain._screen_moved = None  # what _run does at the start of every turn
     screen.at = B
-    dispatch(brain, 'type "freefall"')
-    assert [s for s, _ in sink.sent] == ["click 640 790", 'type "freefall"'] and sent[-1] == B
+    dispatch(brain, 'type "flyingfree"')
+    assert [s for s, _ in sink.sent] == ["click 640 790", 'type "flyingfree"'] and sent[-1] == B
 
 
 # ------------------------------------------------ 2. a Return into the Start search

@@ -1,4 +1,4 @@
-"""freefall run | doctor | replay | bench | serve | mcp | update"""
+"""flyingfree run | doctor | replay | bench | serve | mcp | update"""
 
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def _config_from_args(args) -> Config:
         cfg.stt_language = normalize_language(cfg.stt_language)
     except ValueError as exc:
         if getattr(args, "stt_language", None) is None:
-            raise ConfigError(f"stt_language (check FREEFALL_STT_LANGUAGE or the config file): {exc}") from None
+            raise ConfigError(f"stt_language (check FLYINGFREE_STT_LANGUAGE or the config file): {exc}") from None
         raise SystemExit(str(exc)) from None
     if getattr(args, "exclude_app", None):
         cfg.exclude_bundle_ids = list(cfg.exclude_bundle_ids) + list(args.exclude_app)
@@ -205,7 +205,7 @@ def _perm_checks_windows() -> list[tuple[str, str, str]]:
     try:
         import sounddevice
     except ImportError:
-        rows.append(("Microphone", "not checked", "--voice needs pip install 'freefall[voice]'"))
+        rows.append(("Microphone", "not checked", "--voice needs pip install 'flyingfree[voice]'"))
     except Exception:  # PortAudio missing or broken; doctor must still finish.
         rows.append(("Microphone", "unavailable", "--voice could not load PortAudio"))
     else:
@@ -469,7 +469,7 @@ KEY_ENV_FOR = {
     "vercel": "AI_GATEWAY_API_KEY",
 }
 
-# Freefall.app: provider names in Settings -> brain vendor. Keys live in the
+# FlyingFree.app: provider names in Settings -> brain vendor. Keys live in the
 # login Keychain (service com.wangkuanproduct.flyingfree, account = env var name) and reach
 # only the brain the app starts, as that process's environment.
 APP_ID = "com.wangkuanproduct.flyingfree"
@@ -485,13 +485,13 @@ APP_PROVIDERS = {
     "local": "ollama",
     "demo": "fake",
 }
-# Set by Freefall.app on the brain it starts: the key env var names it supplied
+# Set by FlyingFree.app on the brain it starts: the key env var names it supplied
 # from the Keychain (names only, never values). Present = the app started us.
-APP_KEYS_ENV = "FREEFALL_APP_KEYS"
+APP_KEYS_ENV = "FLYINGFREE_APP_KEYS"
 
 
 def app_keychain_service() -> str:
-    return os.environ.get("FREEFALL_KEYCHAIN_SERVICE") or APP_ID
+    return os.environ.get("FLYINGFREE_KEYCHAIN_SERVICE") or APP_ID
 
 
 def _run_quiet(argv: list[str]):
@@ -504,7 +504,7 @@ def _run_quiet(argv: list[str]):
 
 
 def app_selection(run=_run_quiet) -> tuple[str | None, bool | None]:
-    """(provider picked in Freefall.app, is its key saved in the Keychain).
+    """(provider picked in FlyingFree.app, is its key saved in the Keychain).
 
     Reads the app's settings and asks the Keychain whether an item exists
     (`security find-generic-password` without -g/-w: attributes only, the key
@@ -538,19 +538,19 @@ def selected_key_report(cfg: Config, app_provider: str | None, app_key_saved: bo
     if app_provider:
         account = KEY_ENV_FOR.get(APP_PROVIDERS.get(app_provider.lower(), ""))
         if account is None:
-            lines.append(f"Freefall.app uses {app_provider}, which needs no key.")
+            lines.append(f"FlyingFree.app uses {app_provider}, which needs no key.")
         elif app_key_saved:
             lines.append(
-                f"Freefall.app uses {app_provider}. Its key {account} is saved in the Keychain and goes "
+                f"FlyingFree.app uses {app_provider}. Its key {account} is saved in the Keychain and goes "
                 "only to the brain the app starts. A brain you start here reads this terminal instead."
             )
         elif app_key_saved is False:
             lines.append(
-                f"FAIL: Freefall.app uses {app_provider}, but no {account} is saved in the app yet, so every "
-                "request in the app fails. Paste it in Freefall > Settings > Models."
+                f"FAIL: FlyingFree.app uses {app_provider}, but no {account} is saved in the app yet, so every "
+                "request in the app fails. Paste it in FlyingFree > Settings > Models."
             )
         else:
-            lines.append(f"Freefall.app uses {app_provider}; could not check the Keychain for {account}.")
+            lines.append(f"FlyingFree.app uses {app_provider}; could not check the Keychain for {account}.")
     return lines
 
 
@@ -558,9 +558,9 @@ PERM_PANES = {
     "Screen Recording": (
         "Privacy_ScreenCapture",
         "Screen & System Audio Recording",
-        "Freefall cannot see the screen, so the model gets no frames.",
+        "FlyingFree cannot see the screen, so the model gets no frames.",
     ),
-    "Accessibility": ("Privacy_Accessibility", "Accessibility", "Freefall cannot press buttons or type in live mode."),
+    "Accessibility": ("Privacy_Accessibility", "Accessibility", "FlyingFree cannot press buttons or type in live mode."),
     "Input Monitoring": (
         "Privacy_ListenEvent",
         "Input Monitoring",
@@ -604,12 +604,12 @@ def doctor_fixes(
 ) -> list[str]:
     """Plain-word fixes for what `doctor` found. Empty list = nothing to fix.
 
-    `app` is app_selection(): the provider picked in Freefall.app and whether
+    `app` is app_selection(): the provider picked in FlyingFree.app and whether
     its key is saved. A keyed provider with no key fails every request, so it
     is always a fix, never "All good".
 
-    `app_installed`: Freefall.app is on this Mac. The terminal's permissions
-    are then not fixes (they only matter for `freefall run` in this terminal, and
+    `app_installed`: FlyingFree.app is on this Mac. The terminal's permissions
+    are then not fixes (they only matter for `flyingfree run` in this terminal, and
     turning them on does nothing for the app); see terminal_permission_fixes.
 
     `mac` is the macOS (major, minor) that picks the Settings page names;
@@ -619,17 +619,17 @@ def doctor_fixes(
     return fixes
 
 
-CLI_TRY = 'freefall run --text "open the Downloads folder"'
+CLI_TRY = 'flyingfree run --text "open the Downloads folder"'
 
 
 def all_good_line(has_app: bool, terminal_ready: bool) -> str:
-    """What to try when nothing needs fixing. With Freefall.app installed the
-    terminal's grants are notes, not fixes, so `freefall run` is suggested only
+    """What to try when nothing needs fixing. With FlyingFree.app installed the
+    terminal's grants are notes, not fixes, so `flyingfree run` is suggested only
     when this terminal has them: otherwise it fails here and sends people
     back to granting the terminal."""
     if not has_app:
         return f"All good. Try a safe dry run: {CLI_TRY}"
-    line = "All good. Try a request in Freefall.app: hold the talk shortcut, or click its menu bar icon and type."
+    line = "All good. Try a request in FlyingFree.app: hold the talk shortcut, or click its menu bar icon and type."
     if terminal_ready:
         line += f" From this terminal: {CLI_TRY}"
     return line
@@ -644,7 +644,7 @@ def terminal_permission_fixes(
     for name, status, _why in perms:
         if name == "Screen capture" and status == "MISSING":
             fixes.append(
-                "Windows screen capture needs mss. Reinstall Freefall's dependencies in this Python environment."
+                "Windows screen capture needs mss. Reinstall FlyingFree's dependencies in this Python environment."
             )
             continue
         if name == "Microphone":
@@ -678,16 +678,16 @@ def _model_fixes(
     if not usable and sys.platform == "win32":
         fixes.append(
             "No model is reachable. Set $env:OPENROUTER_API_KEY in PowerShell or start Ollama. "
-            "For an offline demo run freefall run --provider fake:demo --text hi"
+            "For an offline demo run flyingfree run --provider fake:demo --text hi"
         )
     elif not usable:
         fixes.append(
             "No model is reachable: no API key in the environment and no local server running. Pick one: "
             "export OPENROUTER_API_KEY=... (one key, many models), start Ollama (ollama serve), or "
             "use your ChatGPT plan: install the Codex CLI, run codex login, then --provider chatgpt:. "
-            "Using the app instead? Paste the key in Freefall.app > Settings > Models; the app hands it "
+            "Using the app instead? Paste the key in FlyingFree.app > Settings > Models; the app hands it "
             "only to the brain it starts, not to this terminal. To try it with no model at all: "
-            "freefall run --provider fake:demo --text hi"
+            "flyingfree run --provider fake:demo --text hi"
         )
     elif not _vendor_has_key(cfg, cfg.provider):
         # The key's vendor, not the spec's: claude:... and openai-responses:...
@@ -699,7 +699,7 @@ def _model_fixes(
         fix = f"The configured model {cfg.provider} needs {env}, which is not set. Set {env} in your environment{hint}."
         app_name = app[0]
         if app_name and APP_PROVIDERS.get(app_name.lower()) != key_vendor:
-            fix += f" This is only for a brain you start in this terminal: Freefall.app uses {app_name}."
+            fix += f" This is only for a brain you start in this terminal: FlyingFree.app uses {app_name}."
         fixes.append(fix)
     elif vendor in LOCAL_SERVERS and vendor not in local_up:
         name, start = LOCAL_SERVERS[vendor]
@@ -720,8 +720,8 @@ def _model_fixes(
     app_account = KEY_ENV_FOR.get(APP_PROVIDERS.get((app_name or "").lower(), ""))
     if app_name and app_account and app_key_saved is False:
         fixes.append(
-            f"Freefall.app uses {app_name}, which needs {app_account}, but none is saved in the app, so "
-            f"every request in the app fails. Paste the key in Freefall > Settings > Models, or pick "
+            f"FlyingFree.app uses {app_name}, which needs {app_account}, but none is saved in the app, so "
+            f"every request in the app fails. Paste the key in FlyingFree > Settings > Models, or pick "
             "Local there to use Ollama on this Mac with no key."
         )
 
@@ -734,7 +734,7 @@ def doctor_notes(cfg: Config) -> list[str]:
         vendor = _key_vendor(cfg.decider) or "openai"
         env = (cfg.key_envs.get(vendor) or [KEY_ENV_FOR.get(vendor, "OPENAI_API_KEY")])[0]
         notes.append(
-            f"The safety checker {cfg.decider} has no key, so Freefall uses the offline 'local' checker. "
+            f"The safety checker {cfg.decider} has no key, so FlyingFree uses the offline 'local' checker. "
             f"That works; set {env} for a smarter one."
         )
     return notes
@@ -743,7 +743,7 @@ def doctor_notes(cfg: Config) -> list[str]:
 def pointer_check(cfg: Config, probe=None) -> tuple[str, str | None]:
     """(status line, fix or None) for the pointer lane. Sends no frames."""
     if not cfg.pointer or cfg.pointer.strip().lower() in ("off", "none"):
-        return "off (optional: FREEFALL_POINTER=dexter and FREEFALL_DEXTER_URL=ws://host:port/ws)", None
+        return "off (optional: FLYINGFREE_POINTER=dexter and FLYINGFREE_DEXTER_URL=ws://host:port/ws)", None
     from .point import PointerError, pointer_url
     from .point.dexter import cleartext_remote
     from .point.dexter import probe as dexter_probe
@@ -757,8 +757,8 @@ def pointer_check(cfg: Config, probe=None) -> tuple[str, str | None]:
     except PointerError as exc:
         return f"NOT REACHABLE: {exc}", (
             f"The pointer lane is on but no dexter-server answers at {url}. Start one (on a Mac: "
-            "dexter-server serve --host 127.0.0.1 --port 8770 --device mlx), fix FREEFALL_DEXTER_URL, "
-            "or unset FREEFALL_POINTER."
+            "dexter-server serve --host 127.0.0.1 --port 8770 --device mlx), fix FLYINGFREE_DEXTER_URL, "
+            "or unset FLYINGFREE_POINTER."
         )
     line = f"{url} ok, {status}"
     if cleartext_remote(url):
@@ -802,7 +802,7 @@ def _voice_language_report(cfg: Config) -> tuple[str, str | None] | None:
             return warning, f"Once local speech is available, choose a supported --stt-language ({choices})."
         if problem is None:
             return warning, advice + f"try --stt {spec}."
-    return warning, advice + "run freefall speech-model install whisper:small, then use --stt whisper:small."
+    return warning, advice + "run flyingfree speech-model install whisper:small, then use --stt whisper:small."
 
 
 def voice_check(cfg: Config, probe=None) -> tuple[str, str | None]:
@@ -837,7 +837,7 @@ def voice_check(cfg: Config, probe=None) -> tuple[str, str | None]:
             url = cfg.base_url(vendor)
         except ValueError as exc:
             # check_base_url refuses user:pass@ and bad URLs; its message never echoes the URL.
-            env = f"FREEFALL_{vendor.upper().replace('-', '_')}_BASE_URL"
+            env = f"FLYINGFREE_{vendor.upper().replace('-', '_')}_BASE_URL"
             return f"{cfg.stt}, MISCONFIGURED: {redact(str(exc))}{lang}", (
                 f"The speech-to-text URL for {vendor} is not usable ({redact(str(exc))}). Fix {env} or the "
                 f"base_urls entry: no user name or password in the URL; put the key in its key variable instead."
@@ -863,7 +863,7 @@ def voice_check(cfg: Config, probe=None) -> tuple[str, str | None]:
     if status.startswith("REFUSED"):
         return line, (
             f"The local speech-to-text URL is not on {THIS_COMPUTER} ({base}). Set "
-            "FREEFALL_WHISPER_LOCAL_BASE_URL=http://127.0.0.1:8178/v1."
+            "FLYINGFREE_WHISPER_LOCAL_BASE_URL=http://127.0.0.1:8178/v1."
         )
     return line, (
         f"Voice is set to stay on {THIS_COMPUTER}, but no local Whisper server answers at {base}. "
@@ -882,10 +882,10 @@ def chatgpt_plan_check(cfg: Config, find=None, status=None) -> tuple[str, str | 
     if not codex:
         if chatgpt.ownership_issue():
             line = "Codex CLI lookup skipped (file ownership checks unavailable on this platform)"
-            fix = "Freefall cannot verify Codex CLI file ownership. Choose another provider."
+            fix = "FlyingFree cannot verify Codex CLI file ownership. Choose another provider."
             return line, fix if selected else None
         return (
-            "Codex CLI not found (optional: lets Freefall use your ChatGPT plan, provider chatgpt:)",
+            "Codex CLI not found (optional: lets FlyingFree use your ChatGPT plan, provider chatgpt:)",
             chatgpt.INSTALL_HINT if selected else None,
         )
     state = (status or chatgpt.login_status)(codex)
@@ -920,8 +920,8 @@ def _port_open(host: str, port: int) -> bool:
 
 def cmd_doctor(args) -> int:
     cfg = _config_from_args(args)
-    print(f"freefall {__version__} doctor\n")
-    print_report(f"Permissions of {_host_app()}, the app that runs this terminal (only for freefall run here):")
+    print(f"flyingfree {__version__} doctor\n")
+    print_report(f"Permissions of {_host_app()}, the app that runs this terminal (only for flyingfree run here):")
     perms = _perm_checks()
     for name, status, why in perms:
         print_report(why, first=f"  {name:<17} {status:<14} ", rest=" " * 32)
@@ -983,9 +983,9 @@ def cmd_doctor(args) -> int:
         print_report(line, rest="  ")
     brain_up = _port_open("127.0.0.1", 8765)
     if sys.platform == "win32":
-        how = "start with freefall serve"
+        how = "start with flyingfree serve"
     else:
-        how = "Freefall.app starts one by itself; by hand: freefall serve"
+        how = "FlyingFree.app starts one by itself; by hand: flyingfree serve"
     print_report("Brain on 127.0.0.1:8765: " + ("running" if brain_up else f"not running ({how})"), rest="  ")
     failed_pings = []
     if args.ping:
@@ -1011,9 +1011,9 @@ def cmd_doctor(args) -> int:
         up.add("chatgpt")  # the user's ChatGPT plan is a usable model with no key
     fixes = app_fixes + doctor_fixes(perms, keys, up, cfg, _host_app(), selection, app_installed=has_app)
     if has_app:
-        # Not fixes: turning these on helps only `freefall run` in this terminal, never Freefall.app.
+        # Not fixes: turning these on helps only `flyingfree run` in this terminal, never FlyingFree.app.
         for fix in terminal_permission_fixes(perms, _host_app()):
-            print(f"\nNote (only for freefall run in this terminal, Freefall.app does not need it): {fix}")
+            print(f"\nNote (only for flyingfree run in this terminal, FlyingFree.app does not need it): {fix}")
     if failed_pings:
         fixes.append(f"Check the ping results above for {', '.join(failed_pings)}. Verify the model name and access.")
     if dict(local).get("ollama", "").endswith(OLLAMA_MODEL_NOT_LISTED):
@@ -1080,7 +1080,7 @@ async def _run_async(args, cfg: Config) -> int:
     out = Printer(clock)
     tele = Telemetry(cfg.runs_dir, clock)
     mode = "LIVE" if live else "dry-run (nothing is injected)"
-    out(f"freefall {__version__} | mode={mode} | session {tele.session_id}")
+    out(f"flyingfree {__version__} | mode={mode} | session {tele.session_id}")
     if notice := gate_profile_notice(cfg):
         out(notice)
 
@@ -1245,7 +1245,7 @@ async def _run_async(args, cfg: Config) -> int:
             except VoiceDecisionFailed:
                 out(
                     "voice decision failed. Speech was transcribed, but the model could not tell "
-                    "whether you were addressing Freefall. Check --decider and try again."
+                    "whether you were addressing FlyingFree. Check --decider and try again."
                 )
                 return 3
             except Exception as exc:
@@ -1435,7 +1435,7 @@ async def _voice_start(args, cfg: Config, decider, brain, out):
         vendor = split_spec(stt.name)[0]
         raise SystemExit(
             f"No key for speech to text {stt.name}, so nothing was recorded. Set "
-            f"{KEY_ENV_FOR.get(vendor, 'an API key for ' + vendor)}, pick another --stt, or run freefall doctor."
+            f"{KEY_ENV_FOR.get(vendor, 'an API key for ' + vendor)}, pick another --stt, or run flyingfree doctor."
         )
     first: asyncio.Future = asyncio.get_running_loop().create_future()
 
@@ -1479,7 +1479,7 @@ async def _voice_start(args, cfg: Config, decider, brain, out):
                 warned_stt = True
             if not warned_decision and pipe.had_final_decision_failure:
                 out(
-                    "voice decision failed. Freefall could not tell if you were addressing it. "
+                    "voice decision failed. FlyingFree could not tell if you were addressing it. "
                     "Check --decider. Still listening."
                 )
                 warned_decision = True
@@ -1730,11 +1730,11 @@ def cmd_models(args) -> int:
         f"(catalog from {cat.date}, {cat.source})"
     )
     for m in models:
-        mark = "  tested with Freefall" if m.tested else ""
+        mark = "  tested with FlyingFree" if m.tested else ""
         caps = ",".join(c for c, on in (("images", m.vision), ("tools", m.tools)) if on) or "-"
         print(f"  {cat.vendor}:{m.id:<48} {caps:<13}{mark}")
     if not args.vision or not args.tools:
-        print(f"Freefall needs both: zhidian models --provider {cat.vendor} --vision --tools")
+        print(f"FlyingFree needs both: zhidian models --provider {cat.vendor} --vision --tools")
     return 0
 
 
@@ -1761,7 +1761,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="zhidian",
         description="Voice-and-screen computer-use agent for macOS and Windows",
     )
-    p.add_argument("--version", action="version", version=f"freefall {__version__}")
+    p.add_argument("--version", action="version", version=f"flyingfree {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def common(sp):
@@ -1859,7 +1859,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     lb.add_argument("--decider", help="decider for the safety gate and check (default from config)")
     lb.add_argument("--stt", help="speech-to-text for the planner path")
-    lb.add_argument("--freefall", help="path to the native client (default app/build/zhidian-client)")
+    lb.add_argument("--flyingfree", help="path to the native client (default app/build/zhidian-client)")
     lb.add_argument("--fixture", help="path to FixtureApp.app (default app/build/FixtureApp.app)")
     lb.add_argument("--wav", help="request WAV (16-bit mono); default: generated with `say`")
     lb.add_argument("--timeout", type=float, default=40.0, help="seconds per run")
@@ -1872,9 +1872,9 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument(
         "--allow-remote",
         action="store_true",
-        help="allow a non-loopback --host on a trusted network. Needs FREEFALL_MCP_TOKEN (32+ printable ASCII "
+        help="allow a non-loopback --host on a trusted network. Needs FLYINGFREE_MCP_TOKEN (32+ printable ASCII "
         "characters): every client must send it as Authorization: Bearer <token> "
-        "(FREEFALL_ALLOW_REMOTE_WS=1 in the environment does the same as this flag). Freefall's own clients do "
+        "(FLYINGFREE_ALLOW_REMOTE_WS=1 in the environment does the same as this flag). FlyingFree's own clients do "
         "not send the token yet, so reach a remote brain through an SSH tunnel to its loopback port",
     )
     serve.add_argument("--port", type=int, default=8765)
@@ -1892,7 +1892,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--only-named-hosted",
         action="store_true",
         help="use a hosted safety checker or speech-to-text only when you named it (config file, "
-        "FREEFALL_DECIDER / FREEFALL_STT or --decider / --stt), never just because its key is set",
+        "FLYINGFREE_DECIDER / FLYINGFREE_STT or --decider / --stt), never just because its key is set",
     )
     serve.set_defaults(func=cmd_serve)
     speech = sub.add_parser("speech-model", help="on-device speech-to-text: download, check or remove the model")
@@ -1909,14 +1909,14 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.set_defaults(func=cmd_mcp)
     from .update import add_parser as add_update_parser
 
-    add_update_parser(sub)  # zhidian update check|download (design: src/freefall/update.py)
+    add_update_parser(sub)  # zhidian update check|download (design: src/flyingfree/update.py)
 
     notes = sub.add_parser("notes", help="per-app notes: instructions the model follows in one app only")
     notes.add_argument("--config", help="TOML config path")
-    notes.add_argument("--json", action="store_true", help="one JSON object (Freefall.app reads it)")
+    notes.add_argument("--json", action="store_true", help="one JSON object (FlyingFree.app reads it)")
     nsub = notes.add_subparsers(dest="notes_cmd")
     nsub.add_parser("list", help="show every app's notes (the default)")
-    na = nsub.add_parser("add", help='add a note for an app: freefall notes add Mail "Sign emails with Best, Sam"')
+    na = nsub.add_parser("add", help='add a note for an app: flyingfree notes add Mail "Sign emails with Best, Sam"')
     na.add_argument("app")
     na.add_argument("text")
     nr = nsub.add_parser("remove", help="forget every note for an app")
@@ -1951,7 +1951,7 @@ def cmd_notes(args) -> int:
     except ConfigError as exc:
         if not getattr(args, "json", False):
             raise
-        # Freefall.app shows this line in Settings instead of a silent failure.
+        # FlyingFree.app shows this line in Settings instead of a silent failure.
         message = f"The brain's config file has an error, so notes cannot be read or changed until it is fixed: {exc}"
         print(json.dumps({"ok": False, "error": message, "app": None, "apps": {}, "enabled": True}))
         return 2
@@ -1966,7 +1966,7 @@ def cmd_notes(args) -> int:
                 if shown := shown_name_hint(app, _running_apps()):
                     print(
                         f'note: macOS shows this app as "{shown}" here, and notes are matched by that name, '
-                        f'so these will not be used. Add them under it: freefall notes add "{shown}" "..."',
+                        f'so these will not be used. Add them under it: flyingfree notes add "{shown}" "..."',
                         file=sys.stderr,
                     )
             case "remove":
@@ -1981,7 +1981,7 @@ def cmd_notes(args) -> int:
             case _:
                 notes = store.all()
                 if not notes:
-                    print('no app notes yet: freefall notes add <App> "<note>"')
+                    print('no app notes yet: flyingfree notes add <App> "<note>"')
                 for app, lines in notes.items():
                     print(f"{app}:")
                     for line in lines:
@@ -1999,7 +1999,7 @@ def cmd_notes(args) -> int:
 
 
 def _notes_json(args, cfg, store) -> int:
-    """One JSON object for Freefall.app (Settings > Privacy): the outcome, the
+    """One JSON object for FlyingFree.app (Settings > Privacy): the outcome, the
     app name the notes are stored under, every app's notes, and whether notes
     are sent at all. Exit 0 when the action worked. ASCII only (\\u escapes,
     which Swift decodes): the output survives any locale's stdout encoding."""
@@ -2063,13 +2063,13 @@ def serve_notes(cfg: Config) -> list[str]:
         env = KEY_ENV_FOR.get(key_vendor or "", f"a {key_vendor} key")
         if from_app is not None:
             notes.append(
-                f"model {cfg.provider} needs {env}, which is not saved in Freefall.app: tasks will fail "
+                f"model {cfg.provider} needs {env}, which is not saved in FlyingFree.app: tasks will fail "
                 "until you paste it in Settings > Models or pick another model"
             )
         elif sys.platform == "win32":
             notes.append(
                 f"model {cfg.provider} needs {env}, which is not set. Tasks will fail until you add "
-                f"{env} to your user environment variables and restart both the brain and Freefall, "
+                f"{env} to your user environment variables and restart both the brain and FlyingFree, "
                 "or pick another model."
             )
         else:
@@ -2078,12 +2078,12 @@ def serve_notes(cfg: Config) -> list[str]:
                 f"{env}=... before starting this brain, or pick another model."
             )
             if sys.platform == "darwin":
-                note += " Keys saved in Freefall.app reach only the brain the app starts"
+                note += " Keys saved in FlyingFree.app reach only the brain the app starts"
             notes.append(note)
     elif key_vendor is not None:
         src = cfg.api_key_source(key_vendor)
         supplied = set(filter(None, (from_app or "").split(",")))
-        where = "from Freefall.app (Keychain)" if src in supplied else "from this environment"
+        where = "from FlyingFree.app (Keychain)" if src in supplied else "from this environment"
         notes.append(f"model {cfg.provider} uses {src}, {where}")
     from .audio.languages import language_name
     from .audio.local_speech import LOCAL_VENDOR
@@ -2119,18 +2119,18 @@ def interpreter_line(executable: str | None = None, prefix: str | None = None, b
     if p.name == "python" and p.parent.name == "brain":
         # The macOS app ships a manifest beside its brain; the Windows MSI
         # ships the same brain/python layout without one (#1048).
-        origin = "bundled in Freefall.app" if (p.parent / "manifest.json").exists() else "bundled"
+        origin = "bundled in FlyingFree.app" if (p.parent / "manifest.json").exists() else "bundled"
     elif prefix != base_prefix:
         origin = f"venv {prefix}"
-    elif p.name == "python" and (p.parent / "AppRun").is_file() and (p.parent / "usr/bin/freefall-linux").is_file():
-        origin = "bundled in Freefall AppImage"
+    elif p.name == "python" and (p.parent / "AppRun").is_file() and (p.parent / "usr/bin/flyingfree-linux").is_file():
+        origin = "bundled in FlyingFree AppImage"
     else:
         origin = "not bundled"
     return f"brain python: {exe} (Python {platform.python_version()}, {origin})"
 
 
 def exit_with_app(stdin=None) -> None:
-    """Freefall.app keeps our stdin open; when the app goes away (even a crash
+    """FlyingFree.app keeps our stdin open; when the app goes away (even a crash
     or force quit) stdin closes and the brain it started exits with it, so a
     stale brain with old keys never outlives the app. The SIGTERM runs the
     normal shutdown (run_until_terminated), with its hard stop."""
@@ -2237,7 +2237,7 @@ def cmd_serve(args):
         print(f"note: {cfg.provider_note}", flush=True)
     for note in serve_notes(cfg):
         print(f"note: {note}", flush=True)
-    if os.environ.get("FREEFALL_EXIT_WITH_APP") == "1":
+    if os.environ.get("FLYINGFREE_EXIT_WITH_APP") == "1":
         exit_with_app()
     from .audio import local_speech
 
@@ -2302,7 +2302,7 @@ def cmd_serve(args):
 
 
 def cmd_speech_model(args):
-    """Short lines Freefall.app reads. status: "unavailable" (wrong Python), or
+    """Short lines FlyingFree.app reads. status: "unavailable" (wrong Python), or
     "needs-runtime" if the local-stt extra is missing, then "<spec>
     ready|missing" per model. install: "progress 0.42" lines, then "ready"
     or "error <why>". The local-stt extra ships with the brain; nothing here

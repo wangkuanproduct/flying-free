@@ -5,7 +5,7 @@
  "stub_delay_ms": 480.0,
  "stub_decider_ms": 177.0,
  "stub_source": "text-only warm medians from scripts/route_probe.py, 2026-12-25: default planner openrouter:anthropic/claude-haiku-5.5 first token 480 ms, default decider openai:gpt-6-luna 177 ms; a screenshot in the request adds time not included",
- "measures": "Freefall's own time with stand-in model and decider at fixed waits, not any model's speed",
+ "measures": "FlyingFree's own time with stand-in model and decider at fixed waits, not any model's speed",
  "ref": "v0.3.1",
  "commit": "c1aa77411d52274ff4480726682ba4e5be69cb35",
  "command": "python3 scripts/latency_bench.py --baseline v0.3.1",
@@ -168,7 +168,7 @@
    "stub_delay_ms": 480.0,
    "stub_decider_ms": 177.0,
    "stub_stt_ms": 0.0,
-   "measures": "Freefall's own overhead with stand-in speech to text, model and safety decider at the stated delays, not the speed of any model",
+   "measures": "FlyingFree's own overhead with stand-in speech to text, model and safety decider at the stated delays, not the speed of any model",
    "args": {
     "runs": 20,
     "scenario": "all",

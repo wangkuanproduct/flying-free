@@ -127,9 +127,9 @@ class PlaybackMatch:
         return pcm
 
 
-# A transcript is Freefall's own words coming back only when it is long and
-# made almost entirely of something Freefall said moments ago. Short or loose
-# matches stay with the user: "open the Downloads folder" after Freefall asked
+# A transcript is FlyingFree's own words coming back only when it is long and
+# made almost entirely of something FlyingFree said moments ago. Short or loose
+# matches stay with the user: "open the Downloads folder" after FlyingFree asked
 # "Should I open the Downloads folder?" is a request, not an echo.
 _ECHO_WINDOW_S = 10.0
 _ECHO_MIN_WORDS = 6  # or the whole reply, when it is shorter (but never under 4)
@@ -153,11 +153,11 @@ def word_count(text: str) -> int:
     return len(_words(text))
 
 
-# Speech to text hears Freefall's "I scrolled ... and clicked" as "Scroll ...
+# Speech to text hears FlyingFree's "I scrolled ... and clicked" as "Scroll ...
 # and click": compare stems, with tense, plural and person set aside.
 _PERSON = {"i": "_p", "you": "_p", "we": "_p", "me": "_p", "us": "_p", "my": "_pp", "your": "_pp", "our": "_pp"}
 _DOUBLE = re.compile(r"([b-df-hj-np-tv-z])\1$")
-# A user answering Freefall's offer starts with one of these; Freefall's own
+# A user answering FlyingFree's offer starts with one of these; FlyingFree's own
 # reply rarely does. "Yes, scroll to the bottom..." after "Should I scroll to
 # the bottom...?" is the user.
 _ANSWERS = {"yes", "yeah", "yep", "ok", "okay", "sure", "please", "no", "nope", "oui", "si", "sí", "ja", "نعم"}
@@ -301,9 +301,9 @@ class _Said:
 
 
 class TranscriptEcho:
-    """Drops a user transcript that is Freefall's own recent words.
+    """Drops a user transcript that is FlyingFree's own recent words.
 
-    `note` takes what Freefall said or showed (a Live reply, a say line) and
+    `note` takes what FlyingFree said or showed (a Live reply, a say line) and
     anything else known to be playing; `verdict` answers for a final user
     transcript. An utterance with a stop word in it is never an echo, so a
     spoken "stop" always reaches the agent. Pure and clock-injected.
@@ -317,7 +317,7 @@ class TranscriptEcho:
         self.recent.clear()
 
     def note(self, text: str, now: float, played: bool = True) -> None:
-        """Remember `text` as Freefall's own words. `played`: its voice was
+        """Remember `text` as FlyingFree's own words. `played`: its voice was
         sent to the client (see `_Said`). The default assumes the worst: it
         played."""
         said = _Said(text, played=played)
@@ -326,8 +326,8 @@ class TranscriptEcho:
             del self.recent[:-_ECHO_KEEP]
 
     def verdict(self, text: str, now: float) -> str:
-        """What a final user transcript is. "echo": Freefall's own words coming back; not shown as the user,
-        tool calls refused. "tail": words that are all a question Freefall
+        """What a final user transcript is. "echo": FlyingFree's own words coming back; not shown as the user,
+        tool calls refused. "tail": words that are all a question FlyingFree
         just played, its first words lost; shown as the user, but its tool
         calls stay refused, since that is also how the question sounds coming
         back cut. Only a reply whose voice played and that the user did not

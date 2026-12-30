@@ -6,7 +6,7 @@ import Testing
 /// code under test uses is overridden, so no preferences file is touched.
 final class MemoryDefaults: UserDefaults {
     private var values: [String: Any] = [:]
-    init() { super.init(suiteName: "freefall.tests.memory")! }
+    init() { super.init(suiteName: "flyingfree.tests.memory")! }
     override func object(forKey key: String) -> Any? { values[key] }
     override func set(_ value: Any?, forKey key: String) { values[key] = value }
     override func set(_ value: Bool, forKey key: String) { values[key] = value }
@@ -17,7 +17,7 @@ final class MemoryDefaults: UserDefaults {
 }
 
 /// Regression: on a Mac with several keyboard layouts, macOS switches the
-/// input source on ⌃Space, so holding Freefall's default talk shortcut changed
+/// input source on ⌃Space, so holding FlyingFree's default talk shortcut changed
 /// the layout instead of talking.
 @Suite struct SystemShortcutsTests {
     let controlSpace = Shortcut(keyCode: 49, modifiers: [.control])

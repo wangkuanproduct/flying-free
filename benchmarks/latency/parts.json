@@ -103,7 +103,7 @@
    },
    "approaches": [
     {
-     "name": "current: python -m freefall serve",
+     "name": "current: python -m flyingfree serve",
      "source": "ours",
      "commit": "c1aa77411d52274ff4480726682ba4e5be69cb35",
      "ref": "v0.3.1",
@@ -236,7 +236,7 @@
      "command": "python3 scripts/latency_bench.py --baseline v0.3.1 (part capture)",
      "same_machine_runs": [
       {
-       "what": "today's code (main, brain as at the base of the three rivals below), measured back to back with the winner on the same machine; capture_ms and encode_ms here are the simulated fixture's own drawing and JPEG encoding, so they move with machine load only, never with a change in Freefall",
+       "what": "today's code (main, brain as at the base of the three rivals below), measured back to back with the winner on the same machine; capture_ms and encode_ms here are the simulated fixture's own drawing and JPEG encoding, so they move with machine load only, never with a change in FlyingFree",
        "commit": "04b007768107e29209ff624b5fbe948bf3f97358",
        "command": "python3 scripts/latency_bench.py --part capture --port 9479",
        "numbers": {
@@ -485,7 +485,7 @@
      },
      "built": "ChangeGate (the local capture loop: CLI and local sessions on Windows, Linux and the macOS command line) checks in three stages: identical gray pixels byte for byte = no change and no thumbnail; the 96 x 60 thumbnail's mean difference at or over the threshold = a broad change; otherwise any 4 x 4 cell whose mean gray moved by more than 4 x the threshold = a small change, unless the moved pixels fit a text caret (at most 4 px wide and 48 px tall: a blink, no change). Each kept frame carries changed_rect, the box around the pixels that moved ([] for none), as the Mac client reports it, so the loop's caret, churn and small-change checks work on local sessions too. The structural stage is a local cell score, not SSIM. The Mac app's client gate is unchanged.",
      "gate_bench": {
-      "label": "synthetic frames drawn with Pillow, no screen, no model; Freefall's change gate only",
+      "label": "synthetic frames drawn with Pillow, no screen, no model; FlyingFree's change gate only",
       "command": ".venv/bin/python scripts/bench_gate.py --ref v0.3.1",
       "wrong_verdicts": {
        "v0.3.1": "4/8 (typed one character, typed with the caret moving, label update, checkbox ticked)",
@@ -1000,7 +1000,7 @@
       }
      ],
      "measured_command": "python3 scripts/latency_bench.py --part action",
-     "where_the_time_goes": "where the time goes (today's code, per command): a line that needs a risk decision waits 179.1 ms for it (stub 177) plus 23.5 ms to the input (20 ms of it the simulated client's execution); a fast-path line 24.4 ms (the same 20 ms). Freefall's own share of action time is about 5 ms; app time is the simulated app's 150 ms reaction plus the frame's trip."
+     "where_the_time_goes": "where the time goes (today's code, per command): a line that needs a risk decision waits 179.1 ms for it (stub 177) plus 23.5 ms to the input (20 ms of it the simulated client's execution); a fast-path line 24.4 ms (the same 20 ms). FlyingFree's own share of action time is about 5 ms; app time is the simulated app's 150 ms reaction plus the frame's trip."
     },
     {
      "name": "fixed-sleep audit, overlay never blocks input, smaller batch gap (top 10 #8)",
@@ -1036,7 +1036,7 @@
      "audit": [
       "brain (loop.py, server/dispatch.py): no sleep between a line's end and its input. A line is gated as soon as it ends and posted as soon as its verdict is in; the lines of a batch go out back to back, with no gap; the one settle wait is after the last line (verify). Polls at 0.1 s (frames held, mid-stream replan watch, user idle) and the 50 ms front-app poll after a terminal prompt (CLI only, 0.5 s cap) are not on this path.",
       "overlay: the target preview is sent before the gate decides, and the client acknowledges point and ink lines without waiting for the pointer's flight; a wait line runs off the input queue. Nothing waits for an animation.",
-      "client (Executor.swift): every wait is a capped poll that ends on its event: Freefall's own pill yielding (10 ms polls, 150 ms cap, Private Drive only), the target coming to the front (20 ms, 0.5 s), a launching app (50 ms, 2 s), an AX value after a write (10 ms, 0.2 s). Finer polls could save up to one poll step on those lines; that needs real windows, so the suite macOS VM, not this harness.",
+      "client (Executor.swift): every wait is a capped poll that ends on its event: FlyingFree's own pill yielding (10 ms polls, 150 ms cap, Private Drive only), the target coming to the front (20 ms, 0.5 s), a launching app (50 ms, 2 s), an AX value after a write (10 ms, 0.2 s). Finer polls could save up to one poll step on those lines; that needs real windows, so the suite macOS VM, not this harness.",
       "planned events (EventPlan.swift, act/events.py): a drag waits 50 ms after the button goes down and 12 ms per step, and a live local click waits 15 ms for hover: pacing apps need, kept."
      ],
      "result": "ties by construction (no change)."
@@ -1182,7 +1182,7 @@
    "winner": "current: gate, then a hosted risk decision before most presses",
    "pr": null,
    "spec": "part-action.md",
-   "winner_why": "no rival is faster at equal accuracy. Action time here is the risk decision (177 ms stub) plus the simulated client (20 ms); Freefall's own share is about 5 ms. Rival 2 finds no fixed wait on the timed path; rival 3 never starts early on these streams (each check already starts as its line ends); rival 4 adds a wait today's code does not have (loop-fail: +101 ms per step). Two runs of today's code differ by up to 2.3 ms at p95 under the same load, the size of every gap between the rows. Action time drops only with a faster decider or fewer decisions per step, never skipped (part model-call and the routing study).",
+   "winner_why": "no rival is faster at equal accuracy. Action time here is the risk decision (177 ms stub) plus the simulated client (20 ms); FlyingFree's own share is about 5 ms. Rival 2 finds no fixed wait on the timed path; rival 3 never starts early on these streams (each check already starts as its line ends); rival 4 adds a wait today's code does not have (loop-fail: +101 ms per step). Two runs of today's code differ by up to 2.3 ms at p95 under the same load, the size of every gap between the rows. Action time drops only with a faster decider or fewer decisions per step, never skipped (part model-call and the routing study).",
    "harness_changes": "none"
   },
   {
@@ -1953,7 +1953,7 @@
       }
      },
      "command": "python3 scripts/latency_bench.py --part first-action --port 9471",
-     "built": "nothing: instant commands are today's code (src/freefall/instant.py, run before any model call). None of the three fixed requests matches their grammar (each has 'then' or 'and'), so on the part command this row is today's run. Widening the grammar to plan such requests would be a new capability, out of scope for v0.4.0.",
+     "built": "nothing: instant commands are today's code (src/flyingfree/instant.py, run before any model call). None of the three fixed requests matches their grammar (each has 'then' or 'and'), so on the part command this row is today's run. Widening the grammar to plan such requests would be a new capability, out of scope for v0.4.0.",
      "instant_requests": {
       "what": "'Scroll down.', which the grammar matches: no model call, first action from the end of the request",
       "command": ".venv/bin/python scripts/bench_speed.py --scenario scroll --stt-ms 0 --jitter 0 --endpoint release:0 --ttft-ms 480 --decide-ms 177 --runs 20 --port 9472",

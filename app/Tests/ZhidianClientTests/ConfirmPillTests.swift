@@ -7,7 +7,7 @@ import Testing
 import ZhidianCore
 
 /// The confirmation pill never says yes on its own: Now has no Return shortcut,
-/// ignores the first second, ignores input Freefall posted (tagged, or while
+/// ignores the first second, ignores input FlyingFree posted (tagged, or while
 /// the executor acts), takes a click or key only after the user's pointer has
 /// rested on the pill 0.8 s, and every approval is logged with its source. No
 /// event is posted: CGEvents are built only to read their fields.
@@ -48,8 +48,8 @@ import ZhidianCore
         #expect(m.confirm == nil && b.answers.count == 1 && b.answers[0] == ("c1", true))
     }
 
-    @Test func inputFreefallPostedNeverApproves() {
-        for reason in ["the event was posted by Freefall", "Freefall was posting input"] {
+    @Test func inputFlyingFreePostedNeverApproves() {
+        for reason in ["the event was posted by FlyingFree", "FlyingFree was posting input"] {
             let (m, b) = model()
             b.t = 105
             b.injected = reason
@@ -138,13 +138,13 @@ import ZhidianCore
         #expect(b.answers.count == 1 && b.answers[0].1)
     }
 
-    /// Condition 1: a pointer move Freefall's executor posts never counts
+    /// Condition 1: a pointer move FlyingFree's executor posts never counts
     /// toward the rest. It neither starts one nor continues one: the rest
     /// starts again from the user's next move.
-    @Test func pointerMovesFreefallPostsNeverCountTowardTheRest() {
+    @Test func pointerMovesFlyingFreePostsNeverCountTowardTheRest() {
         let (m, b) = model()
         // The executor moves the pointer onto the pill and leaves it there.
-        b.injected = "Freefall was posting input"
+        b.injected = "FlyingFree was posting input"
         rest(m, b, at: 101)
         #expect(m.confirm!.restStart == nil)
         #expect(m.confirm!.hoverStart == 101)  // the countdown still pauses
@@ -156,7 +156,7 @@ import ZhidianCore
 
         // The user moves onto the pill; 0.5 s in, the executor moves it again.
         rest(m, b, at: 106)
-        b.injected = "the event was posted by Freefall"
+        b.injected = "the event was posted by FlyingFree"
         rest(m, b, at: 106.5)
         #expect(m.confirm!.restStart == nil)
         b.injected = nil
@@ -179,10 +179,10 @@ import ZhidianCore
             m.answerConfirm(false, source: source)  // at the instant the pill appears
             #expect(m.confirm == nil && b.answers.count == 1 && b.answers[0] == ("c1", false))
         }
-        // While the pointer is still moving onto the pill, or Freefall is posting.
+        // While the pointer is still moving onto the pill, or FlyingFree is posting.
         let (m, b) = model()
         rest(m, b, at: 100.1)
-        b.injected = "Freefall was posting input"
+        b.injected = "FlyingFree was posting input"
         m.answerConfirm(false, source: .click)
         #expect(b.answers.count == 1 && b.answers[0] == ("c1", false))
         // The time-out: nobody rested on the pill and the countdown runs out.
@@ -204,7 +204,7 @@ import ZhidianCore
     /// source: SwiftUI does not expose a view's shortcuts.)
     @Test func nowHasNoReturnShortcut() throws {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("Sources/FreefallClient/UI/BuddyViews.swift")
+            .deletingLastPathComponent().appendingPathComponent("Sources/FlyingFreeClient/UI/BuddyViews.swift")
         let source = try String(contentsOf: file, encoding: .utf8)
         let start = try #require(source.range(of: "public struct ConfirmPill: View {"))
         let end = try #require(source.range(of: "struct PillTextButton", range: start.upperBound..<source.endIndex))
@@ -213,7 +213,7 @@ import ZhidianCore
         #expect(pill.contains(".keyboardShortcut(.cancelAction)"))
     }
 
-    // MARK: Freefall's own input
+    // MARK: FlyingFree's own input
 
     @Test func theExecutorMarksTheTimeItActs() {
         let tracker = InjectedInput()
@@ -246,21 +246,21 @@ import ZhidianCore
 
     @Test func ourTagIsRecognised() throws {
         let tagged = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: true))
-        tagged.setIntegerValueField(.eventSourceUserData, value: Freefall.eventTag)
+        tagged.setIntegerValueField(.eventSourceUserData, value: FlyingFree.eventTag)
         let plain = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: true))
         #expect(InjectedInput.isOurs(tagged))
         #expect(!InjectedInput.isOurs(plain))
         #expect(!InjectedInput.isOurs(nil))
     }
 
-    @Test func theOverlayDropsKeysAndClicksFreefallPosted() throws {
+    @Test func theOverlayDropsKeysAndClicksFlyingFreePosted() throws {
         let key = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: true))
         let click = try #require(CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
                                          mouseCursorPosition: CGPoint(x: 10, y: 10), mouseButton: .left))
         for (type, event) in [(NSEvent.EventType.keyDown, key), (.leftMouseDown, click)] {
             #expect(!OverlayPanel.dropsInjected(type, event), "a user's \(type) goes through")
-            event.setIntegerValueField(.eventSourceUserData, value: Freefall.eventTag)
-            #expect(OverlayPanel.dropsInjected(type, event), "Freefall's own \(type) is dropped")
+            event.setIntegerValueField(.eventSourceUserData, value: FlyingFree.eventTag)
+            #expect(OverlayPanel.dropsInjected(type, event), "FlyingFree's own \(type) is dropped")
         }
         for type in [NSEvent.EventType.keyUp, .leftMouseUp, .rightMouseDown, .otherMouseUp, .flagsChanged] {
             #expect(OverlayPanel.dropsInjected(type, key))

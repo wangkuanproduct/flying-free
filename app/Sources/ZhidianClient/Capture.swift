@@ -82,7 +82,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     /// never sent to the brain.
     public var onLog: ((LogLine) -> Void)?
     var stream: SCStream?
-    let queue = DispatchQueue(label: "freefall.capture")
+    let queue = DispatchQueue(label: "flyingfree.capture")
     var gate = FrameGate()
     // The sample grid advances before masking and encoding. If a changed
     // frame never reaches history, the next send must cover that gap.
@@ -162,7 +162,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         if plan == .refuse {
             let why = options.targetApp.map { "target app '\($0)' has no capturable window; not capturing anything else" }
                 ?? "Private mode needs an app to share; not capturing anything"
-            throw NSError(domain: "Freefall", code: 2, userInfo: [NSLocalizedDescriptionKey: why])
+            throw NSError(domain: "FlyingFree", code: 2, userInfo: [NSLocalizedDescriptionKey: why])
         }
         // With a target app, capture the display that holds its first
         // on-screen window (it may live on a secondary display).
@@ -173,7 +173,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
             displayID = d.displayID
         }
         guard let scDisplay = content.displays.first(where: { $0.displayID == displayID }) ?? content.displays.first else {
-            throw NSError(domain: "Freefall", code: 1, userInfo: [NSLocalizedDescriptionKey: "no display to capture"])
+            throw NSError(domain: "FlyingFree", code: 1, userInfo: [NSLocalizedDescriptionKey: "no display to capture"])
         }
         fullDisplay = Displays.geometry(for: scDisplay.displayID)
         display = fullDisplay
@@ -210,7 +210,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         if stopped { stop() }  // stop() raced the asynchronous start
     }
 
-    static let stoppedError = NSError(domain: "Freefall", code: 3, userInfo: [NSLocalizedDescriptionKey: "capture stopped"])
+    static let stoppedError = NSError(domain: "FlyingFree", code: 3, userInfo: [NSLocalizedDescriptionKey: "capture stopped"])
 
     /// Set once by stop() (or when the bound process goes away); no frame is
     /// emitted afterwards.
@@ -527,10 +527,10 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     /// Names the page that holds the switch on this macOS: Device Control and
     /// Data Access on 27.0 to 27.2, not Accessibility (public #1582, #1595).
     static func accessibilityMessage(page: String) -> String {
-        L10n.tr("Freefall needs Accessibility access to hide password fields, so no screen is sent until it is allowed in System Settings > Privacy & Security > @1.", "\(page)")
+        L10n.tr("FlyingFree needs Accessibility access to hide password fields, so no screen is sent until it is allowed in System Settings > Privacy & Security > @1.", "\(page)")
     }
 
-    public static let accessibilityProbeFailed = L10n.tr("Capture paused: macOS shows Accessibility on, but Freefall could not verify password masking. Freefall has not sent this frame.")
+    public static let accessibilityProbeFailed = L10n.tr("Capture paused: macOS shows Accessibility on, but FlyingFree could not verify password masking. FlyingFree has not sent this frame.")
 
     /// On-screen windows now, as CGWindowListCopyWindowInfo reports them.
     /// Replaceable in tests.

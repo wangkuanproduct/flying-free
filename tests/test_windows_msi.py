@@ -26,17 +26,17 @@ def test_msi_stages_only_the_reported_client(tmp_path, target, error):
     script = tmp_path / SCRIPT
     script.parent.mkdir(parents=True)
     shutil.copyfile(Path(__file__).resolve().parents[1] / SCRIPT, script)
-    default = tmp_path / "clients/target/release/freefall-windows.exe"
+    default = tmp_path / "clients/target/release/flyingfree-windows.exe"
     default.parent.mkdir(parents=True)
     if target != "short path":
         default.write_bytes(b"old")
     messages = [{"reason": "compiler-artifact", "target": {"name": "other"}, "executable": str(default)}]
     if target:
-        client = tmp_path / target / "release/freefall-windows.exe"
+        client = tmp_path / target / "release/flyingfree-windows.exe"
         client.parent.mkdir(parents=True, exist_ok=True)
         client.write_bytes(b"current")
         messages.append(
-            {"reason": "compiler-artifact", "target": {"name": "freefall-windows"}, "executable": str(client)}
+            {"reason": "compiler-artifact", "target": {"name": "flyingfree-windows"}, "executable": str(client)}
         )
     messages.append({"reason": "build-finished", "success": target != "failed"})
     (tmp_path / "cargo.jsonl").write_text("\n".join(map(json.dumps, messages)), encoding="utf-8")
@@ -63,7 +63,7 @@ def test_msi_stages_only_the_reported_client(tmp_path, target, error):
         timeout=30,
         check=True,
     )
-    staged = script.parent / "out/stage/bin/freefall-windows.exe"
+    staged = script.parent / "out/stage/bin/flyingfree-windows.exe"
     if error:
         assert error in result.stdout
         assert not staged.exists()

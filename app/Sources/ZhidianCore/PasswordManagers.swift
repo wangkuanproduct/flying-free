@@ -82,7 +82,7 @@ public enum PasswordManagers {
     /// CGWindowList answer (front to back, Quartz global points). A window in
     /// front covers a vault only when it is a normal window (layer 0), fully
     /// opaque by its alpha, shared with capture and not this app's own (the
-    /// capture leaves Freefall's windows out, so what is behind them shows).
+    /// capture leaves FlyingFree's windows out, so what is behind them shows).
     /// `bundleOf` names a window owner's bundle id. In Private mode
     /// `capturedPID` is the bound process: only its own windows cover its
     /// vaults in the frame, since other apps' windows are not captured.

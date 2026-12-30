@@ -34,7 +34,7 @@ public final class RecordingPoster: EventPoster {
     public func clear() { log.removeAll() }
 }
 
-/// Builds CGEvents tagged with `Freefall.eventTag` and posts them.
+/// Builds CGEvents tagged with `FlyingFree.eventTag` and posts them.
 public final class CGEventPoster: EventPoster {
     let source: CGEventSource?
     /// Last position we sent to each target, used for button events without coordinates.
@@ -42,7 +42,7 @@ public final class CGEventPoster: EventPoster {
 
     public init() {
         source = CGEventSource(stateID: .privateState)
-        source?.userData = Freefall.eventTag
+        source?.userData = FlyingFree.eventTag
         // Let our events through right after real user input.
         source?.localEventsSuppressionInterval = 0
     }
@@ -51,7 +51,7 @@ public final class CGEventPoster: EventPoster {
 
     /// Drive posts to the HID stream. macOS never grants that to an app that
     /// only preflights: when the preflight says no, ask (CGRequestPostEventAccess),
-    /// which lists Freefall in System Settings and may show the prompt
+    /// which lists FlyingFree in System Settings and may show the prompt
     /// (public #2379). True when posting is allowed now.
     @discardableResult
     public static func ensurePostAccess(preflight: () -> Bool = { CGPreflightPostEventAccess() },
@@ -82,7 +82,7 @@ public final class CGEventPoster: EventPoster {
     }
 
     func tag(_ ev: CGEvent, flags: UInt64) {
-        ev.setIntegerValueField(.eventSourceUserData, value: Freefall.eventTag)
+        ev.setIntegerValueField(.eventSourceUserData, value: FlyingFree.eventTag)
         ev.flags = CGEventFlags(rawValue: flags)
     }
 

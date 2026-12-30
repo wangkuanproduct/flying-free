@@ -1,4 +1,4 @@
-"""The machine-readable protocol (protocol/freefall-protocol.v1.json) against
+"""The machine-readable protocol (protocol/flyingfree-protocol.v1.json) against
 the Python brain and the Swift client. No sockets, no models, no OS input.
 
 - the schema is valid and every example validates;
@@ -25,7 +25,7 @@ from zhidian.config import Config
 from zhidian.server import session as session_mod
 from zhidian.server.session import HEADER, MODES, Session
 
-SPEC_NAME = "protocol/freefall-protocol.v1.json"
+SPEC_NAME = "protocol/flyingfree-protocol.v1.json"
 C2B, B2C = "client-to-brain", "brain-to-client"
 
 
@@ -40,7 +40,7 @@ ROOT = repo_root()
 SPEC = json.loads((ROOT / SPEC_NAME).read_text(encoding="utf-8"))
 DEFS = SPEC["$defs"]
 VALIDATOR = Draft202012Validator(SPEC)
-PKG = Path(freefall.__file__).resolve().parent
+PKG = Path(flyingfree.__file__).resolve().parent
 
 
 def events(direction: str) -> dict[str, str]:

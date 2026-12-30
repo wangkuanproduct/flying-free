@@ -3,7 +3,7 @@ and force quit.
 
 Each one ends or freezes the session the user is watching, or kills an app
 with whatever it had unsaved, and none of them can be undone from inside
-Freefall. A planner line that would trigger one (a click or AX press on the
+FlyingFree. A planner line that would trigger one (a click or AX press on the
 Apple menu's Lock Screen, Windows' Start menu Sign out, a menu pick of
 Restart, the Force Quit window's Force Quit button, or a key chord such as
 Control+Cmd+Q) runs only when the user's own request names that action, and
@@ -448,7 +448,7 @@ _ID = {
 
 # Key chords, most specific first: Control+Option+Cmd+Power shuts down,
 # Control+Cmd+Power restarts. The Power and Eject keys are listed for a
-# client whose key table has them; Freefall's own tables have neither, so
+# client whose key table has them; FlyingFree's own tables have neither, so
 # such a line is refused as an unknown key before it reaches the gate.
 _POWER = ("power", "eject")
 MAC_CHORDS: list[tuple[set[str], str]] = [

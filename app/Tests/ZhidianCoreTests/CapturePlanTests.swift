@@ -28,7 +28,7 @@ import Testing
         #expect(!CaptureMode.app.guardsFrames(targetApp: nil))
     }
 
-    /// freefall-client connect: --capture wins; --target-app alone keeps Private mode so
+    /// flyingfree-client connect: --capture wins; --target-app alone keeps Private mode so
     /// older scripts never stream the whole screen; nothing named = screen.
     @Test func clientCaptureFlagResolution() {
         #expect(CaptureMode.resolve(nil, targetApp: nil) == .screen)
@@ -56,7 +56,7 @@ import Testing
 
     /// The replan check's area: the target's alerts on any layer and system
     /// prompts count; notifications, the menu bar, the clock, the Dock,
-    /// other apps' normal windows and Freefall's own overlay do not.
+    /// other apps' normal windows and FlyingFree's own overlay do not.
     @Test func coverWindowsKeepAlertsAndPromptsButNotChrome() {
         let target: Int32 = 501, own: Int32 = 42
         func w(_ pid: Int32, _ layer: Int, _ bundle: String? = nil, alpha: Double = 1, x: Double) -> CaptureSource.ListedWindow {
@@ -73,7 +73,7 @@ import Testing
             w(905, 25, "com.apple.controlcenter", x: 8),  // the clock
             w(906, 24, x: 9),  // the menu bar
             w(907, 20, "com.apple.dock", x: 10),  // the Dock
-            w(own, 1000, x: 11),  // Freefall's overlay
+            w(own, 1000, x: 11),  // FlyingFree's overlay
             w(908, 3, alpha: 0, x: 12),  // invisible
             w(target, -1, x: 13),  // below the desktop
         ]

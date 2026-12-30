@@ -171,7 +171,7 @@ def test_a_takeover_starts_the_count_over(monkeypatch):
 def test_a_refused_done_keeps_its_claim_in_the_run_log_only(monkeypatch):
     # The same say and done every turn, and step_done says not done: stuck.
     # The claim stays out of what the user reads (it read as done, real-237).
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 0.1}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 0.1}')
     turn = ['say "Clearing it."', 'done "Cleared the inbox"']
     result, _, seen = run_turns(monkeypatch, [turn])
     assert result.status == "stuck" and len(seen) == STILL_TURNS_LIMIT + 1

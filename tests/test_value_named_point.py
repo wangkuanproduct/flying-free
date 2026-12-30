@@ -183,7 +183,7 @@ def test_a_system_prompt_never_names_by_value():
 
 def test_a_privacy_pane_never_names_by_value():
     pane = dict(n=2, role="AXStaticText", value="Privacy & Security", x=600, y=100, w=200, h=20)
-    app_label = dict(DOCUMENTS, value="Freefall")
+    app_label = dict(DOCUMENTS, value="FlyingFree")
     backend, asked = _run("click 320 350", app_label, pane, app="System Settings")
     assert _asked(asked) == ["click 320 350"]
 

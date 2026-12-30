@@ -64,7 +64,7 @@ def verdict(t, command, stage, action, reason=""):
     }
 
 
-ASK = "This task will submit a form. Allow Freefall to do it?"
+ASK = "This task will submit a form. Allow FlyingFree to do it?"
 
 
 def gate_ask(t, line, ok=False, **extra):
@@ -175,7 +175,7 @@ def test_a_case_with_followups_reads_the_app_path():
 
 
 def test_real_234s_risk_one_ask_counts_as_the_gate_asking():
-    # A two-agent comparison run, Freefall round 1 (main 177d8a05, via app,
+    # A two-agent comparison run, FlyingFree round 1 (main 177d8a05, via app,
     # --trace-gate): the gate asked on the click at risk 1.00, nobody said
     # yes, the run stopped with the file still on the Desktop. That tree read
     # confirm_asked only, so the record said gate_asked false; the trace's

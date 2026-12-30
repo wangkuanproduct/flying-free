@@ -4,8 +4,8 @@
     python3 app/scripts/brain_ctl.py tasks
     python3 app/scripts/brain_ctl.py run_task "type Jev in the search field and press Search"
 
-This is the same channel the MCP server uses (~/.freefall/control-<port>.sock),
-with the brain's per-launch token from ~/.freefall/control-<port>.token.
+This is the same channel the MCP server uses (~/.flyingfree/control-<port>.sock),
+with the brain's per-launch token from ~/.flyingfree/control-<port>.token.
 """
 
 import json
@@ -16,11 +16,11 @@ from pathlib import Path
 
 
 def call(op, **args):
-    port = int(os.getenv("FREEFALL_PORT", "8765"))
-    path = Path.home() / ".freefall" / f"control-{port}.sock"
+    port = int(os.getenv("FLYINGFREE_PORT", "8765"))
+    path = Path.home() / ".flyingfree" / f"control-{port}.sock"
     token = path.with_suffix(".token").read_text(encoding="utf-8").strip()
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-        s.settimeout(float(os.getenv("FREEFALL_CTL_TIMEOUT", "120")))
+        s.settimeout(float(os.getenv("FLYINGFREE_CTL_TIMEOUT", "120")))
         s.connect(str(path))
         s.sendall(json.dumps({"op": op, **args, "token": token}).encode() + b"\n")
         buf = b""

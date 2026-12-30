@@ -263,7 +263,7 @@ def test_the_helper_acts_only_on_the_test_machine(monkeypatch, capsys):
         chrome_live.main(["chrome_live.py", "launch", '{"windows": [["https://a.example"]]}']) == chrome_live.UNREADABLE
     )
     assert chrome_live.main(["chrome_live.py", "guard", "start"]) == chrome_live.UNREADABLE
-    assert "not the Freefall e2e test machine" in capsys.readouterr().err
+    assert "not the FlyingFree e2e test machine" in capsys.readouterr().err
 
 
 def test_the_helper_and_its_allowlist_are_ascii_safe_and_stdlib_only():

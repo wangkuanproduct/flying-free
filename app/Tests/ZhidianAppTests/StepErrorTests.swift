@@ -8,7 +8,7 @@ import Testing
 /// client refused is kept in History with its reason, not as "Clicked".
 @MainActor
 @Test func aRefusedCommandKeepsItsReasonInTheHistoryStep() {
-    let suite = "ai.freefall.app.step-error-tests"
+    let suite = "ai.flyingfree.app.step-error-tests"
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }

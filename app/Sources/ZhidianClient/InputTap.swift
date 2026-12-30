@@ -4,8 +4,8 @@ import ZhidianCore
 
 /// Listen-only CGEventTap: tells the session when the user touches the mouse
 /// or keyboard (stop, NACK) and when Esc is pressed twice (stop everything).
-/// It never modifies or blocks events. Events Freefall posts carry
-/// `Freefall.eventTag` and are ignored.
+/// It never modifies or blocks events. Events FlyingFree posts carry
+/// `FlyingFree.eventTag` and are ignored.
 public final class UserInputTap {
     public var onDecision: ((InputArbiter.Decision, ObservedInput) -> Void)?
     /// Every Esc the user presses (not ours): stops speech and clears ink.
@@ -116,7 +116,7 @@ public final class UserInputTap {
         guard isEnabled(t) else {
             stop()
             CFMachPortInvalidate(t)
-            error = "macOS keeps the input tap disabled (grant Input Monitoring to this copy of Freefall, then reopen it)"
+            error = "macOS keeps the input tap disabled (grant Input Monitoring to this copy of FlyingFree, then reopen it)"
             return false
         }
         error = nil

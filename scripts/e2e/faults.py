@@ -1,6 +1,6 @@
 """Harness noise and faults for the sim (scripts/e2e_suite.py): a noisy
 decider, and fault injection. Test tooling only; nothing here is a
-Freefall setting.
+FlyingFree setting.
 
 Noisy decider (`--noisy-decider RATE`): each decider answer is, with
 probability RATE, one of these errors (`--noise`, default all three),

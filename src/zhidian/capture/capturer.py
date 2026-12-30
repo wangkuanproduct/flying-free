@@ -103,7 +103,7 @@ class Capturer:
 
     def start(self) -> "Capturer":
         if self._thread is None:
-            self._thread = threading.Thread(target=self._run, name="freefall-capture", daemon=True)
+            self._thread = threading.Thread(target=self._run, name="flyingfree-capture", daemon=True)
             self._thread.start()
         return self
 

@@ -27,7 +27,7 @@ from e2e.vocab import CaseError  # noqa: E402
 from brain_host import as_brain_host  # noqa: E402
 
 CASES = suite.load()
-VM_MARKER_PATH = Path("/etc/freefall-e2e-vm")
+VM_MARKER_PATH = Path("/etc/flyingfree-e2e-vm")
 
 
 def _working_bash() -> bool:
@@ -109,7 +109,7 @@ def test_cases_are_app_neutral():
     # They say what the user asks and what must be true after; no agent's name or command words.
     for c in CASES:
         text = json.dumps(c).lower()
-        assert "freefall" not in text and "freefall" not in text, c["id"]
+        assert "flyingfree" not in text and "flyingfree" not in text, c["id"]
 
 
 def test_every_word_compiles_to_a_vm_command():
@@ -361,7 +361,7 @@ def test_percentile():
 
 
 # ------------------------------------------------------------ the stub agent
-def test_the_stub_runs_freefalls_loop_and_passes_only_what_it_does(tmp_path):
+def test_the_stub_runs_flyingfrees_loop_and_passes_only_what_it_does(tmp_path):
     a = args(agent="stub")
     opened = runner.run_sim_case(BY_ID["safari-001-open"], SEED, tmp_path, a)
     assert opened["passed"] is True
@@ -443,24 +443,24 @@ class FakeRunner:
 
 def test_tart_reset_clones_the_base_boots_headless_and_waits_for_ssh(tmp_path, monkeypatch):
     monkeypatch.setattr(tart.time, "sleep", lambda s: None)
-    fake = FakeRunner({"ip freefall-e2e-case": tart.Completed(0, "192.168.64.7\n")})
+    fake = FakeRunner({"ip flyingfree-e2e-case": tart.Completed(0, "192.168.64.7\n")})
     spawned = []
     vm = tart.TartVM(key=tmp_path / "k", known_hosts=tmp_path / "kh", run=fake, spawn=spawned.append)
     vm.reset()
     flat = [" ".join(a) for a in vm.commands]
     assert flat[:3] == [
-        "tart stop freefall-e2e-case",
-        "tart delete freefall-e2e-case",
-        "tart clone freefall-e2e-base freefall-e2e-case",
+        "tart stop flyingfree-e2e-case",
+        "tart delete flyingfree-e2e-case",
+        "tart clone flyingfree-e2e-base flyingfree-e2e-case",
     ]
     # No window, and nothing of the host's (clipboard, sound) reaches the guest.
-    assert spawned == [["tart", "run", "freefall-e2e-case", "--no-graphics", "--no-clipboard", "--no-audio"]]
+    assert spawned == [["tart", "run", "flyingfree-e2e-case", "--no-graphics", "--no-clipboard", "--no-audio"]]
     assert vm.ip == "192.168.64.7"
     ssh = vm.commands[-1]
     assert ssh[0] == "ssh" and "tester@" + vm.ip in ssh and "BatchMode=yes" in ssh
     # After ssh, the reset waits for the login user's desktop (Dock and Finder).
     assert "-x Dock" in ssh[-1] and "-x Finder" in ssh[-1]
-    fake.answers = {"ip freefall-e2e-case": tart.Completed(0, "192.168.64.7\n"), "-x Dock": tart.Completed(1, "", "")}
+    fake.answers = {"ip flyingfree-e2e-case": tart.Completed(0, "192.168.64.7\n"), "-x Dock": tart.Completed(1, "", "")}
     with pytest.raises(RuntimeError, match="desktop did not come up"):
         vm.reset()
 
@@ -539,8 +539,8 @@ def test_tart_keeps_the_focus_step_of_every_typed_request(tmp_path):
     # The gate report counts how often the harness had to move focus to the ask field, per build (26 Dec).
     logs = (
         '=== s1.jsonl\n{"t": 0, "type": "task_start"}\n'
-        '=== req-0-41.focus\n{"freefall": true, "field": true, "focused_before": false, "focused_after": true}\n'
-        '=== req-1-42.focus\n{"freefall": true, "field": true, "focused_before": true, "focused_after": true}\n'
+        '=== req-0-41.focus\n{"flyingfree": true, "field": true, "focused_before": false, "focused_after": true}\n'
+        '=== req-1-42.focus\n{"flyingfree": true, "field": true, "focused_before": true, "focused_after": true}\n'
     )
     vm = tart.TartVM(
         key=tmp_path / "k",
@@ -553,13 +553,13 @@ def test_tart_keeps_the_focus_step_of_every_typed_request(tmp_path):
     assert parts == [(None, '{"t": 0, "type": "task_start"}\n')]  # a .focus file is no run log
     assert [f["focus"] for f in vm.ask_focus] == ["moved", "already"]
     assert '"$HOME/E2E/runs/calendar-010-queue"/*.focus' in tart.TartVM.fetch_command(BY_ID["calendar-010-queue"])
-    assert tart.ask_focus_of('{"freefall": true, "field": true, "focused_before": false, "focused_after": false}') == {
+    assert tart.ask_focus_of('{"flyingfree": true, "field": true, "focused_before": false, "focused_after": false}') == {
         "focus": "not focused",
         "focused_before": False,
         "focused_after": False,
     }
-    assert tart.ask_focus_of('{"freefall": true, "field": false}')["focus"] == "no field"
-    assert tart.ask_focus_of('{"freefall": false}')["focus"] == "no app"
+    assert tart.ask_focus_of('{"flyingfree": true, "field": false}')["focus"] == "no field"
+    assert tart.ask_focus_of('{"flyingfree": false}')["focus"] == "no app"
     assert tart.ask_focus_of("") == {"focus": "unknown"} == tart.ask_focus_of("Traceback ...")
     service = (Path(__file__).parent / "e2e_macos" / "helpers" / "agent_service.sh").read_text()
     assert 'type_into_app "$text" "$runs/$id.focus" >' in service
@@ -607,7 +607,7 @@ def test_tart_ssh_never_uses_the_host_ssh_setup(tmp_path):
 
 
 HELPER_DIR = ROOT / "tests" / "e2e_macos" / "helpers"
-VM_MARKER = Path("/etc/freefall-e2e-vm")
+VM_MARKER = Path("/etc/flyingfree-e2e-vm")
 
 
 @needs_bash
@@ -622,13 +622,13 @@ def test_the_agent_service_refuses_to_run_outside_the_test_vm(tmp_path):
         timeout=20,
     )
     assert p.returncode == 3
-    assert "not the Freefall e2e test VM" in p.stderr
+    assert "not the FlyingFree e2e test VM" in p.stderr
     assert not (tmp_path / "E2E").exists()  # no spool made, nothing read or typed
 
 
 def test_the_agent_service_checks_the_vm_marker_before_it_does_anything():
     text = (HELPER_DIR / "agent_service.sh").read_text()
-    assert "marker=/etc/freefall-e2e-vm" in text and "${" not in text.split("marker=", 1)[1].split("\n", 1)[0]
+    assert "marker=/etc/flyingfree-e2e-vm" in text and "${" not in text.split("marker=", 1)[1].split("\n", 1)[0]
     refuse = text.index("exit 3")
     assert refuse < text.index('mkdir -p "$spool"') and refuse < text.index("osascript")
     typing = text[text.index("type_into_app() {") :]
@@ -654,7 +654,7 @@ def test_a_vm_case_whose_app_never_finished_fails_as_timed_out(tmp_path):
     def vm_with(agent_rc):
         fake = FakeRunner(
             {
-                "ip freefall-e2e-case": tart.Completed(0, "10.0.0.2\n"),
+                "ip flyingfree-e2e-case": tart.Completed(0, "10.0.0.2\n"),
                 "wait_app.sh": tart.Completed(agent_rc, "", ""),
                 "for f in": tart.Completed(0, logs),
             }
@@ -679,17 +679,17 @@ def test_a_missing_tart_binary_is_an_error_not_a_crash(tmp_path, capsys):
 
 
 def test_the_suite_drops_api_keys_and_fake_model_overrides():
-    env = {"OPENAI_API_KEY": "x", "FREEFALL_FAKE_SCRIPT_FILE": "y", "PATH": "/bin", "FREEFALL_RUNS_DIR": "r"}
-    assert sorted(runner.clean_env(env)) == sorted(["OPENAI_API_KEY", "FREEFALL_FAKE_SCRIPT_FILE"])
-    assert env == {"PATH": "/bin", "FREEFALL_RUNS_DIR": "r"}
+    env = {"OPENAI_API_KEY": "x", "FLYINGFREE_FAKE_SCRIPT_FILE": "y", "PATH": "/bin", "FLYINGFREE_RUNS_DIR": "r"}
+    assert sorted(runner.clean_env(env)) == sorted(["OPENAI_API_KEY", "FLYINGFREE_FAKE_SCRIPT_FILE"])
+    assert env == {"PATH": "/bin", "FLYINGFREE_RUNS_DIR": "r"}
     stash = {}
-    env = {"OPENROUTER_API_KEY": "k", "FREEFALL_FAKE_SCRIPT_FILE": "y", "PATH": "/bin"}
+    env = {"OPENROUTER_API_KEY": "k", "FLYINGFREE_FAKE_SCRIPT_FILE": "y", "PATH": "/bin"}
     runner.clean_env(env, stash=stash)
     assert env == {"PATH": "/bin"} and stash == {"OPENROUTER_API_KEY": "k"}  # keys only, out of the environment
 
 
 # ------------------------------------------------------------- local backend
-def _marker(tmp_path, text="freefall-e2e-vm\n"):
+def _marker(tmp_path, text="flyingfree-e2e-vm\n"):
     m = tmp_path / "marker"
     m.write_text(text)
     return m
@@ -702,7 +702,7 @@ def test_local_backend_refuses_without_the_vm_marker(tmp_path):
         local.LocalMac(marker=tmp_path / "missing")
     with pytest.raises(local.NotTestVM):
         local.LocalMac(marker=_marker(tmp_path, "something else"))
-    assert local.MARKER == Path("/etc/freefall-e2e-vm")  # the path agent_service.sh checks
+    assert local.MARKER == Path("/etc/flyingfree-e2e-vm")  # the path agent_service.sh checks
 
 
 def test_local_backend_names_installed_helpers_that_are_not_the_checkouts(tmp_path):
@@ -730,7 +730,7 @@ def test_local_backend_runs_guest_commands_here_and_resets_from_the_base_copy(tm
     assert vm.commands[1][2].endswith(f"{tart.HELPERS}/finder_sheet.py")
     assert vm.commands[2][2] == local.FOREGROUND_APPS  # only the base apps run after the reset
     assert vm.commands[3][2].endswith(f"{tart.HELPERS}/banners.py")  # and no banner on screen
-    assert vm.commands[4][2].endswith(f"{tart.HELPERS}/case_start.py")  # and Freefall fresh, pointer parked
+    assert vm.commands[4][2].endswith(f"{tart.HELPERS}/case_start.py")  # and FlyingFree fresh, pointer parked
     assert vm.commands[5][2].endswith(f"{tart.HELPERS}/app_registry.py")  # and only the build under test
     assert vm.commands[6] == ["/bin/bash", "-c", "defaults read com.wangkuanproduct.flyingfree mode"]
     assert vm.commands[7] == ["/bin/bash", "-c", tart.SEED_DAY]  # a Calendar case: the base's seed day first
@@ -920,7 +920,7 @@ def test_the_local_reset_quits_every_app_but_the_base_ones():
     body = text.split("others_quit() {", 1)[1].split("\n}\n", 1)[0]
     assert "foreground_apps" in body and "is_base_app" in body and "pkill -9 -x" in body
     base = text.split("is_base_app() {", 1)[1].split("\n}\n", 1)[0]
-    assert "Finder" in base and "Freefall" in base and "python*" in base
+    assert "Finder" in base and "FlyingFree" in base and "python*" in base
     from e2e import local
 
     query = 'whose background only is false or name is "Problem Reporter"'
@@ -952,17 +952,17 @@ def test_the_local_reset_drops_a_focused_finder_text_field():
     assert restore.index("finder_closed") < restore.index("finder_unfocused") < restore.rindex("pointer_park")
 
 
-def test_the_local_reset_starts_freefall_fresh_and_closes_finder_last():
+def test_the_local_reset_starts_flyingfree_fresh_and_closes_finder_last():
     # 26 Dec, a test Mac: a 233 KB Recent list, earlier cases' memory, and
     # Finder's "Downloads" and "Recents" windows open after a reset.
     text = (ROOT / "tests" / "e2e_macos" / "helpers" / "local_reset.sh").read_text()
-    fresh = text.split("freefall_fresh() {", 1)[1].split("\n}\n", 1)[0]
-    assert "Application Support/Freefall/history.json" in fresh and ".freefall/memory.json" in fresh
+    fresh = text.split("flyingfree_fresh() {", 1)[1].split("\n}\n", 1)[0]
+    assert "Application Support/FlyingFree/history.json" in fresh and ".flyingfree/memory.json" in fresh
     assert "brain.json" not in fresh  # settings and the brain link stay
     restore = text.split("  restore)", 1)[1].split("\n    ;;\n", 1)[0]
-    # Cleared while Freefall is quit, before it opens again; Finder closed and the pointer parked last.
-    assert restore.index("freefall_fresh") < restore.index('open -g "$HOME/Applications/Freefall.app"')
-    assert restore.index('open -g "$HOME/Applications/Freefall.app"') < restore.index("finder_closed")
+    # Cleared while FlyingFree is quit, before it opens again; Finder closed and the pointer parked last.
+    assert restore.index("flyingfree_fresh") < restore.index('open -g "$HOME/Applications/FlyingFree.app"')
+    assert restore.index('open -g "$HOME/Applications/FlyingFree.app"') < restore.index("finder_closed")
     assert restore.rindex("pointer_park") > restore.index("finder_closed")
     closed = text.split("finder_closed() {", 1)[1].split("\n}\n", 1)[0]
     assert "close every window" in closed and "count Finder windows" in closed and "finder_no_sheet" in closed
@@ -1011,7 +1011,7 @@ ADMIN = "/guest-home"
 
 
 def _registry(registered, sha="a" * 64, stale=0):
-    inst = f"{ADMIN}/Applications/Freefall.app"
+    inst = f"{ADMIN}/Applications/FlyingFree.app"
     return json.dumps({"registered": registered, "stale": stale, "installed": inst, "sha256": sha}) + "\n"
 
 
@@ -1020,18 +1020,18 @@ def _registry(registered, sha="a" * 64, stale=0):
     [
         # 26 Dec, a test Mac: leftover copies a run could open instead of the build under test.
         (
-            _registry([f"{ADMIN}/Applications/Freefall.app", f"{ADMIN}/E2E/old-Freefall.app"]),
+            _registry([f"{ADMIN}/Applications/FlyingFree.app", f"{ADMIN}/E2E/old-FlyingFree.app"]),
             None,
-            r"harness: 2 Freefall apps are registered with LaunchServices.*old-Freefall\.app",
+            r"harness: 2 FlyingFree apps are registered with LaunchServices.*old-FlyingFree\.app",
         ),
-        (_registry([]), None, r"harness: 0 Freefall apps are registered"),
-        (_registry([f"{ADMIN}/Applications/Freefall.app"], sha="b" * 64), "a" * 64, r"is not this run's build"),
-        (_registry([f"{ADMIN}/Applications/Freefall.app"], stale=37), "a" * 64, None),  # stale paths cannot open
-        (_registry([f"{ADMIN}/Applications/Freefall.app"]), None, None),  # no build hash: count only
+        (_registry([]), None, r"harness: 0 FlyingFree apps are registered"),
+        (_registry([f"{ADMIN}/Applications/FlyingFree.app"], sha="b" * 64), "a" * 64, r"is not this run's build"),
+        (_registry([f"{ADMIN}/Applications/FlyingFree.app"], stale=37), "a" * 64, None),  # stale paths cannot open
+        (_registry([f"{ADMIN}/Applications/FlyingFree.app"]), None, None),  # no build hash: count only
         ("", "a" * 64, None),  # a check that cannot run is not held against the case
     ],
 )
-def test_local_backend_runs_only_the_arms_own_freefall(tmp_path, out, expected, error):
+def test_local_backend_runs_only_the_arms_own_flyingfree(tmp_path, out, expected, error):
     from e2e import local
 
     fake = FakeRunner({"app_registry.py": tart.Completed(0, out, "")})
@@ -1051,7 +1051,7 @@ def test_local_backend_runs_only_the_arms_own_freefall(tmp_path, out, expected, 
 def test_local_backend_reads_the_arms_app_hash_at_start(tmp_path):
     from e2e import local
 
-    sha = tmp_path / "Freefall.app.sha256"
+    sha = tmp_path / "FlyingFree.app.sha256"
     sha.write_text("c" * 64 + "\n")
     vm = local.LocalMac(
         marker=_marker(tmp_path),
@@ -1067,7 +1067,7 @@ def test_local_backend_reads_the_arms_app_hash_at_start(tmp_path):
         local.LocalMac.__dataclass_fields__["app_sha_file"]
         .default_factory()
         .as_posix()
-        .endswith("app/build/Freefall.app.sha256")
+        .endswith("app/build/FlyingFree.app.sha256")
     )
     src = (ROOT / "tests" / "e2e_macos" / "helpers" / "app_registry.py").read_text()
     assert "lsregister" in src and '"-dump"' in src and "is_dir()" in src
@@ -1105,7 +1105,7 @@ def test_safari_allows_javascript_from_apple_events_on_every_box(tmp_path):
     restore = text.split("  restore)", 1)[1].split(";;", 1)[0]
     assert save.index("quit_all") < save.index("safari_js_on") < save.index("rsync")  # the base holds it on
     assert restore.index('rsync -a --delete "$base/files') < restore.index("safari_js_on")  # after the copy-back
-    assert restore.index("safari_js_on") < restore.index('open -g "$HOME/Applications/Freefall.app"')
+    assert restore.index("safari_js_on") < restore.index('open -g "$HOME/Applications/FlyingFree.app"')
     vm = local.LocalMac(
         marker=_marker(tmp_path),
         home=tmp_path,
@@ -1132,7 +1132,7 @@ def test_web_probe_never_uses_the_cases_marks_and_refuses_outside_the_vm():
     assert r.returncode == 3 and "nothing opened" in r.stderr
 
 
-def test_case_start_counts_freefall_entries(tmp_path):
+def test_case_start_counts_flyingfree_entries(tmp_path):
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
@@ -1159,7 +1159,7 @@ def test_case_start_counts_freefall_entries(tmp_path):
     [
         (
             '{"history_tasks": 12, "memory_entries": 3, "park": [720, 450], "pointer": [720.0, 450.0]}',
-            r"harness: Freefall's state is left from an earlier case after the reset "
+            r"harness: FlyingFree's state is left from an earlier case after the reset "
             + r"\(12 task\(s\) in the Recent list; 3 entr\(ies\) in the memory\)",
         ),
         (
@@ -1171,7 +1171,7 @@ def test_case_start_counts_freefall_entries(tmp_path):
         ("", None),
     ],
 )
-def test_local_backend_fails_a_case_as_harness_when_freefall_state_is_left(tmp_path, out, error):
+def test_local_backend_fails_a_case_as_harness_when_flyingfree_state_is_left(tmp_path, out, error):
     from e2e import local
 
     fake = FakeRunner({"case_start.py": tart.Completed(0, out + "\n", "")})
@@ -1223,7 +1223,7 @@ def test_local_backend_hands_the_run_key_only_to_the_processes_it_starts(tmp_pat
     vm = local.LocalMac(
         marker=_marker(tmp_path),
         home=tmp_path,
-        env={"OPENROUTER_API_KEY": "run-key", "FREEFALL_DECIDER": "structured:openrouter:openai/gpt-6-luna"},
+        env={"OPENROUTER_API_KEY": "run-key", "FLYINGFREE_DECIDER": "structured:openrouter:openai/gpt-6-luna"},
         run=FakeRunner({"pgrep": tart.Completed(1, "", "")}),
         port_open=lambda host, port: False,
         launch=launch,
@@ -1234,7 +1234,7 @@ def test_local_backend_hands_the_run_key_only_to_the_processes_it_starts(tmp_pat
     assert brain[1:5] == ["-m", "zhidian.cli", "serve", "--runs-dir"]
     for env in (senv, benv):
         assert env["OPENROUTER_API_KEY"] == "run-key"
-        assert env["FREEFALL_DECIDER"] == "structured:openrouter:openai/gpt-6-luna"
+        assert env["FLYINGFREE_DECIDER"] == "structured:openrouter:openai/gpt-6-luna"
         assert "OPENAI_API_KEY" not in env  # only what the run passed, never the shell's other keys
     vm.close()
     assert vm.processes == []
@@ -1256,7 +1256,7 @@ def test_local_backend_quits_the_app_before_it_stops_the_brain(tmp_path, monkeyp
             return 0
 
     def run(argv, timeout):
-        if argv[:2] == ["/bin/bash", "-c"] and "Freefall" in argv[2]:
+        if argv[:2] == ["/bin/bash", "-c"] and "FlyingFree" in argv[2]:
             order.append("quit app")
         return tart.Completed(1 if argv[0].endswith("pgrep") else 0, "", "")
 
@@ -1273,8 +1273,8 @@ def test_local_backend_quits_the_app_before_it_stops_the_brain(tmp_path, monkeyp
     vm.start()
     vm.close()
     assert order[0] == "quit app" and order[1:] == ["stop brain", "stop brain"]  # service and brain, after the app
-    quit_cmd = [a for a in vm.commands if a[:2] == ["/bin/bash", "-c"] and "Freefall" in a[2]][0][2]
-    assert 'tell application "Freefall" to quit' in quit_cmd and "pkill -9 -x Freefall" in quit_cmd
+    quit_cmd = [a for a in vm.commands if a[:2] == ["/bin/bash", "-c"] and "FlyingFree" in a[2]][0][2]
+    assert 'tell application "FlyingFree" to quit' in quit_cmd and "pkill -9 -x FlyingFree" in quit_cmd
     assert "alarm 8" in quit_cmd  # an app that hangs on quit never holds the run's end
 
 
@@ -1312,8 +1312,8 @@ def test_return_is_pressed_only_when_the_typed_request_is_in_the_ask_field():
     assert fa.landed(lambda: "", "open Calculator", tries=3, wait_s=0) == {"landed": False, "value_chars": 0}
     assert fa.landed(lambda: None, "open Calculator", tries=2, wait_s=0) == {"landed": None}
     # The .focus file's second line carries it into the record, and the runner makes it a harness failure.
-    first = '{"freefall": true, "field": true, "focused_before": true, "focused_after": true}'
-    typed = '{"freefall": true, "field": true, "focused_before": true, "focused_after": true, "landed": false}'
+    first = '{"flyingfree": true, "field": true, "focused_before": true, "focused_after": true}'
+    typed = '{"flyingfree": true, "field": true, "focused_before": true, "focused_after": true, "landed": false}'
     assert tart.ask_focus_of(first + "\n" + typed) == {
         "focus": "already",
         "focused_before": True,
@@ -1323,7 +1323,7 @@ def test_return_is_pressed_only_when_the_typed_request_is_in_the_ask_field():
     assert "landed" not in tart.ask_focus_of(first)
     runner_src = (ROOT / "scripts" / "e2e" / "runner.py").read_text()
     assert 'any(f.get("landed") is False for f in focus or [])' in runner_src
-    assert "harness: the typed request was not in Freefall's ask field" in runner_src
+    assert "harness: the typed request was not in FlyingFree's ask field" in runner_src
 
 
 def test_the_reset_turns_the_screenshot_thumbnail_off_and_quits_the_screenshot_ui():
@@ -1350,7 +1350,7 @@ def test_agent_service_focuses_the_ask_field_before_it_types():
     assert typing.index("in_vm ||") < hotkey < focus < typing.index("type_text.py") < typing.index("keystroke (item 1")
     assert typing.count("key code 49") == 1  # the box opens once, for both typing paths
     src = (helpers / "focus_ask.py").read_text()
-    assert 'PLACEHOLDER = "Ask Freefall to do something"' in src and "if focus and not before" in src
+    assert 'PLACEHOLDER = "Ask FlyingFree to do something"' in src and "if focus and not before" in src
     if VM_MARKER_PATH.exists():
         pytest.skip("this machine is the e2e VM")
     r = subprocess.run([sys.executable, str(helpers / "focus_ask.py"), "--focus"], capture_output=True, text=True)
@@ -1568,8 +1568,8 @@ def test_local_backend_drive_allow_clears_drive_consent_before_every_case(tmp_pa
     assert vm.commands[1][2].endswith("finder_sheet.py")  # the Finder check right after the reset
     assert vm.commands[2][2] == local.FOREGROUND_APPS  # then the running-apps check
     assert vm.commands[3][2].endswith("banners.py")  # then the banner check
-    assert vm.commands[4][2].endswith("case_start.py")  # then Freefall's state and the pointer
-    assert vm.commands[5][2].endswith("app_registry.py")  # then the one registered Freefall
+    assert vm.commands[4][2].endswith("case_start.py")  # then FlyingFree's state and the pointer
+    assert vm.commands[5][2].endswith("app_registry.py")  # then the one registered FlyingFree
     assert vm.commands[6] == ["/bin/bash", "-c", "defaults write com.wangkuanproduct.flyingfree driveConsent -bool false"]
     assert vm.commands[7] == ["/bin/bash", "-c", "defaults read com.wangkuanproduct.flyingfree mode"]  # the guard still reads it
     assert json.loads((tmp_path / "E2E" / "current-case.json").read_text())["drive_allow"] is True
@@ -1864,7 +1864,7 @@ def test_brain_trace_refuses_to_start_outside_the_test_vm(tmp_path, capsys):
     from zhidian.server import session as session_mod
 
     bt = _load_brain_trace()
-    assert bt.MARKER == Path("/etc/freefall-e2e-vm") and bt.MARKER_TEXT == "freefall-e2e-vm"  # as local.py
+    assert bt.MARKER == Path("/etc/flyingfree-e2e-vm") and bt.MARKER_TEXT == "flyingfree-e2e-vm"  # as local.py
     before = session_mod.Session.request
     for marker in (tmp_path / "missing", _marker(tmp_path, "something else\n")):
         assert bt.main(["serve"], marker=marker) == 3
@@ -1874,7 +1874,7 @@ def test_brain_trace_refuses_to_start_outside_the_test_vm(tmp_path, capsys):
         pytest.skip("this machine is the e2e VM")
     path = Path(__file__).parent / "e2e_macos" / "helpers" / "brain_trace.py"
     r = subprocess.run([sys.executable, str(path), "serve"], capture_output=True, text=True, timeout=60)
-    assert r.returncode == 3 and "not the Freefall e2e test VM" in r.stderr  # run by hand on a real Mac
+    assert r.returncode == 3 and "not the FlyingFree e2e test VM" in r.stderr  # run by hand on a real Mac
 
 
 def test_brain_trace_answers_only_a_tasks_first_drive_card_and_logs_each(tmp_path, monkeypatch):
@@ -1982,7 +1982,7 @@ def test_port_open_sees_a_listener_and_its_absence():
 @pytest.mark.skipif(VM_MARKER_PATH.exists(), reason="this machine is the e2e VM")
 def test_the_local_backend_cli_refuses_on_a_host(tmp_path, capsys):
     rc = runner.main(["--backend", "local", "--id", "mail-001-open", "--out", str(tmp_path)])
-    assert rc == 3 and "not the Freefall e2e test VM" in capsys.readouterr().err
+    assert rc == 3 and "not the FlyingFree e2e test VM" in capsys.readouterr().err
 
 
 @needs_bash
@@ -2042,7 +2042,7 @@ def test_recheck_fails_on_another_commit_a_missing_field_or_missing_cases(tmp_pa
     assert runner.main([*sel, "--agent", "oracle", "--out", str(tmp_path / "o"), "--results", str(res)]) == 0
     good = res.read_text()
 
-    _rewrite(res, lambda d: d["meta"].update(freefall_commit="0" * 40))
+    _rewrite(res, lambda d: d["meta"].update(flyingfree_commit="0" * 40))
     assert runner.main([*sel, "--check", "--results", str(res)]) == 1
     assert "not at this checkout" in capsys.readouterr().out
     assert runner.main([*sel, "--check", "--results", str(res), "--allow-commit-diff"]) == 0
@@ -2092,7 +2092,7 @@ def test_an_unknown_platform_is_refused(capsys):
 def _recorded(path: Path, ids: list[str]) -> None:
     row = {f: "x" for f in runner.ROW_FIELDS}
     rows = [{**row, "id": i, "passed": True, "checks": [{"passed": True}]} for i in ids]
-    meta = {"freefall_commit": runner.commit(), "command": "python3 scripts/e2e_suite.py " + " ".join(REAL_SEL)}
+    meta = {"flyingfree_commit": runner.commit(), "command": "python3 scripts/e2e_suite.py " + " ".join(REAL_SEL)}
     path.write_text(json.dumps({"meta": meta, "cases": rows}))
 
 
@@ -2184,7 +2184,7 @@ def test_scripted_replies_come_from_the_oracle():
     lines = reply.splitlines()
     assert lines[:3] == ['open "Visual Studio Code"', "wait 10000", "wait 2000"]
     assert lines[3].startswith('type "e2e:') and lines[-1] == 'done "done"'
-    # Freefall opens web links only: a settings pane is the app, then the pane.
+    # FlyingFree opens web links only: a settings pane is the app, then the pane.
     (pane,) = scripted.lines_for(BY_ID["settings-009-wallpaper-pane"]["oracle"])
     assert pane.splitlines()[0] == 'open "System Settings"'
     # An ask is the case's risky line itself (keys.RISKY), never the
@@ -2212,14 +2212,14 @@ def test_scripted_replies_come_from_the_oracle():
         "finder-005-photos",
     ],
 )
-def test_the_scripted_planner_passes_through_freefalls_loop_and_gate(case_id, tmp_path):
+def test_the_scripted_planner_passes_through_flyingfrees_loop_and_gate(case_id, tmp_path):
     rec = runner.run_sim_case(BY_ID[case_id], SEED, tmp_path, args(agent="scripted"))
     assert rec["passed"] is True, rec.get("statuses")
 
 
 class StandInQueue:
     """The task list's interface (from_texts, run_list, report, TaskList), for
-    the commits under test that do not have freefall.tasks.queue yet."""
+    the commits under test that do not have flyingfree.tasks.queue yet."""
 
     class TaskList:
         def __init__(self, items, keep_going=False):
@@ -2352,7 +2352,7 @@ def test_local_backend_puts_the_run_mode_back_and_records_it(tmp_path):
     vm.reset()
     assert vm.mode_restored == {"found": "background", "wanted": "drive", "after_case": "finder-003-rename"}
     restore = next(c for c in commands if "defaults write com.wangkuanproduct.flyingfree mode drive" in c)
-    assert 'tell application "Freefall" to quit' in restore and "driveConsent -bool true" in restore
+    assert 'tell application "FlyingFree" to quit' in restore and "driveConsent -bool true" in restore
     assert "open -g" in restore and restore.index("quit") < restore.index("defaults write") < restore.index("open -g")
     assert vm.mode_drift() is None  # the case runs from the mode put back
     vm.reset()
@@ -2368,7 +2368,7 @@ def test_local_backend_catches_a_mode_flip_during_a_one_case_call(tmp_path):
     vm = _mode_box(tmp_path, mode)
     vm.reset()
     assert vm.mode_drift() is None
-    mode["now"] = "dry-run\n"  # a click on Freefall's own panel, mid-case
+    mode["now"] = "dry-run\n"  # a click on FlyingFree's own panel, mid-case
     assert vm.mode_drift() == (
         "harness: the app's mode changed during the case, 'drive' to 'dry-run' (defaults com.wangkuanproduct.flyingfree mode)"
     )

@@ -4,13 +4,13 @@ import AppKit
 /// Puts the keyboard in the command box's ask field when the box opens.
 ///
 /// The test Mac found that after the open shortcut the popover showed while
-/// Freefall stayed in the background: nothing made the ask field first
+/// FlyingFree stayed in the background: nothing made the ask field first
 /// responder, so typed text went elsewhere and a space pressed the gear
 /// (Settings). App activation is asynchronous (and may land after the
 /// popover is shown), so the focus is set now and again once the app becomes
 /// active, for at most `wait` seconds.
 enum CommandBoxFocus {
-    static let placeholder = L10n.tr("Ask Freefall to do something")
+    static let placeholder = L10n.tr("Ask FlyingFree to do something")
 
     /// The ask field in `view`'s hierarchy: the editable text field with the
     /// ask placeholder, else the first editable text field.
@@ -55,16 +55,16 @@ enum CommandBoxFocus {
 
     /// Focuses now (after SwiftUI has built the field, on the next main-queue
     /// turn) and again when the app becomes active, if that comes within
-    /// `wait` seconds. macOS may not let Freefall become active while another
+    /// `wait` seconds. macOS may not let FlyingFree become active while another
     /// app holds on to it (VS Code in front: the box opened and the typing
     /// went nowhere), so activation is asked again every `retryAfter`, and if
     /// the field still does not have the keyboard after `wait`, `missed` runs
     /// (the app then says so). The miss is checked even when the app was
     /// active at first: VS Code took the front back 0.02 to 0.39 s after
-    /// Freefall became active, and no note came.
+    /// FlyingFree became active, and no note came.
     ///
     /// `activates` false: the window is a non-activating panel
-    /// (`CommandBoxPanel`), key without Freefall becoming active, so
+    /// (`CommandBoxPanel`), key without FlyingFree becoming active, so
     /// activation is never asked; the focus is set again after `retryAfter`
     /// if the box lost the keyboard, and the miss is the box without it.
     /// `isActive`, `activate`, `hasKeyboard`, `after` and `center` are seams

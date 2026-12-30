@@ -6,7 +6,7 @@ import Testing
 @MainActor
 @Suite struct GatewayTests {
     private func withStore(_ test: (UserDefaults) -> Void) {
-        let suite = "ai.freefall.gateway-tests." + UUID().uuidString
+        let suite = "ai.flyingfree.gateway-tests." + UUID().uuidString
         let store = UserDefaults(suiteName: suite)!
         defer { store.removePersistentDomain(forName: suite) }
         store.set("Demo", forKey: "provider")

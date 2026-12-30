@@ -9,7 +9,7 @@ user over ssh with a key of its own (no host ssh config, keys or agent):
   tart stop <vm>; tart delete <vm>
 
 The agent runs inside the VM, on the VM's own screen, never the host's. A
-case with one request runs Freefall's CLI there (`helpers/run_agent.sh`
+case with one request runs FlyingFree's CLI there (`helpers/run_agent.sh`
 hands it to the agent service in the test user's GUI session). A case with
 followups sends every request the way a user does, typed into the app's
 input, each at its own time while the earlier ones may still run: the CLI

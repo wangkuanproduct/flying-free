@@ -28,12 +28,12 @@ extension OnboardingView {
 
             speechModelList
 
-            // Freefall does not speak back in this version: no switch that would do nothing.
-            if Freefall.voiceOutput {
+            // FlyingFree does not speak back in this version: no switch that would do nothing.
+            if FlyingFree.voiceOutput {
                 OBSwitch(title: L10n.tr("Also speak replies"), detail: L10n.tr("Off by default. Answers are always written on screen; this reads them out loud too."),
                          isOn: $state.voiceOn, hint: L10n.tr("Turns spoken replies on or off. Answers stay written on screen either way."))
             }
-            if Freefall.voiceOutput && state.voiceOn {
+            if FlyingFree.voiceOutput && state.voiceOn {
                 HStack(spacing: 12) {
                     OBSegments(label: L10n.tr("Reply voice"), options: [(SpeechSettings.Engine.system, L10n.tr("On this Mac")), (.openai, "OpenAI")],
                                selection: Binding(get: { state.voiceEngine }, set: { e in
@@ -68,7 +68,7 @@ extension OnboardingView {
                 Text(L10n.tr("On-device speech needs Python 3.12 or 3.13 in this brain. You can still use the cloud, or set it up later in Settings > Voice."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             } else if speech.needsRuntime {
-                Text(L10n.tr("On-device speech is not part of this brain. Freefall.dmg includes it. You can still use the cloud."))
+                Text(L10n.tr("On-device speech is not part of this brain. FlyingFree.dmg includes it. You can still use the cloud."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 0) {

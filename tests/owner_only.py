@@ -1,7 +1,7 @@
 """Owner-only checks that read the same on POSIX (mode bits) and Windows (ACLs).
 
 On Windows "owner-only" means nobody but the user, SYSTEM and Administrators
-has any right (freefall.private_dir)."""
+has any right (flyingfree.private_dir)."""
 
 import sys
 from pathlib import Path

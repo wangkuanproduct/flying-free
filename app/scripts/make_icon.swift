@@ -90,7 +90,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
 
 try writeMarks()
 let fm = FileManager.default
-let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Freefall-\(ProcessInfo.processInfo.processIdentifier).iconset")
+let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("FlyingFree-\(ProcessInfo.processInfo.processIdentifier).iconset")
 try? fm.removeItem(at: tmpDir)
 try fm.createDirectory(at: tmpDir, withIntermediateDirectories: true)
 
@@ -118,8 +118,8 @@ guard proc.terminationStatus == 0 else {
     exit(1)
 }
 
-// Keep a 512px preview copy only if FREEFALL_ICON_PREVIEW is set.
-if let preview = ProcessInfo.processInfo.environment["FREEFALL_ICON_PREVIEW"], !preview.isEmpty {
+// Keep a 512px preview copy only if FLYINGFREE_ICON_PREVIEW is set.
+if let preview = ProcessInfo.processInfo.environment["FLYINGFREE_ICON_PREVIEW"], !preview.isEmpty {
     try? fm.removeItem(atPath: preview)
     try fm.copyItem(at: tmpDir.appendingPathComponent("icon_512x512.png"), to: URL(fileURLWithPath: preview))
 }

@@ -8,7 +8,7 @@
 //   "$E2E_WEB_HOME/vdisplay" 1440 900 &     # prints "display <id> <w>x<h>" once it is up, then waits
 //   kill <pid>                            # the display is gone
 //
-// Runs only on the Freefall e2e test machine (/etc/freefall-e2e-vm). Test-only: it ships with the test
+// Runs only on the FlyingFree e2e test machine (/etc/flyingfree-e2e-vm). Test-only: it ships with the test
 // helpers, and nothing in the app or the brain uses it.
 
 #import <CoreGraphics/CoreGraphics.h>
@@ -46,15 +46,15 @@ static volatile sig_atomic_t stop = 0;
 static void on_signal(int sig) { (void)sig; stop = 1; }
 
 static BOOL on_test_machine(void) {
-  NSString *m = [NSString stringWithContentsOfFile:@"/etc/freefall-e2e-vm" encoding:NSUTF8StringEncoding error:nil];
+  NSString *m = [NSString stringWithContentsOfFile:@"/etc/flyingfree-e2e-vm" encoding:NSUTF8StringEncoding error:nil];
   return [[m stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]]
-      isEqualToString:@"freefall-e2e-vm"];
+      isEqualToString:@"flyingfree-e2e-vm"];
 }
 
 int main(int argc, const char *argv[]) {
   @autoreleasepool {
     if (!on_test_machine()) {
-      fprintf(stderr, "vdisplay: not the Freefall e2e test machine: no display added\n");
+      fprintf(stderr, "vdisplay: not the FlyingFree e2e test machine: no display added\n");
       return 3;
     }
     if (!NSClassFromString(@"CGVirtualDisplay")) {
@@ -68,7 +68,7 @@ int main(int argc, const char *argv[]) {
 
     CGVirtualDisplayDescriptor *d = [[CGVirtualDisplayDescriptor alloc] init];
     d.queue = dispatch_get_main_queue();
-    d.name = @"Freefall e2e second display";
+    d.name = @"FlyingFree e2e second display";
     d.maxPixelsWide = w;
     d.maxPixelsHigh = h;
     d.sizeInMillimeters = CGSizeMake(w * 25.4 / 110.0, h * 25.4 / 110.0);

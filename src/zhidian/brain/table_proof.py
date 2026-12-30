@@ -61,7 +61,7 @@ failed in this run (decider_failed; new_run clears it when a run starts),
 and the done path ignored the act-or-wait answers before this change too (Brain._run ends the task on
 step_done >= 0.8 whatever they say).
 
-`FREEFALL_TABLE_PROOF=shadow` (test runs only, read once at import)
+`FLYINGFREE_TABLE_PROOF=shadow` (test runs only, read once at import)
 keeps the decision as the answer and logs the proof next to it
 (`table_proof` events), so a real-model run can count where the two
 disagree (scripts/table_proof_check.py).
@@ -82,7 +82,7 @@ from ..elements import LAYERS, ElementTable
 
 # What a proof counts as: above the early done threshold (0.8), below 1.
 PROOF_P = 0.95
-SHADOW = os.environ.get("FREEFALL_TABLE_PROOF", "").strip().lower() == "shadow"
+SHADOW = os.environ.get("FLYINGFREE_TABLE_PROOF", "").strip().lower() == "shadow"
 
 # Lines the proof can follow. Anything else in the acting turn (a pointer
 # click with no element, a drag, a scroll, an open, a shortcut, a wait, a

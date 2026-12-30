@@ -1,7 +1,7 @@
 """Typed configuration from TOML + environment + CLI overrides.
 
-Lookup order (later wins): defaults, ~/.config/freefall/config.toml,
-./freefall.toml, environment (FREEFALL_*), CLI flags. The
+Lookup order (later wins): defaults, ~/.config/flyingfree/config.toml,
+./flyingfree.toml, environment (FLYINGFREE_*), CLI flags. The
 working-directory file may set only a few settings that cannot loosen
 safety, limits or where data goes (CWD_CONFIG_ALLOWED).
 
@@ -44,7 +44,7 @@ DEFAULT_KEY_ENVS: dict[str, list[str]] = {
     "liquid": ["LIQUID_API_KEY"],
     "dashscope": ["DASHSCOPE_API_KEY"],
     # Bearer key of a dexter-server started with DEXTER_SERVER_KEY (optional).
-    "dexter": ["FREEFALL_DEXTER_KEY"],
+    "dexter": ["FLYINGFREE_DEXTER_KEY"],
 }
 
 DEFAULT_BASE_URLS: dict[str, str] = {
@@ -78,12 +78,12 @@ def gate_profile_notice(cfg) -> str | None:
     return f"gate profile: {profile} (asks only for sends, deletes, purchases, payments and credentials)"
 
 
-FREEFALL_ENVS = {
-    "FREEFALL_POINTER": "pointer",
-    "FREEFALL_DEXTER_URL": "dexter_url",
-    "FREEFALL_POINTER_GUARD_BOX": "pointer_guard_box",
-    "FREEFALL_DEXTER_ALLOW_CLEARTEXT": "dexter_allow_cleartext",
-    "FREEFALL_GATE_PROFILE": "gate_profile",
+FLYINGFREE_ENVS = {
+    "FLYINGFREE_POINTER": "pointer",
+    "FLYINGFREE_DEXTER_URL": "dexter_url",
+    "FLYINGFREE_POINTER_GUARD_BOX": "pointer_guard_box",
+    "FLYINGFREE_DEXTER_ALLOW_CLEARTEXT": "dexter_allow_cleartext",
+    "FLYINGFREE_GATE_PROFILE": "gate_profile",
 }
 
 # Where Windows keeps the environment variables new processes get: the
@@ -127,7 +127,7 @@ def read_windows_env(winreg, name: str) -> str | None:
 # A config file is a page of settings, not a data file: cap what is read so a
 # path that is a device or a runaway file cannot be pulled into memory.
 MAX_CONFIG_BYTES = 1024 * 1024
-CWD_CONFIG = Path("freefall.toml")
+CWD_CONFIG = Path("flyingfree.toml")
 CONFIG_PATHS = [
     Path.home() / ".config" / "zhidian" / "config.toml",
     CWD_CONFIG,
@@ -301,11 +301,11 @@ def check_base_url(vendor: str, url: str) -> None:
         raise ValueError(f"base URL for {vendor!r} must not contain credentials")
     if parts.scheme not in ("http", "https") or not host:
         raise ValueError(f"base URL for {vendor!r} must be an http:// or https:// URL")
-    cleartext_ok = os.environ.get("FREEFALL_ALLOW_CLEARTEXT_BASE_URL") == "1"
+    cleartext_ok = os.environ.get("FLYINGFREE_ALLOW_CLEARTEXT_BASE_URL") == "1"
     if parts.scheme == "http" and not _is_loopback(host) and not cleartext_ok:
         raise ValueError(
             f"base URL for {vendor!r} uses cleartext http:// to {host!r}, which would send keys and screenshots "
-            "unencrypted; use https://, an SSH tunnel to a local port, or set FREEFALL_ALLOW_CLEARTEXT_BASE_URL=1"
+            "unencrypted; use https://, an SSH tunnel to a local port, or set FLYINGFREE_ALLOW_CLEARTEXT_BASE_URL=1"
         )
 
 
@@ -335,7 +335,7 @@ class Config:
     # brain
     # 0: the mode's default, DRIVE_MAX_TURNS in Drive (and a live terminal
     # run), DEFAULT_MAX_TURNS otherwise. Any other value, from the config
-    # file, FREEFALL_MAX_TURNS or --max-turns, is used in every mode.
+    # file, FLYINGFREE_MAX_TURNS or --max-turns, is used in every mode.
     max_turns: int = 0
     max_seconds: float = 120.0
     max_tokens: int = 600
@@ -348,9 +348,9 @@ class Config:
     # Per-step verify (see the brain/readback.py docstring): read each
     # planned line back after it runs, and end a reply at a click or press
     # that did nothing. Unset (None): on for a macOS client, off for Windows
-    # and Linux (read_back_flags). FREEFALL_READ_BACK=1 or 0, or
+    # and Linux (read_back_flags). FLYINGFREE_READ_BACK=1 or 0, or
     # read_back = true or false in the file, sets it for every platform;
-    # FREEFALL_READ_BACK_STOP_ON_CHANGE likewise.
+    # FLYINGFREE_READ_BACK_STOP_ON_CHANGE likewise.
     read_back: bool | None = None
     read_back_stop_on_change: bool | None = None
 
@@ -377,7 +377,7 @@ class Config:
     # Deny rules, system and permission refusals and every focus guard stay.
     # A config file in the working directory cannot set it.
     gate_profile: str = "main"
-    # Providers and deciders an MCP caller (freefall_run_task) or the client's
+    # Providers and deciders an MCP caller (flyingfree_run_task) or the client's
     # live.start may choose besides `provider`, `decider` and `live_provider`
     # (safety/egress.py). Local ones are always allowed. An entry without a
     # model ("openrouter") allows any model of that vendor.
@@ -389,8 +389,8 @@ class Config:
     drive_allowed: bool = False
 
     # pointer lane: the planner writes `point "Click the Apply button"` and a
-    # pointer model does the mouse work. Off unless set. FREEFALL_POINTER and
-    # FREEFALL_DEXTER_URL set these from the environment.
+    # pointer model does the mouse work. Off unless set. FLYINGFREE_POINTER and
+    # FLYINGFREE_DEXTER_URL set these from the environment.
     pointer: str = ""  # "" | "dexter" | "dexter:ws://host:port/ws"
     dexter_url: str = ""
     pointer_max_seconds: float = 20.0
@@ -427,7 +427,7 @@ class Config:
     # ChatGPT plan (provider "chatgpt:"): runs the user's own Codex CLI. Off
     # unless that provider is picked. "" = find a trusted `codex` in the usual
     # install folders, then absolute PATH folders; else an absolute path. Never
-    # installed or downloaded by Freefall, and never set by ./freefall.toml.
+    # installed or downloaded by FlyingFree, and never set by ./flyingfree.toml.
     codex_bin: str = ""
     codex_effort: str = "low"  # reasoning effort per planner turn; "" = the model's default
 
@@ -445,8 +445,8 @@ class Config:
     # storage
     runs_dir: str = "runs"
     log_sessions: bool = False  # serve: write one JSONL timing log per app session to runs_dir
-    data_dir: str = str(Path.home() / ".freefall")
-    # Per-app notes (data_dir/app-notes.json, `freefall notes`): sent to the
+    data_dir: str = str(Path.home() / ".flyingfree")
+    # Per-app notes (data_dir/app-notes.json, `flyingfree notes`): sent to the
     # model only for the app they are written for. False: never sent. A
     # client can turn them off per session (session.create `app_notes: false`).
     app_notes: bool = True
@@ -456,7 +456,7 @@ class Config:
 
     # Set by load_config only (INTERNAL_FIELDS): never from a config file or
     # the environment. `named`: the settings the user chose (a config file,
-    # an FREEFALL_/FREEFALL_ variable or a flag). A planner on this
+    # an FLYINGFREE_/FLYINGFREE_ variable or a flag). A planner on this
     # computer keeps every job it did not name on this computer (public
     # #1220, safety/egress.keep_local); `kept_local` says what that changed.
     named: frozenset[str] = field(default_factory=frozenset, repr=False, compare=False)
@@ -505,7 +505,7 @@ class Config:
         """The configured URL before check_base_url. Only for callers with a
         stricter check of their own (whisper-local: loopback only, in
         audio/stt.loopback_url)."""
-        env = os.environ.get(f"FREEFALL_{vendor.upper().replace('-', '_')}_BASE_URL")
+        env = os.environ.get(f"FLYINGFREE_{vendor.upper().replace('-', '_')}_BASE_URL")
         return (env or self.base_urls.get(vendor) or "").rstrip("/")
 
     def ollama_think(self, model: str) -> bool:
@@ -718,7 +718,7 @@ def risk_threshold_error(value: float) -> str | None:
     written as a percent (60 for 60%) turned the risk check off without a word
     (public #3415). A value outside 0 to 1 is refused, not rescaled: a silent
     rescale would hide other mistakes too. The Rust brain refuses the same
-    values with the same words (freefall_gate::config, its parity fixture
+    values with the same words (flyingfree_gate::config, its parity fixture
     clients/brain/gate/tests/fixtures/config_cases.json).
     """
     if math.isfinite(value) and 0 <= value <= 1:
@@ -736,7 +736,7 @@ def _untrusted(data: dict[str, Any]) -> dict[str, Any]:
     dropped = [k for k in data if str(k).replace("-", "_") not in CWD_CONFIG_ALLOWED]
     if dropped:
         print(
-            f"warning: ignoring {', '.join(dropped)} from ./freefall.toml (a working-directory "
+            f"warning: ignoring {', '.join(dropped)} from ./flyingfree.toml (a working-directory "
             "config may not change keys, endpoints, dry run, limits or safety checks; use the user "
             "config or --config)",
             file=sys.stderr,
@@ -845,7 +845,7 @@ def load_config(
     for f in fields(cfg):
         if f.name in INTERNAL_FIELDS:
             continue
-        env = f"FREEFALL_{f.name.upper()}"
+        env = f"FLYINGFREE_{f.name.upper()}"
         raw = os.environ.get(env)
         if raw is not None and not isinstance(getattr(cfg, f.name), dict):
             current = False if f.name in PLATFORM_BOOLS else getattr(cfg, f.name)
@@ -853,7 +853,7 @@ def load_config(
             named.add(f.name)
             if f.name == "risk_threshold":
                 threshold_from = env
-    for env, name in FREEFALL_ENVS.items():
+    for env, name in FLYINGFREE_ENVS.items():
         if os.environ.get(env):
             setattr(cfg, name, _coerce(getattr(cfg, name), os.environ[env], env))
             named.add(name)
@@ -873,7 +873,7 @@ def load_config(
     if cfg.gate_profile not in GATE_PROFILES:
         raise ConfigError(
             f"gate_profile must be one of {', '.join(GATE_PROFILES)}, not {cfg.gate_profile!r} "
-            "(check FREEFALL_GATE_PROFILE or the config file)"
+            "(check FLYINGFREE_GATE_PROFILE or the config file)"
         )
     # Check the effective value so a valid override can replace a TOML nan or inf.
     for f in fields(cfg):
@@ -883,41 +883,41 @@ def load_config(
     # Path("") is the current directory. Only store notes, tasks or logs
     # there if the user chose it explicitly (e.g. ".").
     if not cfg.data_dir.strip():
-        raise ConfigError("data_dir cannot be blank (check FREEFALL_DATA_DIR or the config file)")
+        raise ConfigError("data_dir cannot be blank (check FLYINGFREE_DATA_DIR or the config file)")
     if not cfg.runs_dir.strip():
-        raise ConfigError("runs_dir cannot be blank (check --runs-dir, FREEFALL_RUNS_DIR or the config file)")
+        raise ConfigError("runs_dir cannot be blank (check --runs-dir, FLYINGFREE_RUNS_DIR or the config file)")
     # A zero-length deque silently drops every frame. A turn needs at least one.
     if not 1 <= cfg.ring_size <= sys.maxsize:
         raise ConfigError(
-            f"ring_size must be between 1 and {sys.maxsize} (check FREEFALL_RING_SIZE or the config file)"
+            f"ring_size must be between 1 and {sys.maxsize} (check FLYINGFREE_RING_SIZE or the config file)"
         )
     if cfg.max_turns < 0:
         raise ConfigError(
             "max_turns must be 0 (the mode's default) or more "
-            "(check --max-turns, FREEFALL_MAX_TURNS or the config file)"
+            "(check --max-turns, FLYINGFREE_MAX_TURNS or the config file)"
         )
     if cfg.frames_per_turn < 1:
-        raise ConfigError("frames_per_turn must be at least 1 (check FREEFALL_FRAMES_PER_TURN or the config file)")
+        raise ConfigError("frames_per_turn must be at least 1 (check FLYINGFREE_FRAMES_PER_TURN or the config file)")
     # Capture settings with a range: an fps of 0 or less makes the capturer
     # sleep for its floor period, a quality outside 1-100 is silently ignored
     # by the encoder, a max_edge below 1 shrinks every frame to a single pixel
     # and a negative display index names no screen. Each one degraded capture
     # without a word, so each is refused where the other bounds are checked.
     if not (math.isfinite(cfg.fps) and cfg.fps > 0):
-        raise ConfigError(f"fps must be greater than 0, not {cfg.fps!r} (check FREEFALL_FPS or the config file)")
+        raise ConfigError(f"fps must be greater than 0, not {cfg.fps!r} (check FLYINGFREE_FPS or the config file)")
     if not 1 <= cfg.jpeg_quality <= 100:
         raise ConfigError(
             f"jpeg_quality must be between 1 and 100, not {cfg.jpeg_quality!r} "
-            "(check FREEFALL_JPEG_QUALITY or the config file)"
+            "(check FLYINGFREE_JPEG_QUALITY or the config file)"
         )
     if cfg.max_edge < 1:
         raise ConfigError(
-            f"max_edge must be at least 1, not {cfg.max_edge!r} (check FREEFALL_MAX_EDGE or the config file)"
+            f"max_edge must be at least 1, not {cfg.max_edge!r} (check FLYINGFREE_MAX_EDGE or the config file)"
         )
     if cfg.display < 0:
         raise ConfigError(
             f"display must be 0 (the display under the cursor) or a display index, not {cfg.display!r} "
-            "(check FREEFALL_DISPLAY or the config file)"
+            "(check FLYINGFREE_DISPLAY or the config file)"
         )
     # The change gate compares with both of these, so a negative or NaN value
     # inverts it instead of changing a number: a NaN threshold never reports a
@@ -926,11 +926,11 @@ def load_config(
     if not (math.isfinite(cfg.change_threshold) and cfg.change_threshold >= 0):
         raise ConfigError(
             f"change_threshold must be 0 or more, not {cfg.change_threshold!r} "
-            "(check FREEFALL_CHANGE_THRESHOLD or the config file)"
+            "(check FLYINGFREE_CHANGE_THRESHOLD or the config file)"
         )
     if not (math.isfinite(cfg.heartbeat_s) and cfg.heartbeat_s >= 0):
         raise ConfigError(
-            f"heartbeat_s must be 0 or more, not {cfg.heartbeat_s!r} (check FREEFALL_HEARTBEAT_S or the config file)"
+            f"heartbeat_s must be 0 or more, not {cfg.heartbeat_s!r} (check FLYINGFREE_HEARTBEAT_S or the config file)"
         )
     # A timeout of zero or less does not mean "no limit", it means "expire at
     # once": max_seconds ends every task before its first turn, and
@@ -939,29 +939,29 @@ def load_config(
     # once sends every safety question down the timeout path.
     if not (math.isfinite(cfg.max_seconds) and cfg.max_seconds > 0):
         raise ConfigError(
-            f"max_seconds must be greater than 0, not {cfg.max_seconds!r} (check FREEFALL_MAX_SECONDS or the config file)"
+            f"max_seconds must be greater than 0, not {cfg.max_seconds!r} (check FLYINGFREE_MAX_SECONDS or the config file)"
         )
     if not (math.isfinite(cfg.app_response_timeout_s) and cfg.app_response_timeout_s > 0):
         raise ConfigError(
             f"app_response_timeout_s must be greater than 0, not {cfg.app_response_timeout_s!r} "
-            "(check FREEFALL_APP_RESPONSE_TIMEOUT_S or the config file)"
+            "(check FLYINGFREE_APP_RESPONSE_TIMEOUT_S or the config file)"
         )
     if not (math.isfinite(cfg.risk_timeout_s) and cfg.risk_timeout_s > 0):
         raise ConfigError(
             f"risk_timeout_s must be greater than 0, not {cfg.risk_timeout_s!r} "
-            "(check FREEFALL_RISK_TIMEOUT_S or the config file)"
+            "(check FLYINGFREE_RISK_TIMEOUT_S or the config file)"
         )
     early = str(cfg.stt_early or "auto").strip().lower()
     if early not in ("auto", "on", "off"):
         raise ConfigError(
-            f"stt_early must be auto, on or off, not {cfg.stt_early!r} (check FREEFALL_STT_EARLY or the config file)"
+            f"stt_early must be auto, on or off, not {cfg.stt_early!r} (check FLYINGFREE_STT_EARLY or the config file)"
         )
     cfg.stt_early = early
     hangover = str(cfg.voice_hangover or "adaptive").strip().lower()
     if hangover not in ("adaptive", "fixed"):
         raise ConfigError(
             f"voice_hangover must be adaptive or fixed, not {cfg.voice_hangover!r} "
-            "(check FREEFALL_VOICE_HANGOVER or the config file)"
+            "(check FLYINGFREE_VOICE_HANGOVER or the config file)"
         )
     cfg.voice_hangover = hangover
     # public #1220: a planner on this computer keeps the safety check and
@@ -973,7 +973,7 @@ def load_config(
     if cfg.reasoning_effort and cfg.reasoning_effort not in REASONING_EFFORTS:
         why = (
             f"reasoning_effort {cfg.reasoning_effort!r} is not one of OpenAI's values "
-            f"({', '.join(REASONING_EFFORTS)}) (check FREEFALL_REASONING_EFFORT or the config file)"
+            f"({', '.join(REASONING_EFFORTS)}) (check FLYINGFREE_REASONING_EFFORT or the config file)"
         )
         if _effort_goes_to_openai(cfg):
             raise ConfigError(why)

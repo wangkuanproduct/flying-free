@@ -18,7 +18,7 @@ real Hub, Session, Brain and safety gate in this process. The speech-to-text,
 the planner (fake:scripted) and the decider (fake) are stand-ins with fixed,
 seeded latencies, and the client is a simulated FixtureApp (a search
 field, a Search button and a result label, rendered with PIL), so every number
-is a property of Freefall's own pipeline under those stated latencies, not of
+is a property of FlyingFree's own pipeline under those stated latencies, not of
 any model or Mac.
 
 Clocks, all on the client, measured from the end of speech (the last voiced
@@ -623,7 +623,7 @@ def replay_table(results: dict) -> str:
 
 def make_codex_stub(folder: Path) -> tuple[Path, Path]:
     """A `codex` executable that is tests/codex_stub.py (no model, no network),
-    and the settings file it loads. Freefall gives Codex a trimmed
+    and the settings file it loads. FlyingFree gives Codex a trimmed
     environment, so the settings travel in that file. BENCH_CODEX_START_MS
     delays `app-server` before it answers: a cold start of that length."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -992,7 +992,7 @@ async def _run_all(args) -> dict:
     from zhidian.server import session as session_mod
     from websockets.asyncio.server import serve
 
-    scratch = Path(args.scratch).resolve()  # absolute: Freefall trusts only an absolute Codex path
+    scratch = Path(args.scratch).resolve()  # absolute: FlyingFree trusts only an absolute Codex path
     runs_dir = scratch / f"speed-{args.label}"
     shutil.rmtree(runs_dir, ignore_errors=True)
     scratch.mkdir(parents=True, exist_ok=True)
@@ -1045,11 +1045,11 @@ async def _run_all(args) -> dict:
                 jitter = lambda: rng.uniform(1 - args.jitter, 1 + args.jitter)  # noqa: E731
                 stt_holder["stt"] = BenchSTT(sc.transcript, args.stt_ms * jitter() / 1000)
                 os.environ.update(
-                    FREEFALL_FAKE_SCRIPT_FILE=str(script),
-                    FREEFALL_FAKE_TTFT_MS=str(args.ttft_ms * jitter()),
-                    FREEFALL_FAKE_CHUNK_MS="10",
-                    FREEFALL_FAKE_DECIDE_MS=str(args.decide_ms),
-                    FREEFALL_FAKE_ANSWERS=json.dumps({"step_done": 0.95, "risk": 0, "needs_replan": 0.05}),
+                    FLYINGFREE_FAKE_SCRIPT_FILE=str(script),
+                    FLYINGFREE_FAKE_TTFT_MS=str(args.ttft_ms * jitter()),
+                    FLYINGFREE_FAKE_CHUNK_MS="10",
+                    FLYINGFREE_FAKE_DECIDE_MS=str(args.decide_ms),
+                    FLYINGFREE_FAKE_ANSWERS=json.dumps({"step_done": 0.95, "risk": 0, "needs_replan": 0.05}),
                 )
                 pcm = mix_noise(pcm_clean, rng)
                 before = set(runs_dir.glob("*.jsonl")) if runs_dir.exists() else set()
@@ -1084,15 +1084,15 @@ async def _run_all(args) -> dict:
     return out
 
 
-ISOLATED_PREFIXES = ("FREEFALL_", "FREEFALL_")
+ISOLATED_PREFIXES = ("FLYINGFREE_", "FLYINGFREE_")
 
 
 def isolate(scratch: Path) -> Path:
-    """Keep a bench run off the user's own Freefall: HOME (and USERPROFILE)
+    """Keep a bench run off the user's own FlyingFree: HOME (and USERPROFILE)
     inside the scratch folder, so the acting lock, the control socket and
     every home-relative path are the bench's own and the real app is never
-    refused a task while it runs; no API key and no FREEFALL_ or
-    FREEFALL_ variable from the shell. Returns an empty config file to load
+    refused a task while it runs; no API key and no FLYINGFREE_ or
+    FLYINGFREE_ variable from the shell. Returns an empty config file to load
     instead of the user's and the project's. main_async puts the
     environment back afterwards."""
     home = scratch / "h"  # short: control socket paths must fit in 104 bytes
@@ -1406,7 +1406,7 @@ def run_label(args: dict) -> dict:
         "stub_delay_ms": 0.0 if codex else float(args["ttft_ms"]),
         "stub_decider_ms": float(args["decide_ms"]),
         "stub_stt_ms": float(args["stt_ms"]),
-        "measures": "Freefall's own overhead with stand-in speech to text, model and safety decider at the "
+        "measures": "FlyingFree's own overhead with stand-in speech to text, model and safety decider at the "
         "stated delays, not the speed of any model",
     }
 
@@ -1482,7 +1482,7 @@ def main() -> int:
         results = launch_runs(args)
         out = Path(args.scratch) / f"launch-result-{args.label}.json"
         out.write_text(json.dumps(result_file(saved, results), indent=1))
-        print("\nSimulator run, no model: brain process start to the first frame, Freefall's own time.")
+        print("\nSimulator run, no model: brain process start to the first frame, FlyingFree's own time.")
         print(f"{args.label}: {args.runs} launches\nmachine: {machine()}\ndate: {time.strftime('%Y-%m-%d')}")
         print(launch_table(results))
         return 0
@@ -1511,7 +1511,7 @@ def main() -> int:
     )
     out = Path(args.scratch) / f"speed-result-{args.label}.json"
     out.write_text(json.dumps(result_file(saved, results), indent=1))
-    print("\nSimulator run with a stub model: Freefall's own overhead, not model speed.")
+    print("\nSimulator run with a stub model: FlyingFree's own overhead, not model speed.")
     print(summary)
     print(loop_table(results) if args.loop else table(results))
     if args.loop:

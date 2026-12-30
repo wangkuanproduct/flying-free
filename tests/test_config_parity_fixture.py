@@ -71,7 +71,7 @@ def test_load_config_gives_the_fixture_words(tmp_path, monkeypatch, kind):
     """The fixture is what load_config does, not only what its helpers do:
     as an override (and the range rule from a file) the same words come out."""
     monkeypatch.setattr(config, "CONFIG_PATHS", [tmp_path / "none.toml"])
-    monkeypatch.delenv("FREEFALL_RISK_THRESHOLD", raising=False)
+    monkeypatch.delenv("FLYINGFREE_RISK_THRESHOLD", raising=False)
     some = [case for case in cases() if kind in case["in"]][:200]
     for case in some:
         v = value(case)
@@ -83,7 +83,7 @@ def test_load_config_gives_the_fixture_words(tmp_path, monkeypatch, kind):
         want = case["err"] + (FROM_OVERRIDE if case["err"].startswith("risk_threshold") else "")
         assert str(exc.value) == want
         if kind == "float" and case["err"].startswith("risk_threshold"):
-            path = tmp_path / "freefall.toml"
+            path = tmp_path / "flyingfree.toml"
             path.write_text(f"risk_threshold = {case['in']['float']}\n")
             with pytest.raises(ConfigError) as exc:
                 load_config(path)

@@ -1,6 +1,6 @@
-"""~/.freefall holds the brain's control endpoint, so it must stay private:
+"""~/.flyingfree holds the brain's control endpoint, so it must stay private:
 0700 on POSIX, and on Windows an ACL that only the user, SYSTEM and
-Administrators appear in (freefall.private_dir)."""
+Administrators appear in (flyingfree.private_dir)."""
 
 import ntpath
 import sys
@@ -30,51 +30,51 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setenv("USERPROFILE", str(home))  # Path.home() on Windows
     if WINDOWS:
         # A home that hands write access to Users, so a folder made inside is
-        # only private when Freefall makes it so, not by inheritance.
+        # only private when FlyingFree makes it so, not by inheritance.
         open_up(home, "write")
     return home
 
 
 def test_task_store_creates_a_private_data_dir(home):
-    TaskStore(home / ".freefall" / "tasks.sqlite").close()
-    assert owner_only(home / ".freefall", 0o700)
+    TaskStore(home / ".flyingfree" / "tasks.sqlite").close()
+    assert owner_only(home / ".flyingfree", 0o700)
 
 
 def test_cli_then_brain_works_on_a_fresh_home(home):
     # Check Windows home resolution even on POSIX runners.
     assert ntpath.expanduser("~") == str(home)
-    TaskStore(home / ".freefall" / "tasks.sqlite").close()
+    TaskStore(home / ".flyingfree" / "tasks.sqlite").close()
     endpoint = "control-8765.json" if sys.platform == "win32" else "control-8765.sock"
-    assert socket_path(8765) == home / ".freefall" / endpoint
+    assert socket_path(8765) == home / ".flyingfree" / endpoint
 
 
 def test_brain_makes_a_new_data_dir_private(home):
     socket_path(8765)
-    assert owner_only(home / ".freefall", 0o700)
+    assert owner_only(home / ".flyingfree", 0o700)
 
 
 def test_brain_tightens_a_dir_others_could_only_read(home):
-    (home / ".freefall").mkdir(mode=0o755)
+    (home / ".flyingfree").mkdir(mode=0o755)
     if WINDOWS:
-        open_up(home / ".freefall", "read")
+        open_up(home / ".flyingfree", "read")
     else:
-        (home / ".freefall").chmod(0o755)
-    assert not owner_only(home / ".freefall", 0o700)
+        (home / ".flyingfree").chmod(0o755)
+    assert not owner_only(home / ".flyingfree", 0o700)
     socket_path(8765)
-    assert owner_only(home / ".freefall", 0o700)
+    assert owner_only(home / ".flyingfree", 0o700)
 
 
 @pytest.mark.parametrize(("unsafe", "how"), [(0o775, "write"), (0o777, "everyone"), (0o757, "add_file")])
 def test_brain_still_refuses_a_dir_others_could_write(home, unsafe, how):
-    (home / ".freefall").mkdir()
+    (home / ".flyingfree").mkdir()
     if WINDOWS:
-        open_up(home / ".freefall", how)
+        open_up(home / ".flyingfree", how)
     else:
-        (home / ".freefall").chmod(unsafe)
-    before = security(home / ".freefall")
+        (home / ".flyingfree").chmod(unsafe)
+    before = security(home / ".flyingfree")
     with pytest.raises(PermissionError):
         socket_path(8765)
-    assert security(home / ".freefall") == before
+    assert security(home / ".flyingfree") == before
 
 
 # What others can do, from the owner and DACL alone (runs on every OS).
@@ -111,14 +111,14 @@ def test_access_by_others(owner, aces, expected):
 def test_home_with_spaces_gets_a_private_data_dir(home):
     assert " " in str(home)
     path = socket_path(8765)
-    assert " " in str(path) and path.parent == home / ".freefall"
-    TaskStore(home / ".freefall" / "tasks.sqlite").close()
-    assert owner_only(home / ".freefall", 0o700)
+    assert " " in str(path) and path.parent == home / ".flyingfree"
+    TaskStore(home / ".flyingfree" / "tasks.sqlite").close()
+    assert owner_only(home / ".flyingfree", 0o700)
 
 
 def test_a_folder_the_user_picked_keeps_its_permissions_and_files(tmp_path):
     """data_dir and runs_dir can name a folder that already holds other
-    files: Freefall adds its own files there and never re-permissions it."""
+    files: FlyingFree adds its own files there and never re-permissions it."""
     from zhidian.app_notes import AppNotes
     from zhidian.clock import SessionClock
     from zhidian.telemetry import Telemetry
@@ -183,16 +183,16 @@ def windows_calls_fail(monkeypatch):
     monkeypatch.setattr(private_dir, "_read_security", denied)
 
 
-def test_a_failed_acl_call_warns_and_freefall_still_starts(home, windows_calls_fail, capsys):
-    TaskStore(home / ".freefall" / "tasks.sqlite").close()
-    assert (home / ".freefall" / "tasks.sqlite").exists()
-    assert socket_path(8765) == home / ".freefall" / "control-8765.json"
+def test_a_failed_acl_call_warns_and_flyingfree_still_starts(home, windows_calls_fail, capsys):
+    TaskStore(home / ".flyingfree" / "tasks.sqlite").close()
+    assert (home / ".flyingfree" / "tasks.sqlite").exists()
+    assert socket_path(8765) == home / ".flyingfree" / "control-8765.json"
     err = capsys.readouterr().err
     assert "warning: could not make" in err
-    assert "warning: could not check that ~/.freefall is private" in err
+    assert "warning: could not check that ~/.flyingfree is private" in err
 
 
-def test_a_failed_tightening_warns_and_freefall_still_starts(home, monkeypatch, capsys):
+def test_a_failed_tightening_warns_and_flyingfree_still_starts(home, monkeypatch, capsys):
     """Others can only read the folder and the call that would shut them out
     fails: a warning, not a refusal."""
 
@@ -204,9 +204,9 @@ def test_a_failed_tightening_warns_and_freefall_still_starts(home, monkeypatch, 
     monkeypatch.setattr(private_dir, "_set_dacl", denied)
     readable = [(ACCESS_ALLOWED, 3, 0x1F01FF, ME_SID), (ACCESS_ALLOWED, 3, 0x1200A9, "S-1-5-32-545")]
     monkeypatch.setattr(private_dir, "_read_security", lambda _path: (ME_SID, readable))
-    (home / ".freefall").mkdir()
-    assert socket_path(8765) == home / ".freefall" / "control-8765.json"
-    assert "warning: could not check that ~/.freefall is private" in capsys.readouterr().err
+    (home / ".flyingfree").mkdir()
+    assert socket_path(8765) == home / ".flyingfree" / "control-8765.json"
+    assert "warning: could not check that ~/.flyingfree is private" in capsys.readouterr().err
 
 
 def test_others_who_can_write_are_still_refused_on_windows(home, monkeypatch):
@@ -215,6 +215,6 @@ def test_others_who_can_write_are_still_refused_on_windows(home, monkeypatch):
     monkeypatch.setattr(private_dir, "_current_user_sid", lambda: ME_SID)
     writable = [(ACCESS_ALLOWED, 3, 0x1F01FF, ME_SID), (ACCESS_ALLOWED, 3, 0x1301BF, "S-1-5-32-545")]
     monkeypatch.setattr(private_dir, "_read_security", lambda _path: (ME_SID, writable))
-    (home / ".freefall").mkdir()
-    with pytest.raises(PermissionError, match="must be private.*can write to it: rename it and start Freefall again"):
+    (home / ".flyingfree").mkdir()
+    with pytest.raises(PermissionError, match="must be private.*can write to it: rename it and start FlyingFree again"):
         socket_path(8765)

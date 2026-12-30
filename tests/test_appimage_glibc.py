@@ -40,7 +40,7 @@ def run_check(tmp_path: Path, versions: list[str], *extra: str, refs: str = "") 
     (tmp_path / "refs.txt").write_text(refs)
     env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "FAKE_SYMBOLS": str(symbols), "FAKE_REFS": str(tmp_path / "refs.txt")}
     return subprocess.run(
-        ["sh", str(CHECK), str(tmp_path / "freefall-linux"), *extra], capture_output=True, text=True, env=env
+        ["sh", str(CHECK), str(tmp_path / "flyingfree-linux"), *extra], capture_output=True, text=True, env=env
     )
 
 
@@ -172,7 +172,7 @@ def test_the_build_runs_the_check_right_after_building_the_client():
     build = script.index("cargo build --locked --release")
     check = script.index("check-glibc.sh")
     assert build < check < script.index('echo "2/6 AppDir"')
-    assert '"$CARGO_TARGET_DIR/release/freefall-linux" 2.35' in script
+    assert '"$CARGO_TARGET_DIR/release/flyingfree-linux" 2.35' in script
 
 
 def test_the_release_builds_the_appimage_on_ubuntu_22_04():

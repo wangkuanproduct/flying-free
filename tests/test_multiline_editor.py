@@ -138,7 +138,7 @@ def test_unknown_or_stale_focus_keeps_the_ask():
 
 
 def test_unknown_app_keeps_the_ask():
-    for app in (None, "", "com.freefall.app"):
+    for app in (None, "", "com.flyingfree.app"):
         assert verdict(LINES, [fresh(BODY)], app=app).action == "confirm", app
 
 

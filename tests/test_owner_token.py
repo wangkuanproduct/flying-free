@@ -1,6 +1,6 @@
 """Drive consent, confirmations and the Live provider are the brain's own
 settings (public #958). Only the app that started the brain, which presents
-the owner token it handed the brain, may loosen them; any other client (freefall
+the owner token it handed the brain, may loosen them; any other client (flyingfree
 connect, the Rust clients, a remote client) can only make them stricter."""
 
 import asyncio

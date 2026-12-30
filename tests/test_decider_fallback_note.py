@@ -1,4 +1,4 @@
-"""When the online risk decider fails, Freefall says so, once per session.
+"""When the online risk decider fails, FlyingFree says so, once per session.
 
 A key with no credit left, a refused key or no network used to switch every
 line to the local safety check without a word: the user silently got
@@ -225,7 +225,7 @@ def refusal(status, code=None):
     return http_refusal("OpenAI Decisions", httpx.Response(status, json=body))
 
 
-ASKS = "so Freefall asks before each action"
+ASKS = "so FlyingFree asks before each action"
 
 
 @pytest.mark.parametrize(
@@ -257,10 +257,10 @@ def test_a_refused_request_asks_and_says_why_once(status, code, cls, words):
 
 def test_the_ask_lines_read_as_asked():
     assert failure.ask_notice("sign-in") == (
-        "The online safety check refused its key, so Freefall asks before each action."
+        "The online safety check refused its key, so FlyingFree asks before each action."
     )
     assert failure.ask_notice("credit") == (
-        "The online safety check's account has no credit left, so Freefall asks before each action."
+        "The online safety check's account has no credit left, so FlyingFree asks before each action."
     )
 
 

@@ -1,6 +1,6 @@
 """Every MCP tool answers a bad argument with an error, and names what to fix.
 
-A caller of `freefall_act` or `freefall_point` is another agent, not a person
+A caller of `flyingfree_act` or `flyingfree_point` is another agent, not a person
 reading a traceback: it gets one tool result and has to act on it. So a bad
 argument comes back as `isError`, with a sentence that says which argument is
 wrong, and never as a stack.
@@ -17,14 +17,14 @@ from zhidian.mcp import build
 from test_server import client
 
 BAD_CALLS = [
-    ("freefall_run_task", {"text": ""}),
-    ("freefall_run_task", {"text": "x", "provider": "bogus:y"}),
-    ("freefall_act", {"lines": []}),
-    ("freefall_act", {"lines": ["bogus"]}),
-    ("freefall_task_status", {"id": 999}),
-    ("freefall_point", {"instruction": ""}),
-    ("freefall_decide", {"questions": [{"name": "q"}]}),
-    ("freefall_set_mode", {"mode": "drive"}),
+    ("flyingfree_run_task", {"text": ""}),
+    ("flyingfree_run_task", {"text": "x", "provider": "bogus:y"}),
+    ("flyingfree_act", {"lines": []}),
+    ("flyingfree_act", {"lines": ["bogus"]}),
+    ("flyingfree_task_status", {"id": 999}),
+    ("flyingfree_point", {"instruction": ""}),
+    ("flyingfree_decide", {"questions": [{"name": "q"}]}),
+    ("flyingfree_set_mode", {"mode": "drive"}),
 ]
 
 
@@ -53,7 +53,7 @@ def test_point_says_the_instruction_is_missing():
 
     async def run():
         async with client() as (ws, s), create_connected_server_and_client_session(build(s)) as c:
-            return error_text(await c.call_tool("freefall_point", {"instruction": ""}))
+            return error_text(await c.call_tool("flyingfree_point", {"instruction": ""}))
 
     text = asyncio.run(run())
     assert "instruction" in text and "invalid command batch" not in text

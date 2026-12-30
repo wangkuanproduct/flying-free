@@ -14,7 +14,7 @@ private final class FixtureApp: NSRunningApplication {
     static let name = "Fixture App 7f3c"
     override var localizedName: String? { Self.name }
     override var processIdentifier: pid_t { 4242 }
-    override var bundleIdentifier: String? { "ai.freefall.fixture-7f3c" }
+    override var bundleIdentifier: String? { "ai.flyingfree.fixture-7f3c" }
     override var bundleURL: URL? { nil }
 }
 
@@ -24,7 +24,7 @@ private final class NoProcessApp: NSRunningApplication {
     static let name = "No Process App 7f3c"
     override var localizedName: String? { Self.name }
     override var processIdentifier: pid_t { 99_999 }
-    override var bundleIdentifier: String? { "ai.freefall.no-process-7f3c" }
+    override var bundleIdentifier: String? { "ai.flyingfree.no-process-7f3c" }
     override var bundleURL: URL? { nil }
 }
 
@@ -42,9 +42,9 @@ private final class NoProcessApp: NSRunningApplication {
         running = []
         #expect(e.elementApp() == 42)  // it quit: the app in front again
         e.lastPID = e.ownPID
-        #expect(e.elementApp() == 42)  // never Freefall
+        #expect(e.elementApp() == 42)  // never FlyingFree
         e.frontmostPID = { e.ownPID }
-        #expect(e.elementApp() == nil)  // Freefall in front, nothing else: no app
+        #expect(e.elementApp() == nil)  // FlyingFree in front, nothing else: no app
     }
 
     @Test func driveTablesAreTheAppInFront() {
@@ -67,7 +67,7 @@ private final class NoProcessApp: NSRunningApplication {
         e.menuBarPanelPID = { 55 }
         #expect(e.elementApp() == 55)
         e.menuBarPanelPID = { e.ownPID }
-        #expect(e.elementApp() == 42)  // never Freefall
+        #expect(e.elementApp() == 42)  // never FlyingFree
         let bg = Executor(mode: .background)
         bg.frontmostPID = { 42 }
         bg.menuBarPanelPID = { 55 }

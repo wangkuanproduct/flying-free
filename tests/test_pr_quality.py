@@ -257,7 +257,7 @@ def test_the_mac_app_needs_a_recording_with_version_and_chip(q):
         "app/Sources/PermissionsView.swift",
         ".github/workflows/ci.yml",
         "scripts/build_dmg.sh",
-        "packaging/homebrew/freefall.rb",
+        "packaging/homebrew/flyingfree.rb",
     ],
 )
 def test_maintainer_only_areas_need_an_issue_labeled_go(q, name):
@@ -369,7 +369,7 @@ def doc(patch, name="README.md", status="modified"):
         [doc("@@ -1,2 +1,3 @@\n a\n+\n b"), doc("@@ -4 +4 @@\n-occured\n+occurred", "docs/guide.md")],
         [
             doc(
-                "@@ -1 +1 @@\n-<p>Freefal runs</p>\n\\ No newline at end of file\n+<p>Freefall runs</p>",
+                "@@ -1 +1 @@\n-<p>Freefal runs</p>\n\\ No newline at end of file\n+<p>FlyingFree runs</p>",
                 "docs/index.html",
             )
         ],
@@ -684,7 +684,7 @@ def test_a_maintainer_reopening_a_closed_pr_exempts_it(q):
 
 # ---------------------------------------------------------------- PRs someone already asked, older PRs
 
-ASKED = "<!-- pr-quality -->\nThanks for opening this. Freefall only reviews PRs that show their work..."
+ASKED = "<!-- pr-quality -->\nThanks for opening this. FlyingFree only reviews PRs that show their work..."
 
 
 def asked_by_maintainer(gh, n=7, at=NOW, assoc="OWNER"):

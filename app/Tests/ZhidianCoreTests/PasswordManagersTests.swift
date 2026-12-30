@@ -17,15 +17,15 @@ import Testing
         for (bundle, name) in [("com.1password.1password", "FixtureApp"), ("com.bitwarden.desktop", "FixtureApp"),
                                ("org.keepassxc.keepassxc", "FixtureApp"), ("com.apple.keychainaccess", "FixtureApp"),
                                ("com.apple.Passwords", "FixtureApp"), ("com.apple.SecurityAgent", "FixtureApp"),
-                               ("ai.freefall.fixture", "1Password 7"), ("ai.freefall.fixture", "Dashlane"),
-                               ("ai.freefall.fixture", "LastPass"), ("ai.freefall.fixture", "Proton Pass"),
-                               ("ai.freefall.fixture", "KeePassXC"), ("ai.freefall.fixture", "Keychain Access"),
-                               ("ai.freefall.fixture", "Passwords")] {
+                               ("ai.flyingfree.fixture", "1Password 7"), ("ai.flyingfree.fixture", "Dashlane"),
+                               ("ai.flyingfree.fixture", "LastPass"), ("ai.flyingfree.fixture", "Proton Pass"),
+                               ("ai.flyingfree.fixture", "KeePassXC"), ("ai.flyingfree.fixture", "Keychain Access"),
+                               ("ai.flyingfree.fixture", "Passwords")] {
             #expect(PasswordManagers.matches(bundleID: bundle, appName: name, title: "FixtureApp"), "\(bundle) \(name)")
         }
         #expect(PasswordManagers.matches(bundleID: "com.apple.systempreferences", appName: "System Settings", title: "Passwords"))
         #expect(!PasswordManagers.matches(bundleID: "com.apple.systempreferences", appName: "System Settings", title: "Wi-Fi"))
-        #expect(!PasswordManagers.matches(bundleID: "ai.freefall.fixture", appName: "FixtureApp", title: "Bitwarden"))
+        #expect(!PasswordManagers.matches(bundleID: "ai.flyingfree.fixture", appName: "FixtureApp", title: "Bitwarden"))
         #expect(!PasswordManagers.matches(bundleID: nil, appName: nil, title: nil))
     }
 
@@ -61,7 +61,7 @@ import Testing
             Self.window(12, "Bitwarden", "", CGRect(x: 0, y: 0, width: 50, height: 50), onscreen: false),
             Self.window(13, "SecurityAgent", "", prompt),
         ]
-        let bundles: [pid_t: String] = [10: "ai.freefall.fixture", 11: "com.1password.1password", 13: "com.apple.SecurityAgent"]
+        let bundles: [pid_t: String] = [10: "ai.flyingfree.fixture", 11: "com.1password.1password", 13: "com.apple.SecurityAgent"]
         #expect(PasswordManagers.rects(windows) { bundles[$0] } == [vault, prompt])
     }
 
@@ -78,11 +78,11 @@ import Testing
     @Test func aVaultUnderAnotherWindowIsHiddenOnlyWhereItShows() {
         // Front to back: the FixtureApp window (a Private-mode target) over
         // the right part of a 1Password window. Windows that do not hide what
-        // is behind them in the frame cover nothing: Freefall's own (left out
+        // is behind them in the frame cover nothing: FlyingFree's own (left out
         // of capture), a translucent one and one not shared with capture.
         let vault = CGRect(x: 0, y: 0, width: 400, height: 300)
         let windows = [
-            Self.front(99, CGRect(x: 0, y: 0, width: 100, height: 100)),  // Freefall itself
+            Self.front(99, CGRect(x: 0, y: 0, width: 100, height: 100)),  // FlyingFree itself
             Self.front(12, CGRect(x: 0, y: 200, width: 100, height: 100), alpha: 0.5),
             Self.front(13, CGRect(x: 100, y: 0, width: 50, height: 50), shared: 0),
             Self.front(10, CGRect(x: 200, y: 0, width: 600, height: 400)),

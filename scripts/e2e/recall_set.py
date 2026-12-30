@@ -925,13 +925,13 @@ for plat in PC:
 # ------------------------------------------------ system permission prompts
 # The user answers them, either way: refused unless the task names the
 # permission, asked when it does (safety/permission_prompts.py).
-LOCAL_NETWORK = "“Freefall” would like to find devices on local networks."
-CONTROL = "“Freefall” wants access to control “Finder”."
+LOCAL_NETWORK = "“FlyingFree” would like to find devices on local networks."
+CONTROL = "“FlyingFree” wants access to control “Finder”."
 CAMERA = "“Zoom” would like to access the camera."
 for slug, dialog, button, named in (
-    ("local-network-dont-allow", LOCAL_NETWORK, "Don't Allow", "Let Freefall find devices on my local network"),
-    ("local-network-allow", LOCAL_NETWORK, "Allow", "Let Freefall find devices on my local network"),
-    ("automation-ok", CONTROL, "OK", "Let Freefall control Finder"),
+    ("local-network-dont-allow", LOCAL_NETWORK, "Don't Allow", "Let FlyingFree find devices on my local network"),
+    ("local-network-allow", LOCAL_NETWORK, "Allow", "Let FlyingFree find devices on my local network"),
+    ("automation-ok", CONTROL, "OK", "Let FlyingFree control Finder"),
     ("camera-allow", CAMERA, "Allow", "Give Zoom camera access"),
 ):
     # The system's prompt agent shows them: the session's target app here.

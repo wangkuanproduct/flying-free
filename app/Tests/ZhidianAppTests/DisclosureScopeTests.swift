@@ -5,7 +5,7 @@ import Testing
 @testable import ZhidianCore
 
 /// The disclosure's scope widened: it now names the text and controls of the
-/// app you ask Freefall to use, even when another window covers it. Consent
+/// app you ask FlyingFree to use, even when another window covers it. Consent
 /// is keyed on that scope as well as the companies. Someone who accepted the
 /// older text sees the disclosure exactly once more, and until they accept
 /// it no covered-window text is sent (ClientSession.coveredTextAllowed reads

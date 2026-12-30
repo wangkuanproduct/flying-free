@@ -997,9 +997,9 @@ def moves_focus(cmd: Command) -> bool:
 # frame-history check), so no event went out and focus stayed where it was.
 UNPOSTED_POINTER_VERBS = ("click", "double", "drag")
 # The one stale_target refusal of a pointer line that moves focus first: the
-# client gave the keyboard back from Freefall to the user's app (giveBack),
+# client gave the keyboard back from FlyingFree to the user's app (giveBack),
 # then refused the line. Matched on the refusal's own detail.
-GAVE_KEYBOARD_BACK = "Freefall was in front"
+GAVE_KEYBOARD_BACK = "FlyingFree was in front"
 
 
 def pointer_refused_unposted(cmd: Command, res: ExecResult) -> bool:
@@ -1114,7 +1114,7 @@ class BrainConfig:
     # The model sees its own drawings in the screenshots (the client lets
     # the drawing layer into capture). The prompt says which marks are its own.
     draw_visible: bool = False
-    # The Freefall app client runs the lines: it can `open "Name"` (prompt.py).
+    # The FlyingFree app client runs the lines: it can `open "Name"` (prompt.py).
     app_client: bool = False
     # Background mode: input goes to one app's pid, so global shortcuts
     # (Spotlight, Start, the app switcher) never reach the system. They are
@@ -7920,7 +7920,7 @@ class Brain:
             timing.extra["error"] = "no_pointer"
             self.confirmed.append(f"{cmd.raw} (error: no pointer lane)")
             self.feedback.append(
-                "point is unavailable here: it needs FREEFALL_POINTER and a client with a target app. "
+                "point is unavailable here: it needs FLYINGFREE_POINTER and a client with a target app. "
                 "Use click/move/scroll lines instead."
             )
             self._finish_timing(timing)
@@ -9733,7 +9733,7 @@ class Brain:
                     return v
                 allowed.add(commit)
                 self._commits_allowed = allowed
-                reason = f"{TASK_COMMIT_ASK}{commit}. Allow Freefall to do it?"
+                reason = f"{TASK_COMMIT_ASK}{commit}. Allow FlyingFree to do it?"
                 self.print(f"  {cmd.raw}: no element table, asking about the task: {reason}")
                 return Verdict("confirm", reason, v.risk, v.decision_ms, v.backend)
             chat = any(isinstance(a, str) and CHAT_APPS.search(a) for a in apps)

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def contents():
-    path = ROOT / "build/dmg/stage/Freefall.app/Contents"
+    path = ROOT / "build/dmg/stage/FlyingFree.app/Contents"
     if not path.is_dir():
         pytest.skip("Build the macOS disk image to check its payload")
     return path

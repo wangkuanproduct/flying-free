@@ -60,7 +60,7 @@ async def run_line(monkeypatch, reports, line, *, settle=0.05, tagged=False):
     Returns "ran" or the ask's summary."""
     for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY"):
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": 0, "step_done": 1.0}))
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": 0, "step_done": 1.0}))
     planner = FakeProvider(script=[f'{line}\ndone "ok"\n'])
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     async with client(decider="fake", platform="macos") as (ws, s):
@@ -217,7 +217,7 @@ async def planned_then_switch(monkeypatch, *, tagged, early=False, element=None,
     the switch."""
     for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY"):
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": 0, "step_done": 0.0}))
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": 0, "step_done": 0.0}))
     planner = FakeProvider(script=["click 20 18\n", f'{line}\ndone "ok"\n'])
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     el = element or {"role": "AXButton", "title": "Send"}

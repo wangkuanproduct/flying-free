@@ -1,7 +1,7 @@
 """The real-web group (tests/e2e_macos/real, tag real-web): everyday sites
 and apps, their page words (web_page, web_probe, web_action), the test
 accounts a case may need, and a page the harness cannot read filed as a
-harness problem, never as a Freefall failure or a false done. No VM, no
+harness problem, never as a FlyingFree failure or a false done. No VM, no
 model, no network."""
 
 from __future__ import annotations

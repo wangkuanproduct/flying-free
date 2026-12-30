@@ -63,7 +63,7 @@ _OPEN_NAME = re.compile(r"^[\w .'&+~/-]+$")
 _CLIENT_FOLDERS = frozenset(
     "home|home folder|desktop|documents|downloads|pictures|music|movies|public|applications".split("|")
 )
-_POLITE = re.compile(r"^(?:please\s+|hey\s+freefall[,\s]+|freefall[,\s]+|can you\s+|could you\s+)+", re.I)
+_POLITE = re.compile(r"^(?:please\s+|hey\s+flyingfree[,\s]+|flyingfree[,\s]+|can you\s+|could you\s+)+", re.I)
 # For trailing words (also app, folder and key below), match only the last
 # separator and strip the rest. On a miss, \s+ retries at every space in a run.
 _PLEASE_SUFFIX = re.compile(r"\splease[.!]*$", re.I)
@@ -654,7 +654,7 @@ def plan(intent: Intent, width: int, height: int, pointer: tuple[int, int] | Non
         if pointer is None:
             raise InstantError(
                 "Point at what to click, then hold the talk keys and say “click”: "
-                "the pointer is not over the screen Freefall sees."
+                "the pointer is not over the screen FlyingFree sees."
             )
         if intent.count == 2:
             return [f"double {x} {y}"]

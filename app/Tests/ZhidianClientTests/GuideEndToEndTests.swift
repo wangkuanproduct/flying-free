@@ -19,14 +19,14 @@ import UniformTypeIdentifiers
 /// app/scripts/e2e_guide.sh runs the same flow with real screen capture.
 /// Opt in (it opens FixtureApp in the background, never activated):
 ///
-///   FREEFALL_CONFIG=debug app/scripts/bundle.sh
-///   FREEFALL_E2E_GUIDE=1 app/scripts/test.sh --filter GuideEndToEndTests
+///   FLYINGFREE_CONFIG=debug app/scripts/bundle.sh
+///   FLYINGFREE_E2E_GUIDE=1 app/scripts/test.sh --filter GuideEndToEndTests
 @Suite(.serialized) struct GuideEndToEndTests {
     static let env = ProcessInfo.processInfo.environment
     static let root = BrainProcessTests.root
     static let fixture = root + "/app/build/FixtureApp.app"
     static var enabled: Bool {
-        env["FREEFALL_E2E_GUIDE"] == "1" && BrainProcessTests.hasVenv && FileManager.default.fileExists(atPath: fixture)
+        env["FLYINGFREE_E2E_GUIDE"] == "1" && BrainProcessTests.hasVenv && FileManager.default.fileExists(atPath: fixture)
             && AXIsProcessTrusted()
     }
 
@@ -50,7 +50,7 @@ import UniformTypeIdentifiers
         try run("/usr/bin/open", ["-g", "-n", Self.fixture])
         for _ in 0..<50 {
             try await Task.sleep(nanoseconds: 100_000_000)
-            guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "ai.freefall.fixture").first else { continue }
+            guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "ai.flyingfree.fixture").first else { continue }
             let info = (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]]) ?? []
             let rows = info.filter { ($0[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == app.processIdentifier
                 && ($0[kCGWindowLayer as String] as? NSNumber)?.intValue == 0 }
@@ -81,7 +81,7 @@ import UniformTypeIdentifiers
                        "serve", "--port", String(port), "--provider", "fake:scripted", "--decider", "local"]
         var env = Self.env.filter { !$0.key.hasSuffix("_API_KEY") }  // no key reaches this brain
         env["PYTHONPATH"] = Self.root + "/src"
-        env["FREEFALL_FAKE_SCRIPT_FILE"] = script.path
+        env["FLYINGFREE_FAKE_SCRIPT_FILE"] = script.path
         p.environment = env
         let log = scratch("brain.log")
         FileManager.default.createFile(atPath: log.path, contents: nil)

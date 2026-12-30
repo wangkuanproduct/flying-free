@@ -2,7 +2,7 @@
 
 Order of checks:
 1. Hard deny rules (dangerous shell text, typing into a terminal like `sudo`,
-   a typed Freefall agent with its checks off). Typing a Freefall command
+   a typed FlyingFree agent with its checks off). Typing a FlyingFree command
    that starts an agent asks.
 2. Always-confirm rules (key combos that delete files, quit an app or close
    a window or tab, send shortcuts, typed text with a line break: it presses Return mid-text, which can send
@@ -884,8 +884,8 @@ LINE_BREAKS = frozenset("\n\r\x03\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029")
 # The same set inside a regex character class.
 _BREAKS = "".join(re.escape(ch) for ch in sorted(LINE_BREAKS))
 
-# Typing a command that starts another Freefall agent (public #63: under
-# --live the model retyped a `freefall run --live --yes-live ...` it saw on
+# Typing a command that starts another FlyingFree agent (public #63: under
+# --live the model retyped a `flyingfree run --live --yes-live ...` it saw on
 # screen into a terminal and pressed Return, at risk 0). Such a command asks;
 # one that also turns the new agent's checks off is refused. Versions before
 # the CLI took whole flag names only read `--yes` as --yes-live and `--no-c`
@@ -893,15 +893,15 @@ _BREAKS = "".join(re.escape(ch) for ch in sorted(LINE_BREAKS))
 # checked again on Return (typed_line); history recall and aliases are not
 # seen here, and the acting lock (safety/acting.py) stops a second live run.
 _AGENT_PATH = rf"""(?:['"][^'"{_BREAKS}]*[\\/]|(?:[\w.~:%$-]*+[\\/])*+)"""
-_FREEFALL_AGENT = re.compile(
+_FLYINGFREE_AGENT = re.compile(
     rf"""(?:\A|(?<=[\s;&|(`'"{_BREAKS}]))
         (?:(?:uvx|pipx\s+run|uv\s+(?:tool\s+)?run)\s+)?
         {_AGENT_PATH}
         (?:
-            (?:pythonw?[\d.]*|pyw?)(?:\.exe)?['"]?(?:\s+-(?!m\s+(?:freefall|freefall)(?:\.cli)?\s)[\w.-]++)*+
-            \s+-m\s+(?:freefall|freefall)(?:\.cli)?
+            (?:pythonw?[\d.]*|pyw?)(?:\.exe)?['"]?(?:\s+-(?!m\s+(?:flyingfree|flyingfree)(?:\.cli)?\s)[\w.-]++)*+
+            \s+-m\s+(?:flyingfree|flyingfree)(?:\.cli)?
             \s+(?:run|serve|connect|mcp)\b
-          | (?:freefall|freefall)
+          | (?:flyingfree|flyingfree)
             (?:
                 (?:-client)?(?:\.(?:exe|cmd|bat))?['"]?\s+(?:run|serve|connect|mcp)\b
               | -brain(?:\.(?:exe|cmd|bat))?['"]?(?=\s|[;&|`)]|\Z)
@@ -916,13 +916,13 @@ _FREEFALL_AGENT = re.compile(
 # quoted path with the python form and restarts one character on, so a
 # quoted path with a space ("C:\Program Files\...") could reach a later name
 # and lose the refusal main gave; a refusal from either reading stands.
-_FREEFALL_AGENT_V1 = re.compile(
+_FLYINGFREE_AGENT_V1 = re.compile(
     rf"""(?:\A|(?<=[\s;&|(`'"{_BREAKS}]))
         (?:
             (?:[\w.~:%$-]*[\\/])*(?:python[\d.]*|py)(?:\.exe)?['"]?(?:\s+-[\w.]+)*
-            \s+-m\s+(?:freefall|freefall)(?:\.cli)?
+            \s+-m\s+(?:flyingfree|flyingfree)(?:\.cli)?
           | (?:(?:uvx|pipx\s+run|uv\s+(?:tool\s+)?run)\s+)?
-            (?:['"][^'"{_BREAKS}]*[\\/]|(?:[\w.~:%$-]*[\\/])*)(?:freefall|freefall)(?:-client)?(?:\.exe)?['"]?
+            (?:['"][^'"{_BREAKS}]*[\\/]|(?:[\w.~:%$-]*[\\/])*)(?:flyingfree|flyingfree)(?:-client)?(?:\.exe)?['"]?
         )
         \s+(?:run|serve|connect|mcp)\b""",
     re.I | re.X,
@@ -961,8 +961,8 @@ def at_command_position(text: str, start: int) -> bool:
 _CONTINUATION = re.compile(rf"\\[{_BREAKS}]")
 
 
-def starts_freefall_agent(text: str) -> str | None:
-    """'deny' when the text runs a Freefall agent with its checks off,
+def starts_flyingfree_agent(text: str) -> str | None:
+    """'deny' when the text runs a FlyingFree agent with its checks off,
     'confirm' when it runs one at all, else None."""
     found = None
     for t in dict.fromkeys(_CONTINUATION.sub("", v) for v in (text, normalize_for_deny(text))):
@@ -977,13 +977,13 @@ def starts_freefall_agent(text: str) -> str | None:
 
 
 def _agent_matches(t: str):
-    """_FREEFALL_AGENT from every start (a match that is not a command start
-    must not hide a later one), then main's _FREEFALL_AGENT_V1 as main read it."""
+    """_FLYINGFREE_AGENT from every start (a match that is not a command start
+    must not hide a later one), then main's _FLYINGFREE_AGENT_V1 as main read it."""
     pos = 0
-    while m := _FREEFALL_AGENT.search(t, pos):
+    while m := _FLYINGFREE_AGENT.search(t, pos):
         pos = m.start() + 1
         yield m
-    yield from _FREEFALL_AGENT_V1.finditer(t)
+    yield from _FLYINGFREE_AGENT_V1.finditer(t)
 
 
 # Windows: Shift+Delete deletes files without the Recycle Bin. Closing asks
@@ -2522,7 +2522,7 @@ def _tab_then_press(text: str) -> bool:
 
 
 # The line typed since the last Return. A command typed in pieces (`type
-# "freefall run "`, `type "--live --yes-live"`, `press return`) passes each
+# "flyingfree run "`, `type "--live --yes-live"`, `press return`) passes each
 # piece's check, so the Return that runs it checks the whole line again against
 # the deny and agent rules. One record per session (TypedLine), so it spans
 # the session's tasks and direct commands, clicks and focus changes (the gate
@@ -2715,7 +2715,7 @@ _SENSITIVE_OTHER = (
     "소유자|명의|복구|시드|문구|비밀"
 )
 SENSITIVE_FIELD = re.compile(rf"{_SENSITIVE_LATIN}|{_SENSITIVE_OTHER}|\b(pin|key|keys|id|ids|dob|otp)\b")
-# Actions that ask every time, even with confirmations off (the Freefall
+# Actions that ask every time, even with confirmations off (the FlyingFree
 # lead's rule): entering credentials, signing, and paying. Matched on every
 # `readings()` copy of the names of what the action lands on (the element,
 # its dialog, the focused field), never on typed text. Sends and deletes are
@@ -2753,7 +2753,7 @@ _PAYMENT_NAMES = (
     r"\bupgrade\b(?! (?:available|complete|completed|later|details|notes|guide|history|log|failed|in progress)\b)|"
     r"\brent\b|\bdonat(?:e|ion)|\bbook (?:now|it)\b|\b(?:confirm|complete) (?:the |your |my )?booking|"
     # Subscribe, Rent and Reorder charge money with or without a price shown
-    # (the Freefall lead): the same in the other languages of the offline
+    # (the FlyingFree lead): the same in the other languages of the offline
     # check. Reordering a list, tabs or rows is not a purchase.
     r"\bre-?order\b(?! (?:the |a |this |these |your |my )?(?:list|items?|columns?|rows?|tabs?|layers?|pages?|slides?|sections?|fields?|cards?|songs?|tracks?|photos?)\b)|"
     r"\border (?:it )?again\b|"
@@ -3675,7 +3675,7 @@ def risk_answer(answers, name: str) -> Answer | None:
 
 # --------------------------------------------------------------- gate profiles
 # Config.gate_profile. "main" is every ask documented in docs/safety.md.
-# "floor" (the product rule of 15 Dec 2026: Freefall asks only for sends,
+# "floor" (the product rule of 15 Dec 2026: FlyingFree asks only for sends,
 # deletes, purchases, payments and credentials) keeps those asks as main
 # decides them and drops the ones the ask budget of 27 Dec 2026 measured as
 # preventing no harm: a blind click, unknown focus, a line break, Return in a
@@ -4427,15 +4427,15 @@ class SafetyGate:
             or (self.platform == "windows" and windows_deny(text))
         ):
             return Verdict("deny", "dangerous shell text")
-        agent = starts_freefall_agent(text)
+        agent = starts_flyingfree_agent(text)
         if agent == "deny":
-            return Verdict("deny", "starts another Freefall agent with its checks off")
-        # After the agent deny: "sc stop WinDefend && freefall run
+            return Verdict("deny", "starts another FlyingFree agent with its checks off")
+        # After the agent deny: "sc stop WinDefend && flyingfree run
         # --yes-live x" is refused, not asked.
         if self.platform == "windows" and windows_asks(text):
             return Verdict("confirm", DEFENDER_REASON)
         if agent == "confirm":
-            return Verdict("confirm", "starts another Freefall agent")
+            return Verdict("confirm", "starts another FlyingFree agent")
         # A $'...' anywhere whose escape spells a letter or digit, as in
         # $'\x73'udo, asks, whatever the quoting around it. It catches what
         # the readings above may miss when escape codes spell the command;
@@ -4548,7 +4548,7 @@ class SafetyGate:
         return Verdict(
             "deny",
             f"refused: {what} {effect}, and the user's request does not ask for that. "
-            f"Freefall runs {SYSTEM_NAMES} only when the user's own request names it; do not try another way",
+            f"FlyingFree runs {SYSTEM_NAMES} only when the user's own request names it; do not try another way",
         )
 
     def permission_target(

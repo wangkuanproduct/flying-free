@@ -204,8 +204,8 @@ def test_voice_hangover_config_is_checked(monkeypatch):
     from zhidian.config import ConfigError, load_config
 
     assert load_config(overrides={}).voice_hangover == "adaptive"
-    monkeypatch.setenv("FREEFALL_VOICE_HANGOVER", " Fixed ")
+    monkeypatch.setenv("FLYINGFREE_VOICE_HANGOVER", " Fixed ")
     assert load_config(overrides={}).voice_hangover == "fixed"
-    monkeypatch.setenv("FREEFALL_VOICE_HANGOVER", "long")
+    monkeypatch.setenv("FLYINGFREE_VOICE_HANGOVER", "long")
     with pytest.raises(ConfigError, match="voice_hangover must be adaptive or fixed"):
         load_config(overrides={})

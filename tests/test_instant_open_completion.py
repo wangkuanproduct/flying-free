@@ -117,7 +117,7 @@ def test_a_drive_site_open_is_done_only_once_the_browser_shows_it(monkeypatch, c
     async def run():
         async with client("drive", platform="macos", drive_consent=True) as (ws, s):
             s.cfg.app_response_timeout_s = 0.3
-            await send(ws, "client.state", held=[], frontmost_app="Freefall")
+            await send(ws, "client.state", held=[], frontmost_app="FlyingFree")
             await send(ws, "input.text.append", text="open YouTube")
             c = (await until(ws, "computer.commands"))["cmds"][0]
             await refuse(ws, c, "open_not_found")
@@ -127,7 +127,7 @@ def test_a_drive_site_open_is_done_only_once_the_browser_shows_it(monkeypatch, c
                 await front(ws, "Safari", site)
                 await page_moved(ws, s, "gray")
                 return None, await end_of(ws)
-            await front(ws, "Freefall", site)
+            await front(ws, "FlyingFree", site)
             return (await until(ws, "error", code="instant"))["message"], await end_of(ws)
 
     message, end = asyncio.run(run())

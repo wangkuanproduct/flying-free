@@ -18,7 +18,7 @@ from e2e import tart, video  # noqa: E402
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="the recorder runs on the macOS test VMs only")
 
 
-def _marker(tmp_path, text="freefall-e2e-vm\n"):
+def _marker(tmp_path, text="flyingfree-e2e-vm\n"):
     m = tmp_path / "marker"
     m.write_text(text)
     return m
@@ -123,7 +123,7 @@ def test_ffmpeg_records_screen_0_small_5_fps_1280_wide_h264_fragmented():
 
 
 def test_the_tool_is_ffmpeg_when_installed_else_screencapture(monkeypatch):
-    monkeypatch.delenv("FREEFALL_E2E_VIDEO_TOOL", raising=False)
+    monkeypatch.delenv("FLYINGFREE_E2E_VIDEO_TOOL", raising=False)
     assert video.find_tool(lambda n: "/opt/homebrew/bin/ffmpeg", lambda p: True) == (
         "ffmpeg",
         "/opt/homebrew/bin/ffmpeg",
@@ -131,7 +131,7 @@ def test_the_tool_is_ffmpeg_when_installed_else_screencapture(monkeypatch):
     none = lambda n: None  # noqa: E731
     assert video.find_tool(none, lambda p: p == video.SCREENCAPTURE) == ("screencapture", video.SCREENCAPTURE)
     assert video.find_tool(none, lambda p: False) == (None, None)
-    monkeypatch.setenv("FREEFALL_E2E_VIDEO_TOOL", "screencapture")
+    monkeypatch.setenv("FLYINGFREE_E2E_VIDEO_TOOL", "screencapture")
     assert video.find_tool(lambda n: "/opt/homebrew/bin/ffmpeg", lambda p: True)[0] == "screencapture"
 
 
@@ -251,7 +251,7 @@ def test_recording_is_off_without_the_variable_and_refused_off_the_test_vm(tmp_p
     with pytest.raises(RuntimeError, match="not the e2e test VM"):
         video.from_env(Backend(), lambda: False, environ={video.ENV: str(tmp_path)})
     b = Backend()
-    rec = video.from_env(b, lambda: True, environ={video.ENV: str(tmp_path), "FREEFALL_E2E_VIDEO_FPS": "3"})
+    rec = video.from_env(b, lambda: True, environ={video.ENV: str(tmp_path), "FLYINGFREE_E2E_VIDEO_FPS": "3"})
     assert rec.fps == 3 and b.video is rec
 
 

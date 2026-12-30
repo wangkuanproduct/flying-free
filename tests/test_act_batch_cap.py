@@ -2,13 +2,13 @@
 
 The Live `act` tool refused more than 12 lines per call, but that number lived
 in the Live agent alone: `SessionBrain.raw` - the one place every caller's
-lines end up - took any number of them, so an MCP `freefall_act` call, or a
+lines end up - took any number of them, so an MCP `flyingfree_act` call, or a
 Live call that grew its own list, could queue hundreds of input actions at
 once. Every other model-facing input in the brain is bounded (2000-char type
 text, 200-char point instructions, 32 draw ids, 2000-char memory); the act
 batch was not.
 
-The cap now lives in `freefall.commands.MAX_ACT_LINES`, `raw` refuses a bigger
+The cap now lives in `flyingfree.commands.MAX_ACT_LINES`, `raw` refuses a bigger
 batch before parsing or posting a single line, and the Live tool reads the same
 constant. Nothing runs in a refused batch, so a caller is never asked to retry
 a partly-run one.
@@ -112,7 +112,7 @@ def test_the_mcp_tool_description_names_the_cap():
 
     async def run():
         async with create_connected_server_and_client_session(build(IdleBridge())) as c:
-            act = next(tool for tool in (await c.list_tools()).tools if tool.name == "freefall_act")
+            act = next(tool for tool in (await c.list_tools()).tools if tool.name == "flyingfree_act")
             assert f"At most {MAX_ACT_LINES} lines" in act.description
 
     asyncio.run(run())

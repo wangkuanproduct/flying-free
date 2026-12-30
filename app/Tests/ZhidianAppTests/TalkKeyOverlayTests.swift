@@ -31,8 +31,8 @@ private final class OrderMic: MicrophoneStreaming {
 
 @MainActor
 private func talkState(_ mic: OrderMic, microphone: InputReadiness.Microphone = .allowed) -> AppState {
-    KeychainStore.service = "ai.freefall.talk-key-overlay-tests"
-    let suite = "ai.freefall.app.talk-key-overlay-tests"
+    KeychainStore.service = "ai.flyingfree.talk-key-overlay-tests"
+    let suite = "ai.flyingfree.app.talk-key-overlay-tests"
     let store = UserDefaults(suiteName: suite)!
     store.removePersistentDomain(forName: suite)
     let s = AppState(store: store, mic: mic)

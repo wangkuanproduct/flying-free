@@ -106,26 +106,26 @@ public struct CompanionNotice: Equatable, Sendable {
 
     // MARK: - The connection to the brain
 
-    /// Lost the connection; Freefall is trying again by itself.
+    /// Lost the connection; FlyingFree is trying again by itself.
     public static func reconnecting(reason: String, attempt: Int, of total: Int) -> CompanionNotice {
         let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         return CompanionNotice(
             short: L10n.tr("Lost the brain. Reconnecting"),
-            full: L10n.tr("Freefall lost its connection to the brain") + (why.isEmpty ? "" : " (\(why))")
+            full: L10n.tr("FlyingFree lost its connection to the brain") + (why.isEmpty ? "" : " (\(why))")
                 + L10n.tr(". It is reconnecting by itself (try @1 of @2). Nothing runs until it is back.", "\(attempt)", "\(total)"))
     }
 
     /// Back after a lost connection.
     public static let reconnected = CompanionNotice(
         short: L10n.tr("Back online"),
-        full: L10n.tr("Freefall is connected to the brain again. A task that was running when the connection dropped was stopped; ask again to run it."))
+        full: L10n.tr("FlyingFree is connected to the brain again. A task that was running when the connection dropped was stopped; ask again to run it."))
 
     /// Every try failed: the user decides what next.
     public static func gaveUp(reason: String, tries: Int) -> CompanionNotice {
         let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         return CompanionNotice(
             short: L10n.tr("Can't reach the brain"),
-            full: L10n.tr("Freefall could not reach the brain after @1 tries", "\(tries)") + (why.isEmpty ? "" : " (\(why))")
+            full: L10n.tr("FlyingFree could not reach the brain after @1 tries", "\(tries)") + (why.isEmpty ? "" : " (\(why))")
                 + L10n.tr(". Check Settings > Brain, or ask again to try once more."))
     }
 
@@ -154,7 +154,7 @@ public struct CompanionNotice: Equatable, Sendable {
         }
         return CompanionNotice(
             short: L10n.tr("The brain keeps voice local: Live is off"),
-            full: L10n.tr("To use Live, start the brain with a cloud --stt, or set stt in ~/.config/freefall/config.toml. ")
+            full: L10n.tr("To use Live, start the brain with a cloud --stt, or set stt in ~/.config/flyingfree/config.toml. ")
                 + L10n.tr("If you just changed Settings > Voice, try again in a moment."))
     }
 }

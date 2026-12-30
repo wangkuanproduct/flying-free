@@ -39,7 +39,7 @@ import Testing
     }
 
     @Test func theAskFieldIsFirstResponderOnceTheBoxOpens() async throws {
-        let suite = "ai.freefall.ask-focus-tests"
+        let suite = "ai.flyingfree.ask-focus-tests"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         let f = try await field(in: window)
@@ -54,7 +54,7 @@ import Testing
     /// Activation lands after the box is shown: the focus is set again when
     /// the app becomes active, once.
     @Test func theFocusIsSetAgainWhenTheAppBecomesActive() async throws {
-        let suite = "ai.freefall.ask-focus-tests-2"
+        let suite = "ai.flyingfree.ask-focus-tests-2"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         let f = try await field(in: window)
@@ -77,7 +77,7 @@ import Testing
     }
 
     @Test func anActiveAppIsFocusedWithNoWait() async throws {
-        let suite = "ai.freefall.ask-focus-tests-3"
+        let suite = "ai.flyingfree.ask-focus-tests-3"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         let f = try await field(in: window)
@@ -92,12 +92,12 @@ import Testing
         #expect(!CommandBoxFocus.isFocused(f, in: window), "no observer when the app was already active")
     }
 
-    /// VS Code in front: macOS did not make Freefall active, so typing went to
+    /// VS Code in front: macOS did not make FlyingFree active, so typing went to
     /// VS Code. Activation is asked once more, and if the field still lacks
     /// the keyboard after the wait, the app says so. Activation is a seam:
     /// nothing is activated here.
     @Test func withoutActivationItIsAskedAgainAndTheMissIsShown() async throws {
-        let suite = "ai.freefall.ask-focus-tests-4"
+        let suite = "ai.flyingfree.ask-focus-tests-4"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         _ = try await field(in: window)
@@ -129,7 +129,7 @@ import Testing
     /// holds on: activation is asked again every `retryAfter` until the box
     /// has the keyboard, for at most `wait`, and no more once it has it.
     @Test func activationIsRetriedUntilTheBoxHasTheKeyboard() async throws {
-        let suite = "ai.freefall.ask-focus-tests-8"
+        let suite = "ai.flyingfree.ask-focus-tests-8"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         _ = try await field(in: window)
@@ -156,7 +156,7 @@ import Testing
     }
 
     @Test func noMissWhenTheBoxHasTheKeyboard() async throws {
-        let suite = "ai.freefall.ask-focus-tests-5"
+        let suite = "ai.flyingfree.ask-focus-tests-5"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         _ = try await field(in: window)
@@ -175,11 +175,11 @@ import Testing
 }
 
 extension AskFieldFocusTests {
-    /// VS Code in front took the front back 0.02 to 0.39 s after Freefall
+    /// VS Code in front took the front back 0.02 to 0.39 s after FlyingFree
     /// became active, and the missed-keyboard note never came: the check was
     /// skipped once the app had been active at first. It now runs either way.
     @Test func theMissIsShownEvenWhenTheAppWasActiveAtFirst() async throws {
-        let suite = "ai.freefall.ask-focus-tests-6"
+        let suite = "ai.flyingfree.ask-focus-tests-6"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         _ = try await field(in: window)
@@ -200,11 +200,11 @@ extension AskFieldFocusTests {
     }
 
     /// The floating box is a non-activating panel: it takes the keyboard
-    /// without Freefall becoming active, so activation is never asked. The
+    /// without FlyingFree becoming active, so activation is never asked. The
     /// focus is set again if the box lost the keyboard, and the miss is the
     /// box without the keyboard, whatever the active app.
     @Test func theNonActivatingBoxNeverAsksForActivation() async throws {
-        let suite = "ai.freefall.ask-focus-tests-7"
+        let suite = "ai.flyingfree.ask-focus-tests-7"
         let (window, store) = try makeWindow(suite)
         defer { window.orderOut(nil); store.removePersistentDomain(forName: suite) }
         _ = try await field(in: window)
@@ -228,15 +228,15 @@ extension AskFieldFocusTests {
     }
 
     /// A Drive run clicked the box twice and switched to Dry-run: input
-    /// Freefall posted never reaches the box; a user's does.
-    @Test func theBoxDropsInputFreefallPosted() throws {
+    /// FlyingFree posted never reaches the box; a user's does.
+    @Test func theBoxDropsInputFlyingFreePosted() throws {
         let key = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: true))
         let click = try #require(CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
                                          mouseCursorPosition: CGPoint(x: 10, y: 10), mouseButton: .left))
         for e in [key, click] {
             let user = try #require(NSEvent(cgEvent: e))
             #expect(!CommandBoxPanel.drops(user))
-            e.setIntegerValueField(.eventSourceUserData, value: Freefall.eventTag)
+            e.setIntegerValueField(.eventSourceUserData, value: FlyingFree.eventTag)
             let ours = try #require(NSEvent(cgEvent: e))
             #expect(CommandBoxPanel.drops(ours))
         }

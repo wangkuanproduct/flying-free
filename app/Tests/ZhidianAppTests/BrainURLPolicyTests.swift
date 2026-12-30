@@ -57,7 +57,7 @@ private let at = "@"
 @MainActor
 @Test func remoteBrainNoteShowsForAnyNonLoopbackURL() {
     let state = onboardingState()
-    state.brainURL = Freefall.defaultBrainURL
+    state.brainURL = FlyingFree.defaultBrainURL
     #expect(state.remoteBrainNote == nil)
     state.brainURL = "wss://alice:pw\(at)brain.example.com:9443/v1/session?t=\(canary)"
     #expect(state.remoteBrainNote == "Your screen frames go to another machine (brain.example.com:9443).")

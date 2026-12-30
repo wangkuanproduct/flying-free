@@ -36,7 +36,7 @@ async def run_task(monkeypatch, script, task="Safari, open YouTube", max_turns=4
     Every line is acknowledged (the first as failed with `fail_first`) and
     followed by a changed frame (a new tab changes the screen). Returns (lines
     that reached the client, the planner prompts, the task's final state)."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", f'{{"risk": 0, "step_done": {step_done}}}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", f'{{"risk": 0, "step_done": {step_done}}}')
     planner = FakeProvider(script=script)
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     as_brain_host(monkeypatch, "macos")

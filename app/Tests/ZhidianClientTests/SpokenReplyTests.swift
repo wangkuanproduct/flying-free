@@ -5,7 +5,7 @@ import Testing
 
 /// Spoken replies: the on-device voice renders real audio for a `say` line.
 /// Rendered to buffers with AVSpeechSynthesizer.write, never played.
-/// FREEFALL_REPLY_WAV=<path> also writes the audio to a WAV there, so a
+/// FLYINGFREE_REPLY_WAV=<path> also writes the audio to a WAV there, so a
 /// speech-to-text check can compare it with the reply text (README: Voice that stays on your Mac).
 @Suite struct SpokenReplyTests {
     static let reply = "I typed hello"
@@ -236,7 +236,7 @@ import Testing
         #expect(speech.utterance("   ") == nil)  // a blank line is never spoken
         let u = try #require(speech.utterance("  \(Self.reply)\n"))
         #expect(u.speechString == Self.reply)
-        let out = ProcessInfo.processInfo.environment["FREEFALL_REPLY_WAV"]
+        let out = ProcessInfo.processInfo.environment["FLYINGFREE_REPLY_WAV"]
         let r = try await Self.render(u, to: out)
         #expect(r.rate > 0)
         let seconds = Double(r.frames) / r.rate
@@ -275,7 +275,7 @@ import Testing
 
     @Test func collectFlushesWavBeforeReturnWhenCallbackOutlivesDidFinish() async throws {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("freefall-reply-flush-\(UUID().uuidString).wav")
+            .appendingPathComponent("flyingfree-reply-flush-\(UUID().uuidString).wav")
         defer { try? FileManager.default.removeItem(at: url) }
         var retainedCallback: ((AVAudioBuffer) -> Void)?
         let r = try await Self.collect(to: url.path) { onBuffer, onEvent in

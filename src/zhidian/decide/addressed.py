@@ -10,7 +10,7 @@ A request to the computer starts like one and is about the computer:
   screen"), or with just "it", "this" or "that" as its object ("Pause it,
   please"), so "Can you open this jar?" or "Turn the oven down" is ignored;
 - a polite cue before either ("Can you archive this?"), or the wake word
-  ("freefall, what is this");
+  ("flyingfree, what is this");
 - a question that names a thing on the computer ("What's on my calendar
   tomorrow?", "What song is this?"), not an activity ("Who took notes at the
   retreat?"); a "who" question only when it points at what is on screen
@@ -62,10 +62,10 @@ UNSURE = 0.3
 TO_A_PERSON = 0.2
 NAMED_PERSON = 0.1
 
-# The product's name: "freefall, what is this", "hey freefall, open my mail".
+# The product's name: "flyingfree, what is this", "hey flyingfree, open my mail".
 WAKE_WORDS = frozenset({"zhidian"})
 
-# Greetings before the wake word ("hola freefall, pon música").
+# Greetings before the wake word ("hola flyingfree, pon música").
 GREETINGS = frozenset("there hello hola ehi ciao hallo oi ola salut bonjour привет".split())
 
 # Said before a request without changing it ("okay, so open the page").
@@ -495,7 +495,7 @@ def _about_the_computer(body: list[str], wh: str) -> bool:
 def _sentence(words: list[str]) -> float:
     n = len(words)
     # The wake word said to the computer: first or after a greeting, then a
-    # comma or a request ("hey freefall, open my mail"); last, after a comma.
+    # comma or a request ("hey flyingfree, open my mail"); last, after a comma.
     for i, w in enumerate(words[:4]):
         if w in WAKE_WORDS:
             after = words[i + 1] if i + 1 < n else ","

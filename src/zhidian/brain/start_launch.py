@@ -23,7 +23,7 @@ says Return will launch it. The yes binds to that sequence only:
 A planner often writes `press win` alone, looks at the open Start menu, and
 writes `type "<name>"` and `press return` on the next turn. Then the same one
 question is asked before the typed line, while the search is open. The
-answer's click closes it, so on a yes Freefall presses the Start key once
+answer's click closes it, so on a yes FlyingFree presses the Start key once
 more itself (the question names it: press win, type, press return) and the
 yes binds to that sequence the same way.
 
@@ -157,7 +157,7 @@ class StartLaunch:
 
     text: str
     turn: int
-    # The line expected next: "win" (only when Freefall opens Start again
+    # The line expected next: "win" (only when FlyingFree opens Start again
     # itself), "type", then "return"; "asking" while the Return's own gate
     # decision runs (the only moment the yes can answer).
     stage: str = "type"

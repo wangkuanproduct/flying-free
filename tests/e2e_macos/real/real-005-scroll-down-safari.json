@@ -10,7 +10,7 @@
   ],
   "platform": "macos",
   "needs": [],
-  "source": "a published list of ten everyday spoken requests, 17 Dec 2026 (Freefall 0.3.0 scored 3 of 10); reported success while the page stayed still (also public #3026, #2673)",
+  "source": "a published list of ten everyday spoken requests, 17 Dec 2026 (FlyingFree 0.3.0 scored 3 of 10); reported success while the page stayed still (also public #3026, #2673)",
   "start": {
     "snapshot": "base",
     "steps": [

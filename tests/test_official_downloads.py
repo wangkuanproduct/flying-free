@@ -1,5 +1,5 @@
 """Public #2629: a look-alike repo copied the README and pointed to a Windows
-download that was not Freefall. The README and the site's install section name
+download that was not FlyingFree. The README and the site's install section name
 the only official download sources, say other repos or sites using the name
 are not ours, say to check SHA256SUMS (with the command per platform), and say
 where to report a look-alike. Every fact in the note is tied here to the file
@@ -22,7 +22,7 @@ SECURITY = ROOT / "SECURITY.md"
 RELEASE = ROOT / ".github" / "workflows" / "release.yml"
 REPO_URL = r"(?:\{\{REPO_URL\}\}|https://github\.com/[\w.-]+/[\w.-]+)"
 REPO_SLUG = r"(?:\{\{REPO_SLUG\}\}|[\w.-]+/[\w.-]+)"
-INSTALLERS = ["Freefall-macOS.dmg", "Freefall-linux-x86_64.AppImage", "Freefall-windows-x64.msi"]
+INSTALLERS = ["FlyingFree-macOS.dmg", "FlyingFree-linux-x86_64.AppImage", "FlyingFree-windows-x64.msi"]
 
 
 def install_note(page: Path) -> str:
@@ -48,7 +48,7 @@ def test_the_install_section_names_the_official_downloads(page):
     install = text[text.index("Install") :]
     note = install_note(page)
     assert "Security" in note and "only official downloads" in note
-    assert re.search(REPO_URL + r"/releases", note) and "freefall.run" in note
+    assert re.search(REPO_URL + r"/releases", note) and "flyingfree.run" in note
     assert "SHA256SUMS" in note
     # The installer host the page itself prints ({{SITE_URL}}, the Pages site
     # after the export) is named as official, so the note never tells readers
@@ -67,12 +67,12 @@ def test_the_note_says_what_is_not_ours_and_links_the_check(page):
     text = page.read_text(encoding="utf-8")
     # The whole note: it is one line in both pages, so no link is cut short.
     note = next(line for line in text.splitlines() if "only official downloads" in line)
-    assert "Other repos or sites that use the Freefall name are not maintained by us" in note
+    assert "Other repos or sites that use the FlyingFree name are not maintained by us" in note
     assert "built in CI" in note and "SBOM" in note
     assert "#check-a-download" in note
     # Facts only, about us: the only links are our repo, our installer hosts
-    # and freefall.run; no other project's repo or site is named.
-    ours = set(re.findall(r"curl -fsSL (\S+)/install\.sh", text)) | {"https://freefall.run"}
+    # and flyingfree.run; no other project's repo or site is named.
+    ours = set(re.findall(r"curl -fsSL (\S+)/install\.sh", text)) | {"https://flyingfree.run"}
     for url in re.findall(r"https?://[^\s)\"'<>]+", note):
         assert re.match(REPO_URL + r"(?:/|$|#)", url) or any(url.startswith(h) for h in ours), url
 
@@ -82,9 +82,9 @@ def test_check_a_download_gives_a_command_per_platform(page):
     section = check_section(page)
     assert "shasum -a 256 -c --ignore-missing SHA256SUMS" in section  # macOS
     assert "sha256sum -c --ignore-missing SHA256SUMS" in section  # Linux
-    assert "Get-FileHash Freefall-windows-x64.msi -Algorithm SHA256" in section  # Windows
-    assert "Select-String -Path SHA256SUMS -Pattern Freefall-windows-x64.msi" in section
-    assert re.search(r"gh attestation verify Freefall-macOS\.dmg --repo " + REPO_SLUG, section)
+    assert "Get-FileHash FlyingFree-windows-x64.msi -Algorithm SHA256" in section  # Windows
+    assert "Select-String -Path SHA256SUMS -Pattern FlyingFree-windows-x64.msi" in section
+    assert re.search(r"gh attestation verify FlyingFree-macOS\.dmg --repo " + REPO_SLUG, section)
     # SHA256SUMS must come from the official release, not from where the file came from.
     assert "from the same release on the releases page" in section
     # Signed only where it is: the installers are not code signed today.
@@ -94,7 +94,7 @@ def test_check_a_download_gives_a_command_per_platform(page):
 def test_the_facts_match_the_release_workflow():
     workflow = RELEASE.read_text(encoding="utf-8")
     assert "sha256sum -- * > ../SHA256SUMS" in workflow
-    assert "dependency-graph/sbom" in workflow and "freefall-sbom.spdx.json" in workflow
+    assert "dependency-graph/sbom" in workflow and "flyingfree-sbom.spdx.json" in workflow
     assert "actions/attest-build-provenance@" in workflow and "subject-path: dist/*" in workflow
     for name in INSTALLERS:
         assert f"out/{name}" in workflow, f"release.yml no longer ships {name}"
@@ -103,7 +103,7 @@ def test_the_facts_match_the_release_workflow():
     assert "ad-hoc signed and not notarized" in workflow
     for page in (README, SITE):
         section = check_section(page)
-        assert "freefall-sbom.spdx.json" in section and ".github/workflows/release.yml" in section
+        assert "flyingfree-sbom.spdx.json" in section and ".github/workflows/release.yml" in section
 
 
 @pytest.mark.parametrize("path", [SECURITY, LLMS], ids=["security", "llms"])
@@ -119,13 +119,13 @@ def test_security_and_llms_name_the_official_downloads(path):
 
 
 def test_the_readme_top_names_the_official_links():
-    # AI answers linked look-alike sites as Freefall: the top of the README
+    # AI answers linked look-alike sites as FlyingFree: the top of the README
     # names the one site and repo that are ours, and names the others as plain
     # text so they are never a link.
     text = README.read_text(encoding="utf-8")
     top = text[: text.index("## Install")]
     note = top[top.index("**Official links**") :]
-    assert "[freefall.run](https://freefall.run), the only Freefall website we own" in note
+    assert "[flyingfree.run](https://flyingfree.run), the only FlyingFree website we own" in note
     assert re.search(REPO_URL + r"/releases", note) and "Releases page" in note
     # Every look-alike in scripts/lookalikes.txt (the one list; the website keeps
     # the same names) is on the "Not ours" line, as plain text.

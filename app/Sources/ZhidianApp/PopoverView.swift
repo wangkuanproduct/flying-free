@@ -206,7 +206,7 @@ struct PopoverView: View {
     var header: some View {
         HStack(spacing: 8) {
             BrandMark(size: 22).shadow(color: P.canopy.opacity(0.32), radius: 4, y: 2)
-            Text(L10n.tr("Freefall")).font(T.title).foregroundStyle(P.ink)
+            Text(L10n.tr("FlyingFree")).font(T.title).foregroundStyle(P.ink)
             Spacer()
             HStack(spacing: 5) {
                 Circle().fill(statusText.1).frame(width: 6, height: 6)
@@ -240,7 +240,7 @@ struct PopoverView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(state.listening ? L10n.tr("Stop listening") : L10n.tr("Talk"))
             .help(L10n.tr("Talk: hold @1", "\(state.companion.talk.display)"))
-            TextField(L10n.tr("Ask Freefall to do something"), text: $state.draft)
+            TextField(L10n.tr("Ask FlyingFree to do something"), text: $state.draft)
                 .textFieldStyle(.plain)
                 .font(T.body)
                 .foregroundStyle(P.ink)
@@ -274,7 +274,7 @@ struct PopoverView: View {
             Text(L10n.tr("to talk from any app")).font(T.caption).foregroundStyle(P.ink2)
             Spacer(minLength: 4)
             Text(L10n.tr("Instant: “scroll down”")).font(T.caption).foregroundStyle(P.ink3).lineLimit(1)
-                .help(L10n.tr("Instant commands need no model: ") + Freefall.instantExamples.joined(separator: ", "))
+                .help(L10n.tr("Instant commands need no model: ") + FlyingFree.instantExamples.joined(separator: ", "))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L10n.tr("Talk shortcut: hold @1, from any app", "\(state.companion.talk.words)"))

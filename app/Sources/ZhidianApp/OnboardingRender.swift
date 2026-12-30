@@ -3,7 +3,7 @@ import ZhidianClient
 import ZhidianCore
 import SwiftUI
 
-/// `FreefallApp --render-onboarding DIR`: every onboarding screen to PNG with
+/// `FlyingFreeApp --render-onboarding DIR`: every onboarding screen to PNG with
 /// SwiftUI's ImageRenderer, light and dark, at 2x. Needs no visible screen,
 /// no window server capture, no brain, no microphone. A throwaway Keychain
 /// service is used so no real key is read, and settings live in a throwaway suite.
@@ -103,7 +103,7 @@ enum OnboardingRender {
     }
 
     static func run(to dir: String) -> Bool {
-        KeychainStore.service = "ai.freefall.onboarding-render"
+        KeychainStore.service = "ai.flyingfree.onboarding-render"
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
         let out = URL(fileURLWithPath: dir)
@@ -144,5 +144,5 @@ enum OnboardingRender {
         return ok
     }
 
-    static let suite = "ai.freefall.app.onboarding-render"
+    static let suite = "ai.flyingfree.app.onboarding-render"
 }

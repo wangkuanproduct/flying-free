@@ -260,7 +260,7 @@ async def refuse(ws, c, error="stale_target", **observed):
     await send(ws, "computer.command.results", results=[result])
 
 
-GAVE_BACK = "Freefall was in front; the app the user was in is in front again, nothing was posted"
+GAVE_BACK = "FlyingFree was in front; the app the user was in is in front again, nothing was posted"
 
 
 def refused_click_then_key(monkeypatch, **observed):
@@ -441,7 +441,7 @@ def test_after_a_link_a_report_naming_another_app_gives_the_key_app(monkeypatch)
 
 @pytest.mark.usefixtures("unnamed_points_run")
 def test_a_click_refused_after_giving_the_keyboard_back_still_moved_focus(monkeypatch):
-    # Freefall was in front: the client brought the user's app forward, then
+    # FlyingFree was in front: the client brought the user's app forward, then
     # refused the click as a stale target. That moved focus, so cmd+c waits
     # for a report naming the line after it, and with none it is refused.
     lines, seen = refused_click_then_key(monkeypatch, detail=GAVE_BACK)

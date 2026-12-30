@@ -3,7 +3,7 @@ import Foundation
 
 /// Pure logic for starting the local brain from the app: which provider spec,
 /// which keys, which command, and what to tell the user when it fails.
-/// The process itself lives in FreefallClient/BrainProcess.swift.
+/// The process itself lives in FlyingFreeClient/BrainProcess.swift.
 public enum BrainLaunch {
     /// A provider the app offers, with the brain's vendor prefix and key name.
     public struct Provider: Equatable, Sendable {
@@ -127,15 +127,15 @@ public enum BrainLaunch {
         let given = keys.filter { !$0.value.isEmpty }
         for (k, v) in given { env[k] = v }
         if let ownerToken { env[ownerTokenEnv] = ownerToken }
-        env["FREEFALL_APP_KEYS"] = given.keys.sorted().joined(separator: ",")
-        env["FREEFALL_EXIT_WITH_APP"] = "1"
+        env["FLYINGFREE_APP_KEYS"] = given.keys.sorted().joined(separator: ",")
+        env["FLYINGFREE_EXIT_WITH_APP"] = "1"
         env["PYTHONUNBUFFERED"] = "1"
         return env
     }
 
     /// The brain reads its owner token from here once at start and removes
     /// it from its environment (public #958).
-    public static let ownerTokenEnv = "FREEFALL_OWNER_TOKEN"
+    public static let ownerTokenEnv = "FLYINGFREE_OWNER_TOKEN"
 
     /// A fresh owner token for each brain the app starts: 32 random bytes
     /// as hex. The app sends it in session.create so the brain knows the
@@ -150,8 +150,8 @@ public enum BrainLaunch {
     /// Who signs an owner proof. The two labels keep the app's proof from
     /// being replayed as the brain's (src/zhidian/server/__init__.py).
     public enum OwnerRole: String, Sendable {
-        case app = "freefall owner app\n"
-        case brain = "freefall owner brain\n"
+        case app = "flyingfree owner app\n"
+        case brain = "flyingfree owner brain\n"
     }
 
     /// hex HMAC-SHA256(token, role + nonce). The token never crosses the
@@ -167,21 +167,21 @@ public enum BrainLaunch {
     /// would start. That program gets no session.
     public static func foreignListenerNote(url: String) -> String {
         let place = localEndpoint(url).map { L10n.tr("port @1", "\($0.port)") } ?? L10n.tr("the brain's port")
-        return L10n.tr("A Freefall brain this app did not start is using @1, so Freefall did not connect to it. ", "\(place)")
+        return L10n.tr("A FlyingFree brain this app did not start is using @1, so FlyingFree did not connect to it. ", "\(place)")
             + L10n.tr("Quit that brain, or to use a brain you started yourself, turn off Start the brain automatically ")
             + L10n.tr("in Settings > Brain.")
     }
 
     /// The brain URL's port and the next `count` are all held by other programs.
     public static func portsTakenMessage(port: Int, count: Int) -> String {
-        L10n.tr("Port @1 and the next @2 are used by other programs (not a Freefall brain), so Freefall's brain ", "\(port)", "\(count)")
+        L10n.tr("Port @1 and the next @2 are used by other programs (not a FlyingFree brain), so FlyingFree's brain ", "\(port)", "\(count)")
             + L10n.tr("could not start. Quit one of them (to see which: lsof -nP -iTCP:@1 -sTCP:LISTEN), ", "\(port)")
             + L10n.tr("or set another port in Settings > Brain.")
     }
 
     /// What the app says when auto-start is on but the brain it started is
     /// not there to prove itself; it opens no session then.
-    public static let ownBrainMissingNote = L10n.tr("The brain Freefall started is not running, so Freefall did not connect. Retry, ")
+    public static let ownBrainMissingNote = L10n.tr("The brain FlyingFree started is not running, so FlyingFree did not connect. Retry, ")
         + L10n.tr("or to use a brain you started yourself, turn off Start the brain automatically in Settings > Brain.")
 
     /// Constant-time comparison of two proofs.
@@ -213,7 +213,7 @@ public enum BrainLaunch {
         var note = url.flatMap(remoteNote).map { $0 + " " } ?? ""
         note += L10n.tr("Using the brain already running at @1.", "\(url.map(displayURL) ?? "the address in Settings > Brain")")
         if let account = p.keyAccount, keySaved {
-            note += L10n.tr(" Your @1 key is saved in Freefall, but this brain was started outside the app and uses its own environment (@2).", "\(p.name)", "\(account)")
+            note += L10n.tr(" Your @1 key is saved in FlyingFree, but this brain was started outside the app and uses its own environment (@2).", "\(p.name)", "\(account)")
         }
         return note
     }
@@ -306,14 +306,14 @@ public enum BrainLaunch {
 
     /// What to run once before the Local model works: the exact `ollama pull`
     /// for the model that will be used (the default when the field is empty).
-    /// Freefall never downloads it, so the onboarding names the command.
+    /// FlyingFree never downloads it, so the onboarding names the command.
     public static func localPullHint(model: String) -> String {
         let m = model.trimmingCharacters(in: .whitespacesAndNewlines)
         let local = provider(named: "Local")
         let name = m.isEmpty ? local.defaultModel : m
         let size = name == local.defaultModel ? L10n.tr(" (a 3.3 GB download)") : ""
         return L10n.tr("Ollama on this Mac. No key, no cloud. Install Ollama, then run ollama pull @1 once in ", "\(name)")
-            + L10n.tr("Terminal@1. Freefall never downloads it for you.", "\(size)")
+            + L10n.tr("Terminal@1. FlyingFree never downloads it for you.", "\(size)")
     }
 
     /// "OpenRouter" + "google/gemini-3.1-flash-lite" -> "openrouter:google/gemini-3.1-flash-lite".
@@ -429,7 +429,7 @@ public enum BrainLaunch {
         }
     }
 
-    /// The URL as Freefall shows it: scheme, host, port and path only. User
+    /// The URL as FlyingFree shows it: scheme, host, port and path only. User
     /// name, password, query (where tokens and keys usually go) and fragment
     /// are dropped.
     public static func displayURL(_ url: URL) -> String {
@@ -498,11 +498,11 @@ public enum BrainLaunch {
     public struct Command: Equatable, Sendable {
         public var executable: String
         public var arguments: [String]
-        /// True for the brain shipped inside Freefall.app (the DMG build).
+        /// True for the brain shipped inside FlyingFree.app (the DMG build).
         public var bundled = false
     }
 
-    /// The brain shipped inside Freefall.app by scripts/build_dmg.sh: a
+    /// The brain shipped inside FlyingFree.app by scripts/build_dmg.sh: a
     /// relocatable CPython with the pinned brain in its site-packages.
     public static let bundledBrainDir = "Contents/Resources/brain"
     public static func bundledPython(bundlePath: String) -> String {
@@ -519,7 +519,7 @@ public enum BrainLaunch {
         case notInstalled
     }
 
-    /// The repo root when the app runs from `<root>/app/build/Freefall.app`.
+    /// The repo root when the app runs from `<root>/app/build/FlyingFree.app`.
     public static func rootNextTo(bundlePath: String) -> String {
         URL(fileURLWithPath: bundlePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().path
@@ -589,7 +589,7 @@ public enum BrainLaunch {
                                  exists: exists)
     }
 
-    /// Any `freefall-client` subcommand (Settings > Voice runs `speech-model`), with the
+    /// Any `flyingfree-client` subcommand (Settings > Voice runs `speech-model`), with the
     /// same Python as the brain: the one bundled in the app first.
     public static func tool(install: Install?, bundlePath: String, uvCandidates: [String], arguments: [String],
                             exists: (String) -> Bool) throws -> Command {
@@ -619,7 +619,7 @@ public enum BrainLaunch {
     }
 
     public static let notInstalledMessage =
-        L10n.tr("Freefall could not find its brain. In the Freefall folder, run: make app")
+        L10n.tr("FlyingFree could not find its brain. In the FlyingFree folder, run: make app")
 
     /// Turn the tail of the brain's log into one plain sentence. `bundled`:
     /// the brain shipped inside the app, so the fix is a fresh download, not
@@ -628,16 +628,16 @@ public enum BrainLaunch {
         let t = logTail
         if bundled && (t.contains("No module named") || t.contains("ModuleNotFoundError")
             || t.contains("Library not loaded") || t.contains("code signature")) {
-            return L10n.tr("Freefall's built-in brain is damaged. Download Freefall again and replace the app.")
+            return L10n.tr("FlyingFree's built-in brain is damaged. Download FlyingFree again and replace the app.")
         }
         if t.contains("No module named") || t.contains("ModuleNotFoundError") {
-            return L10n.tr("The brain's Python setup is incomplete. In the Freefall folder, run: make app")
+            return L10n.tr("The brain's Python setup is incomplete. In the FlyingFree folder, run: make app")
         }
         if t.contains("already in use") || t.contains("Address already in use") || t.contains("Errno 48") {
             return L10n.tr("Port @1 is taken by another program. Quit it, or change the brain URL in Settings.", "\(port)")
         }
         if t.contains("must be private") {
-            return L10n.tr("The folder ~/.freefall is shared with other users. Run: chmod 700 ~/.freefall")
+            return L10n.tr("The folder ~/.flyingfree is shared with other users. Run: chmod 700 ~/.flyingfree")
         }
         if t.contains("requires a different Python") || t.contains("SyntaxError") {
             return L10n.tr("The brain needs Python 3.11 or newer. Run: make app")
@@ -646,6 +646,6 @@ public enum BrainLaunch {
         if let last, !last.isEmpty {
             return L10n.tr("The brain stopped: @1", "\(last.prefix(160))")
         }
-        return L10n.tr("The brain did not start. See ~/Library/Logs/Freefall/brain.log")
+        return L10n.tr("The brain did not start. See ~/Library/Logs/FlyingFree/brain.log")
     }
 }

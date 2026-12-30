@@ -466,12 +466,12 @@ public enum OverlayGeometry {
 
 /// What the full-display capture filter does with Zhidian's own windows.
 public enum OwnWindowFilter: Equatable, Sendable {
-    /// Leave out Freefall's app, except these windows (the drawing layer).
+    /// Leave out FlyingFree's app, except these windows (the drawing layer).
     case excludeApp(except: [UInt32])
-    /// Show Freefall's windows, except these.
+    /// Show FlyingFree's windows, except these.
     case excludeWindows([UInt32])
 
-    /// `includeOwn`: the user lets the model see Freefall (popover, companion).
+    /// `includeOwn`: the user lets the model see FlyingFree (popover, companion).
     /// `drawVisible`: the model sees its own drawings (default on).
     public static func choose(includeOwn: Bool, drawVisible: Bool, drawWindows: [UInt32]) -> OwnWindowFilter {
         switch (includeOwn, drawVisible) {

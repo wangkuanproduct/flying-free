@@ -1,11 +1,11 @@
 #!/bin/sh
-# From a fresh clone to a working Freefall.app in one command.
+# From a fresh clone to a working FlyingFree.app in one command.
 #
-#   scripts/install.sh            Python brain in .venv + Freefall.app (release build)
+#   scripts/install.sh            Python brain in .venv + FlyingFree.app (release build)
 #   scripts/install.sh --debug    faster debug build of the app
 #   scripts/install.sh --brain    only the Python brain (no Swift build)
-#   scripts/install.sh --open     open Freefall.app when done
-#   FREEFALL_SIGNING=adhoc scripts/install.sh
+#   scripts/install.sh --open     open FlyingFree.app when done
+#   FLYINGFREE_SIGNING=adhoc scripts/install.sh
 #                                 ad-hoc signature (make app-adhoc)
 #
 # The app is signed with a stable identity by default, so macOS keeps its
@@ -24,7 +24,7 @@ APP_BUILD=1
 OPEN=0
 for arg in "$@"; do
   case "$arg" in
-    --debug) FREEFALL_CONFIG=debug; export FREEFALL_CONFIG ;;
+    --debug) FLYINGFREE_CONFIG=debug; export FLYINGFREE_CONFIG ;;
     --brain) APP_BUILD=0 ;;
     --open) OPEN=1 ;;
     -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
@@ -36,9 +36,9 @@ step() { printf '\n==> %s\n' "$1"; }
 fail() { printf '\nerror: %s\n' "$1" >&2; exit 1; }
 START=$(date +%s)
 
-[ "$(uname -s)" = Darwin ] || fail "Freefall runs on macOS only."
+[ "$(uname -s)" = Darwin ] || fail "FlyingFree runs on macOS only."
 MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
-[ "$MACOS_MAJOR" -ge 14 ] || fail "Freefall needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
+[ "$MACOS_MAJOR" -ge 14 ] || fail "FlyingFree needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
 
 # ---------------------------------------------------------------- Python brain
 step "Python brain (.venv)"
@@ -83,22 +83,22 @@ echo "    brain installed (pinned dependencies)"
 
 # ---------------------------------------------------------------- Swift app
 if [ "$APP_BUILD" = 1 ]; then
-  step "Freefall.app (Swift)"
+  step "FlyingFree.app (Swift)"
   command -v swift >/dev/null 2>&1 || fail "Swift is missing. Install the Command Line Tools: xcode-select --install"
   SWIFT_VERSION=$(swift --version 2>/dev/null | sed -n 's/.*Swift version \([0-9]*\)\..*/\1/p' | head -1)
   [ "${SWIFT_VERSION:-0}" -ge 6 ] || fail "Swift 6 or newer is needed (found: $(swift --version 2>&1 | head -1)). Update the Command Line Tools."
   # A source build keeps its permissions across rebuilds unless told otherwise.
-  FREEFALL_SIGNING="${FREEFALL_SIGNING:-stable}" "$ROOT/app/scripts/bundle.sh"
+  FLYINGFREE_SIGNING="${FLYINGFREE_SIGNING:-stable}" "$ROOT/app/scripts/bundle.sh"
 fi
 
 # ---------------------------------------------------------------- done
 END=$(date +%s)
 step "Ready in $((END - START)) s"
 if [ "$APP_BUILD" = 1 ]; then
-  echo "    open app/build/Freefall.app     the app starts its brain by itself"
+  echo "    open app/build/FlyingFree.app     the app starts its brain by itself"
 fi
 echo "    make doctor                     check permissions and keys, with fixes in plain words"
 echo "    make brain                      run the brain by hand (for the CLI or another client)"
 if [ "$OPEN" = 1 ] && [ "$APP_BUILD" = 1 ]; then
-  open "$ROOT/app/build/Freefall.app"
+  open "$ROOT/app/build/FlyingFree.app"
 fi

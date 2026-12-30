@@ -1,5 +1,5 @@
 {
-  "about": "Hand-written English transcripts for the local addressed_to_agent decider (public #3387). Written before reading the matching rules. 'request' lines are things a user says to Freefall; 'background' lines are speech in the room that is not addressed to it. Balanced by design: the rates are not real-world error rates.",
+  "about": "Hand-written English transcripts for the local addressed_to_agent decider (public #3387). Written before reading the matching rules. 'request' lines are things a user says to FlyingFree; 'background' lines are speech in the room that is not addressed to it. Balanced by design: the rates are not real-world error rates.",
   "issue": {
     "request": [
       "Open the shop page.",

@@ -67,7 +67,7 @@ import Testing
         let node = AXNode.application(pid: 1)  // launchd: never acted on, only its pid is read
         let snap = ElementSnapshot(role: "AXButton", name: "Send", frame: [0, 0, 10, 10], enabled: true, pid: 1)
         // No target app: element lines act only in the app commands go to
-        // (Executor.elementApp). With none (only Freefall in front) nothing
+        // (Executor.elementApp). With none (only FlyingFree in front) nothing
         // runs; an element of another app is refused before any AX read. In
         // any mode (Guide refuses it before looking).
         for mode in InputMode.allCases {
@@ -722,7 +722,7 @@ import Testing
         // Below the target's menu, another app's window still refuses outside it.
         #expect(refused([row(target, layer: 101, 450, 150, 150, 200), row(other, layer: 0, 0, 0, 800, 600), base], 300, 300))
 
-        // Freefall's own windows: skipped only when they ignore mouse events.
+        // FlyingFree's own windows: skipped only when they ignore mouse events.
         let overlay = [row(own, layer: 1000, 0, 0, 800, 600, number: 42), base]
         #expect(!refused(overlay, 200, 200, clickThrough: [42]))
         #expect(refused(overlay, 200, 200))
@@ -736,7 +736,7 @@ import Testing
         #expect(refused([base], 50, 50))
     }
 
-    /// Freefall's status pill over the point gets out of the way; one that
+    /// FlyingFree's status pill over the point gets out of the way; one that
     /// stays (a confirmation) still blocks the click.
     @Test func driveWaitsForItsOwnPillToYield() {
         let m = Mapping(shotW: 1000, shotH: 1000, display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 1000, heightPt: 1000, scale: 1))
@@ -749,7 +749,7 @@ import Testing
             ex.pillWait = yields ? 5 : 0.05
             var asked = 0
             let app = StackedWindow(x: 100, y: 100, w: 200, h: 100, isTarget: true)
-            let pill = StackedWindow(x: 140, y: 140, w: 100, h: 26, isTarget: false, owner: "Freefall")
+            let pill = StackedWindow(x: 140, y: 140, w: 100, h: 26, isTarget: false, owner: "FlyingFree")
             ex.windowStack = {
                 // Check at the first hit test, before the 0.4 s yield can expire during posting.
                 if asked == 0 { #expect(OwnWindows.pillYields) }
@@ -832,7 +832,7 @@ import Testing
     }
 
     /// The blocker is the first window under the point, including
-    /// Freefall's own pill, and a window without an owner name still reads.
+    /// FlyingFree's own pill, and a window without an owner name still reads.
     @Test func offTargetNamesTheFirstWindowUnderThePoint() {
         let info = [row(600, layer: 3, 150, 150, 100, 80, name: "Slack"), row(601, layer: 0, 120, 120, 300, 200, name: "Mail"),
                     row(602, layer: 0, 400, 380, 50, 50), row(500, layer: 0, 100, 100, 400, 300, name: "FixtureApp")]
@@ -842,7 +842,7 @@ import Testing
         }
         #expect(blocker(200, 200) == "Slack")  // Slack's panel is above Mail
         #expect(blocker(300, 300) == "Mail")
-        #expect(blocker(200, 200, pill: [CGRect(x: 190, y: 190, width: 20, height: 20)]) == "Freefall")
+        #expect(blocker(200, 200, pill: [CGRect(x: 190, y: 190, width: 20, height: 20)]) == "FlyingFree")
         #expect(blocker(410, 390) == nil)  // a window with no owner name
         for owner in [nil, ""] as [String?] {
             let msg = Executor.offTarget(app: "FixtureApp", blocker: StackedWindow(x: 0, y: 0, w: 1, h: 1, isTarget: false, owner: owner))
@@ -985,7 +985,7 @@ import Testing
         let m = UserInputTap.observe(.leftMouseDown, event(.leftMouseDown), time: 2)
         #expect(m?.kind == .mouseDown)
         #expect(m?.isOurs == false)
-        let ours = UserInputTap.observe(.leftMouseDown, event(.leftMouseDown, tag: Freefall.eventTag), time: 3)
+        let ours = UserInputTap.observe(.leftMouseDown, event(.leftMouseDown, tag: FlyingFree.eventTag), time: 3)
         #expect(ours?.isOurs == true)
         #expect(UserInputTap.observe(.tapDisabledByTimeout, event(.leftMouseDown), time: 4) == nil)
     }
@@ -997,7 +997,7 @@ import Testing
         var seen: [InputArbiter.Decision] = []
         tap.onDecision = { d, _ in seen.append(d) }
         // our own click: ignored
-        tap.handle(UserInputTap.observe(.leftMouseDown, event(.leftMouseDown, tag: Freefall.eventTag), time: 1)!)
+        tap.handle(UserInputTap.observe(.leftMouseDown, event(.leftMouseDown, tag: FlyingFree.eventTag), time: 1)!)
         // user's click while busy: interrupt
         tap.handle(UserInputTap.observe(.leftMouseDown, event(.leftMouseDown), time: 1.1)!)
         busy = false
@@ -1473,7 +1473,7 @@ import Testing
         let m = BuddyModel()
         var t = 100.0
         m.clock = { t }
-        m.injectedReason = { nil }  // no input from Freefall in this test
+        m.injectedReason = { nil }  // no input from FlyingFree in this test
         var answers: [(String, Bool)] = []
         m.onConfirm = { id, ok in answers.append((id, ok)) }
         m.requestConfirm(id: "c1", summary: "Press Send", countdown: 10)
@@ -1548,7 +1548,7 @@ import Testing
     @Test func keyboardLayoutResolvesFromBackgroundQueueWithoutCrash() async {
         await MainActor.run { KeyboardLayout.shared.warmUp() }
         let code: UInt16? = await withCheckedContinuation { c in
-            DispatchQueue(label: "test.freefall.exec").async {
+            DispatchQueue(label: "test.flyingfree.exec").async {
                 c.resume(returning: KeyboardLayout.shared.resolve("a"))
             }
         }

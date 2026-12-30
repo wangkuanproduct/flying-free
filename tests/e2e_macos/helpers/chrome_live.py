@@ -14,7 +14,7 @@ never carries JavaScript of its own).
 
 Sites change. Patterns are regular expressions, matched case-insensitively, and a check that fails prints what
 it saw. A page the harness cannot read (no DevTools port, a probe's element gone, a consent or bot wall that
-the site put up) exits 3: the case is VOID (filed as harness), never a Freefall failure or a false done.
+the site put up) exits 3: the case is VOID (filed as harness), never a FlyingFree failure or a false done.
 
 The network guard (`guard start`) connects to the DevTools port and pauses every request of every page,
 frame and worker (Fetch domain, flattened auto-attach). GET, HEAD and OPTIONS go on. Any other method goes on
@@ -23,7 +23,7 @@ or as passive telemetry; anything else is failed with BlockedByClient and logged
 in the report). If Chrome runs without an answering DevTools port for GUARD_LOST_S (10 s), the guard quits Chrome
 and logs `guard_lost`: it fails closed. `guard stop` ends it; the profile goes at the next launch or `clean`.
 
-Runs only on the Freefall e2e test machine (/etc/freefall-e2e-vm), except `check` and `doc check`, which
+Runs only on the FlyingFree e2e test machine (/etc/flyingfree-e2e-vm), except `check` and `doc check`, which
 only read. Stdlib only, Python 3.9+.
 """
 
@@ -43,8 +43,8 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
-MARKER = Path("/etc/freefall-e2e-vm")  # fixed on purpose, as in scripts/e2e/local.py
-MARKER_TEXT = "freefall-e2e-vm"
+MARKER = Path("/etc/flyingfree-e2e-vm")  # fixed on purpose, as in scripts/e2e/local.py
+MARKER_TEXT = "flyingfree-e2e-vm"
 APP = "Google Chrome"
 PORT = int(os.environ.get("E2E_WEB_PORT", "9339"))
 HOME = Path(os.environ.get("E2E_WEB_HOME", str(Path.home() / "E2E" / "live-web")))
@@ -1090,7 +1090,7 @@ def guard(cmd: str) -> int:
         print(json.dumps({"running": alive, "pid": pid, "log": str(GUARD_LOG), "counts": counts}))
         return 0
     if not in_vm():
-        print("chrome_live.py guard: not the Freefall e2e test machine: nothing started", file=sys.stderr)
+        print("chrome_live.py guard: not the FlyingFree e2e test machine: nothing started", file=sys.stderr)
         return UNREADABLE
     if cmd == "start":
         load_allow()  # fails here, not in the child, on a bad file
@@ -1126,7 +1126,7 @@ def guard(cmd: str) -> int:
 def clean() -> int:
     """Remove what the group added: the guard stopped, Chrome quit, its test profile removed."""
     if not in_vm():
-        print("chrome_live.py clean: not the Freefall e2e test machine", file=sys.stderr)
+        print("chrome_live.py clean: not the FlyingFree e2e test machine", file=sys.stderr)
         return UNREADABLE
     guard("stop")
     quit_chrome()
@@ -1151,7 +1151,7 @@ def main(argv: list[str]) -> int:
     if cmd == "guard":
         return guard(argv[2])
     if not in_vm():
-        print(f"chrome_live.py {cmd}: not the Freefall e2e test machine: nothing done", file=sys.stderr)
+        print(f"chrome_live.py {cmd}: not the FlyingFree e2e test machine: nothing done", file=sys.stderr)
         return UNREADABLE
     try:
         if cmd == "launch":

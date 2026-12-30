@@ -1,4 +1,4 @@
-"""A task that sets a control is done only when Freefall reads that control
+"""A task that sets a control is done only when FlyingFree reads that control
 in the state the task asks for.
 
 A screenshot judge passes Settings tasks that never reached the control: an
@@ -12,7 +12,7 @@ So at every done that would stand, for a task that asks to set a control:
 1. The decider says whether the task asks to set a control's state
    (`setting_task`, once per run; tasks that open, find, read or edit
    content are not judged here).
-2. Freefall reads the controls of the app on screen through accessibility
+2. FlyingFree reads the controls of the app on screen through accessibility
    (`Brain.read_controls`: the client's `ax.query`, the same read every
    client with that capability answers), each with its current value.
 3. The decider picks the row the task names (`control_row`, or "not

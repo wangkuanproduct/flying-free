@@ -24,15 +24,15 @@ import Testing
         #expect(Executor.openMenuItemIndex(["AXGroup", "AXGroup", "AXGroup", "AXMenuItem", "AXMenu"]) == nil, "too far up")
     }
 
-    /// Freefall's overlay covers every screen and, while the pointer is over
+    /// FlyingFree's overlay covers every screen and, while the pointer is over
     /// a pill, takes mouse events: then a system-wide hit test fails
     /// anywhere (a test Mac probe). The menu hit test asks the app instead,
-    /// and never Freefall's own process.
-    @Test func theMenuHitTestAsksTheAppNeverFreefall() {
+    /// and never FlyingFree's own process.
+    @Test func theMenuHitTestAsksTheAppNeverFlyingFree() {
         let own: pid_t = 100
         #expect(Executor.menuHitPID(target: 501, under: 777, own: own) == 501, "the shared app")
         #expect(Executor.menuHitPID(target: nil, under: 777, own: own) == 777, "the app whose window is under the point")
-        #expect(Executor.menuHitPID(target: nil, under: own, own: own) == nil, "never Freefall's own windows")
+        #expect(Executor.menuHitPID(target: nil, under: own, own: own) == nil, "never FlyingFree's own windows")
         #expect(Executor.menuHitPID(target: own, under: 777, own: own) == nil)
         #expect(Executor.menuHitPID(target: nil, under: nil, own: own) == nil)
     }
@@ -76,7 +76,7 @@ import Testing
         #expect(e.execute(.hold(key: "shift"), mapping: m).ok)
         _ = e.execute(.click(x: 300, y: 300, button: .left, count: 1), mapping: m)
         #expect(presses() == 0, "shift+click is a modified pick")
-        let (shared, _, sharedPresses) = executor(.background, target: "FreefallNoSuchFixtureApp")
+        let (shared, _, sharedPresses) = executor(.background, target: "FlyingFreeNoSuchFixtureApp")
         _ = shared.execute(.click(x: 300, y: 300, button: .left, count: 1), mapping: m)
         #expect(sharedPresses() == 0, "with a shared app, only its own menus")
     }
@@ -103,7 +103,7 @@ import Testing
         func session(_ c: Case) -> ClientSession {
             var config = SessionConfig()
             config.mode = .background
-            config.targetApp = "FreefallNoSuchFixtureApp"  // never reaches an app: no_target_app after the check
+            config.targetApp = "FlyingFreeNoSuchFixtureApp"  // never reaches an app: no_target_app after the check
             let s = ClientSession(config: config)
             s.latest = m
             if let r = c.read { s.focusGuard.record(r, at: -10.5) }

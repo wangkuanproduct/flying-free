@@ -7,7 +7,7 @@ import Testing
 private final class PointerFixtureApp: NSRunningApplication, @unchecked Sendable {
     override var localizedName: String? { "Pointer Fixture 3c8e" }
     override var processIdentifier: pid_t { 4747 }
-    override var bundleIdentifier: String? { "ai.freefall.pointer-fixture-3c8e" }
+    override var bundleIdentifier: String? { "ai.flyingfree.pointer-fixture-3c8e" }
     override var bundleURL: URL? { nil }
 }
 

@@ -1,4 +1,4 @@
-"""Freefall's state at a case start, as one JSON line: the tasks its Recent list and its memory still hold,
+"""FlyingFree's state at a case start, as one JSON line: the tasks its Recent list and its memory still hold,
 and where the pointer is against the fixed spot every case starts from. scripts/e2e/local.py reads it after
 every reset (local_reset.sh clears both files and parks the pointer): a task left from the case before, or
 the pointer somewhere else, makes the case harness. The Recent list and the memory are what the next case
@@ -6,15 +6,15 @@ would see (memory goes to the model with each request), and the pointer places t
 command box opens on.
 
 --park moves the pointer to the fixed spot first (the centre of the main display). Without it, it only reads.
-Run with the Freefall venv's python (pyobjc). Prints {"error": ...} when the pointer cannot be read."""
+Run with the FlyingFree venv's python (pyobjc). Prints {"error": ...} when the pointer cannot be read."""
 
 import json
 import sys
 from pathlib import Path
 
 HOME = Path.home()
-HISTORY = HOME / "Library" / "Application Support" / "Freefall" / "history.json"  # the Recent list
-MEMORY = HOME / ".freefall" / "memory.json"  # remembered tasks and preferences
+HISTORY = HOME / "Library" / "Application Support" / "FlyingFree" / "history.json"  # the Recent list
+MEMORY = HOME / ".flyingfree" / "memory.json"  # remembered tasks and preferences
 
 
 def entries(path: Path, key: str | None = None) -> int | None:

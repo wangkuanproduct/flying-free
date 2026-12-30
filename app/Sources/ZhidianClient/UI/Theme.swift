@@ -2,7 +2,7 @@ import ZhidianCore
 import AppKit
 import SwiftUI
 
-/// Freefall design tokens. Every colour, font,
+/// FlyingFree design tokens. Every colour, font,
 /// radius, spring and timing used by the overlay and the app comes from here.
 public enum Theme {
     /// Light/dark colour from two hex values (alpha optional).
@@ -184,7 +184,7 @@ public struct FloatingSurface<S: Shape>: ViewModifier {
     let material: Material
     public func body(content: Content) -> some View {
         let solid = Theme.Accessibility.reduceTransparency || Theme.Accessibility.increaseContrast
-            || ProcessInfo.processInfo.environment["FREEFALL_SOLID"] == "1"
+            || ProcessInfo.processInfo.environment["FLYINGFREE_SOLID"] == "1"
         content
             .background {
                 if solid {

@@ -78,9 +78,9 @@ public enum SessionLog {
     public static func write(_ line: LogLine, url: URL? = nil) {
         let (shown, hidden) = fields(line, url: url)
         if let hidden {
-            logger.notice("Freefall: \(shown, privacy: .public) | \(hidden, privacy: .private)")
+            logger.notice("FlyingFree: \(shown, privacy: .public) | \(hidden, privacy: .private)")
         } else {
-            logger.notice("Freefall: \(shown, privacy: .public)")
+            logger.notice("FlyingFree: \(shown, privacy: .public)")
         }
     }
 }

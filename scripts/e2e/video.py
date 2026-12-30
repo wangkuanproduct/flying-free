@@ -1,6 +1,6 @@
 """One screen recording per e2e case, on the test Macs only.
 
-`FREEFALL_E2E_VIDEO=<dir>` in the suite's environment (`--backend local`, set
+`FLYINGFREE_E2E_VIDEO=<dir>` in the suite's environment (`--backend local`, set
 by the box's run script) records each case to `<dir>/<case>.mp4`: started
 right after the case's reset, before its first start step, and stopped at the
 case end, after its checks. Run N>1 of a repeated case is `<case>.N.mp4`, as
@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-ENV = "FREEFALL_E2E_VIDEO"
+ENV = "FLYINGFREE_E2E_VIDEO"
 FPS = 5
 WIDTH = 1280
 CRF = 32  # x264 quality: screens are mostly flat, 32 keeps text readable at 1280
@@ -40,7 +40,7 @@ STOP_WAIT_S = 10.0  # for the recorder to finish the file after SIGINT
 KEY_WAIT_S = 30.0  # for screencapture to finish after a typed key, before SIGINT
 SETTLE_S = 1.0  # the file must keep its size this long before it counts as closed
 SETTLE_MAX_S = 30.0
-# How each tool is stopped (FREEFALL_E2E_VIDEO_STOP overrides): sigint, key (a
+# How each tool is stopped (FLYINGFREE_E2E_VIDEO_STOP overrides): sigint, key (a
 # typed key on stdin, then SIGINT after KEY_WAIT_S) or term (SIGTERM).
 STOP_METHODS = ("sigint", "key", "term")
 DEFAULT_STOP = {"ffmpeg": "sigint", "screencapture": "sigint"}
@@ -162,8 +162,8 @@ def void_reason(info: dict, case_s: float | None) -> str | None:
 
 def find_tool(which: Callable[[str], str | None] = shutil.which, exists: Callable[[str], bool] = os.path.exists):
     """("ffmpeg", path) when ffmpeg is installed, else ("screencapture", path),
-    else (None, None). FREEFALL_E2E_VIDEO_TOOL=screencapture forces the second."""
-    forced = os.environ.get("FREEFALL_E2E_VIDEO_TOOL", "")
+    else (None, None). FLYINGFREE_E2E_VIDEO_TOOL=screencapture forces the second."""
+    forced = os.environ.get("FLYINGFREE_E2E_VIDEO_TOOL", "")
     if forced != "screencapture":
         for p in (which("ffmpeg"), *FFMPEG_PATHS):
             if p and exists(p):
@@ -244,7 +244,7 @@ class Recorder:
         if self.tool is None:
             self.tool, self.path = find_tool()
         if self.stop_method is None:
-            self.stop_method = os.environ.get("FREEFALL_E2E_VIDEO_STOP") or DEFAULT_STOP.get(self.tool or "", "sigint")
+            self.stop_method = os.environ.get("FLYINGFREE_E2E_VIDEO_STOP") or DEFAULT_STOP.get(self.tool or "", "sigint")
         if self.stop_method not in STOP_METHODS:
             raise ValueError(f"stop method must be one of {STOP_METHODS}, not {self.stop_method!r}")
 
@@ -536,13 +536,13 @@ def stoptest(root: Path, seconds: float = 20.0, marker: Path = Path("/etc/zhidia
 
 
 def from_env(backend, is_test_vm: Callable[[], bool], environ=os.environ) -> Recorder | None:
-    """FREEFALL_E2E_VIDEO=<dir> on a test VM: a recorder attached to `backend`."""
+    """FLYINGFREE_E2E_VIDEO=<dir> on a test VM: a recorder attached to `backend`."""
     root = environ.get(ENV, "").strip()
     if not root:
         return None
     if not is_test_vm():
         raise RuntimeError(f"{ENV} is set but this is not the e2e test VM: refusing to record this screen")
-    fps = int(environ.get("FREEFALL_E2E_VIDEO_FPS") or FPS)
+    fps = int(environ.get("FLYINGFREE_E2E_VIDEO_FPS") or FPS)
     rec = Recorder(Path(root), fps=fps)
     attach(backend, rec)
     return rec

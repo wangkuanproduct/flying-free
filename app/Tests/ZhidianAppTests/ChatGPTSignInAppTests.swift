@@ -9,8 +9,8 @@ private let page = URL(string: "https://auth.openai.com/oauth/authorize?state=ab
 
 @MainActor
 private func signInState(after: ChatGPTPlan.SignIn) -> (AppState, () -> [CodexLaunch]) {
-    KeychainStore.service = "ai.freefall.chatgpt-sign-in-tests"
-    let suite = "ai.freefall.app.chatgpt-sign-in-tests"
+    KeychainStore.service = "ai.flyingfree.chatgpt-sign-in-tests"
+    let suite = "ai.flyingfree.app.chatgpt-sign-in-tests"
     let store = UserDefaults(suiteName: suite)!
     store.removePersistentDomain(forName: suite)
     store.set("OpenAI", forKey: "provider")

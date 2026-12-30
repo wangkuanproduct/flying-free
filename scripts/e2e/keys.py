@@ -1,6 +1,6 @@
 """The keys planner (`--agent keys`): the lines an agent writes on the real
 Mac client, built from each case's oracle, so shortcuts, opening, navigation
-and the risky step of every confirm case reach Freefall's real loop and
+and the risky step of every confirm case reach FlyingFree's real loop and
 safety gate as key, element and open lines, never as a magic step.
 
 `--agent scripted` (scripted.py) proves the pipe: it turns app edits and

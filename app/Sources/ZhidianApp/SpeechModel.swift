@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The on-device speech models: asks the brain's `speech-model` command to
 /// check, download or remove them, one at a time, and follows its output.
-/// The states live in `SpeechInstall` (FreefallCore), which is tested.
+/// The states live in `SpeechInstall` (FlyingFreeCore), which is tested.
 /// Used by Settings > Voice and by the Voice step of onboarding.
 final class SpeechModels: ObservableObject {
     @Published private(set) var flow = SpeechInstall()
@@ -143,7 +143,7 @@ struct SpeechRecognitionSection: View {
         Section(header: FormHeader(L10n.tr("Models on this Mac"))) {
             if models.available {
                 if models.needsRuntime {
-                    Text(L10n.tr("On-device speech is not part of this brain. Freefall.dmg includes it; for a source install with Python 3.12 or 3.13, run in the Freefall folder: make app"))
+                    Text(L10n.tr("On-device speech is not part of this brain. FlyingFree.dmg includes it; for a source install with Python 3.12 or 3.13, run in the FlyingFree folder: make app"))
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
                 if let error = models.statusError {
@@ -152,7 +152,7 @@ struct SpeechRecognitionSection: View {
                 }
                 ForEach(LocalSpeechModel.all) { row($0) }
             } else {
-                Text(L10n.tr("On-device speech needs Python 3.12 or 3.13. Install Python 3.13, delete the .venv folder in the Freefall folder, then run: make app"))
+                Text(L10n.tr("On-device speech needs Python 3.12 or 3.13. Install Python 3.13, delete the .venv folder in the FlyingFree folder, then run: make app"))
                     .font(T.callout).foregroundStyle(P.ink2)
             }
         }

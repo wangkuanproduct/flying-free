@@ -8,7 +8,7 @@ import Testing
 private final class FocusFixtureApp: NSRunningApplication, @unchecked Sendable {
     override var localizedName: String? { "Focus Fixture 4b2e" }
     override var processIdentifier: pid_t { 4545 }
-    override var bundleIdentifier: String? { "ai.freefall.focus-fixture-4b2e" }
+    override var bundleIdentifier: String? { "ai.flyingfree.focus-fixture-4b2e" }
     override var bundleURL: URL? { nil }
 }
 
@@ -20,7 +20,7 @@ private final class FocusFixtureApp: NSRunningApplication, @unchecked Sendable {
 /// brain asks as before. Offline: no AX, no capture.
 @Suite struct FocusReadTests {
     typealias Focus = (role: String, title: String, context: String, chrome: Bool?)
-    static let bundle = "ai.freefall.focus-fixture-4b2e"
+    static let bundle = "ai.flyingfree.focus-fixture-4b2e"
     static let field: Focus = ("AXTextField", "Address and search bar", "", nil)
 
     final class Sent: @unchecked Sendable {
@@ -136,6 +136,6 @@ private final class FocusFixtureApp: NSRunningApplication, @unchecked Sendable {
     }
 
     @Test func theClientClaimsTheCapability() {
-        #expect(Freefall.capabilities.contains("ax.focus"))
+        #expect(FlyingFree.capabilities.contains("ax.focus"))
     }
 }

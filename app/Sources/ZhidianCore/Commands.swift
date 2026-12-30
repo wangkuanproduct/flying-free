@@ -1,6 +1,6 @@
 import Foundation
 
-/// Line-command grammar, mirror of `freefall/commands.py`.
+/// Line-command grammar, mirror of `flyingfree/commands.py`.
 ///
 ///     move X Y            click X Y [left|right|middle] [xN]     double X Y
 ///     drag X1 Y1 X2 Y2    scroll X Y DX DY                        type "text"

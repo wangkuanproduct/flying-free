@@ -37,7 +37,7 @@ def test_every_spec_name_reads_a_known_key(vendor):
 
 def test_a_split_decider_has_its_key_only_when_both_halves_do(monkeypatch):
     # Without both keys the brain falls back to the offline local checker
-    # (serve_notes, freefall run) instead of running half a split.
+    # (serve_notes, flyingfree run) instead of running half a split.
     _clear_keys(monkeypatch)
     monkeypatch.delenv("LIQUID_API_KEY", raising=False)
     spec = "split:liquid:d1.3-ultra|structured:openrouter:openai/gpt-6-luna"
@@ -85,4 +85,4 @@ def test_doctor_compares_the_key_vendor_with_the_app_provider(monkeypatch):
     assert all("only for a brain you start in this terminal" not in f for f in fixes)
     # A different key in the app still gets the note.
     fixes = doctor_fixes(ALL_OK, set(), {"ollama"}, cfg, app=("OpenRouter", False))
-    assert fixes[0].endswith("This is only for a brain you start in this terminal: Freefall.app uses OpenRouter.")
+    assert fixes[0].endswith("This is only for a brain you start in this terminal: FlyingFree.app uses OpenRouter.")

@@ -131,13 +131,13 @@ def test_parts_check_refuses_a_pending_or_empty_winner_and_names_the_part(lat, m
 
 def test_the_bench_child_gets_a_scratch_home_and_none_of_the_users_settings(lat, monkeypatch, tmp_path):
     monkeypatch.setattr(lat, "SCRATCH", tmp_path)
-    monkeypatch.setenv("FREEFALL_PROVIDER", "openai:gpt-6-luna")
-    monkeypatch.setenv("FREEFALL_EXIT_WITH_APP", "1")
+    monkeypatch.setenv("FLYINGFREE_PROVIDER", "openai:gpt-6-luna")
+    monkeypatch.setenv("FLYINGFREE_EXIT_WITH_APP", "1")
     monkeypatch.setenv("OPENAI_API_KEY", "not-a-key")
     env = lat.child_env(tmp_path / "src")
     assert env["HOME"] == env["USERPROFILE"] == str(tmp_path / "h")
     assert env["PYTHONPATH"] == str(tmp_path / "src")
-    assert not [k for k in env if k.startswith(("FREEFALL_", "FREEFALL_")) or k.endswith("_API_KEY")]
+    assert not [k for k in env if k.startswith(("FLYINGFREE_", "FLYINGFREE_")) or k.endswith("_API_KEY")]
 
 
 def test_recording_refuses_a_ref_folder_it_did_not_make(lat, monkeypatch, tmp_path):

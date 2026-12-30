@@ -531,8 +531,8 @@ def run_task(
     runs once a press changed the app. `on_brain(brain)` runs for each brain
     made. `logs` collects the brains' telemetry events.
     Returns the lines that ran, the task's end state and the planner."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": risk, "step_done": 0.1}))
-    monkeypatch.setenv("FREEFALL_FAKE_DECIDE_MS", str(decide_ms))
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": risk, "step_done": 0.1}))
+    monkeypatch.setenv("FLYINGFREE_FAKE_DECIDE_MS", str(decide_ms))
     planner = FakeProvider(script=replies)
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     ran, end, brains = [], {}, []
@@ -664,8 +664,8 @@ def test_a_new_run_clears_the_failure(monkeypatch):
 def test_a_full_screen_turn_is_left_to_the_decision(monkeypatch):
     # Full screen: the client sends no element table, so the proof cannot
     # decide; the decision answers (not done) and the planner's done runs.
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": 0, "step_done": 0.1}))
-    monkeypatch.setenv("FREEFALL_FAKE_DECIDE_MS", "50")
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": 0, "step_done": 0.1}))
+    monkeypatch.setenv("FLYINGFREE_FAKE_DECIDE_MS", "50")
     planner = FakeProvider(script=["click 100 18\n", 'done "searched for Jev"\n'])
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     ran, logged = [], []

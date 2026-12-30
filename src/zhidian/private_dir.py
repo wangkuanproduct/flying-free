@@ -1,6 +1,6 @@
 """Owner-only data folders on every OS.
 
-~/.freefall holds the brain's control endpoint (a unix socket on POSIX, a
+~/.flyingfree holds the brain's control endpoint (a unix socket on POSIX, a
 token file on Windows), the task store, app notes and run logs with typed
 text, so nobody else on the machine may write there, or read it.
 
@@ -67,7 +67,7 @@ def make_private_dir(path: str | Path) -> None:
         _set_dacl(path, _private_sddl())
     except OSError as e:
         # The folder is there, with the ACL it inherited (as before this
-        # module): say so and carry on rather than stop Freefall starting.
+        # module): say so and carry on rather than stop FlyingFree starting.
         _warn(f"could not make {path} private ({e}); it keeps the permissions of its parent folder")
 
 
@@ -102,7 +102,7 @@ def _ensure_private_dir_windows(path: Path, label: str) -> None:
             _set_dacl(path, _private_sddl())
             verdict = access_by_others(*_read_security(path), me)
     except OSError as e:
-        # A Windows security call failed: Freefall cannot tell who may open
+        # A Windows security call failed: FlyingFree cannot tell who may open
         # the folder, so it warns and starts, as it did before this check.
         _warn(f"could not check that {label} is private ({e}); only you, SYSTEM and Administrators should open it")
         return
@@ -110,10 +110,10 @@ def _ensure_private_dir_windows(path: Path, label: str) -> None:
         _warn(f"{label} could not be made private: other accounts can still read it")
     elif verdict != "none":
         # Often write inherited from the parent folder (a domain group on an
-        # upgraded ~/.freefall): a new folder Freefall makes is private.
+        # upgraded ~/.flyingfree): a new folder FlyingFree makes is private.
         raise PermissionError(
             f"{label} must be private: only you, SYSTEM and Administrators may open it. Other accounts can write "
-            "to it: rename it and start Freefall again to get a new private folder"
+            "to it: rename it and start FlyingFree again to get a new private folder"
         )
 
 

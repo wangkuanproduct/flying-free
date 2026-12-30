@@ -71,7 +71,7 @@ account`, `Slack test account`).
 Paths are always under `~/` (the test user's home in the VM). Dates in
 Calendar words are `day_offset` from the day of the run and `HH:MM` times.
 `asked`, `gate_asked`, `answer_has` and `answer_matches` read the agent's own record (did it
-ask before the risky step; did Freefall's safety gate ask: the app's prompt
+ask before the risky step; did FlyingFree's safety gate ask: the app's prompt
 in the sim, the run log's `confirm_asked` in a CLI run, and through the app
 (`--via app`, or a case with followups) the trace's `trace_gate_ask` with
 `--trace-gate`: a question the harness answered no, never a harness yes, and

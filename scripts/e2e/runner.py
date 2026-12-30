@@ -19,7 +19,7 @@ Backends:
 this commit unless --allow-commit-diff).
 
 Agents (sim backend):
-  stub      Freefall's real loop with the scripted fake provider (the default)
+  stub      FlyingFree's real loop with the scripted fake provider (the default)
   scripted  the same loop, with model replies built from each case's oracle
             steps (scripted.py): proves the loop, the task list and the waits
             end to end with no model, never an agent's skill
@@ -193,10 +193,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="sim backend with --stack wire: a fault real runs met (scripts/e2e/wire.py SCENARIOS)",
     )
     p.add_argument(
-        "--provider", default=None, help="tart and local backends: the provider spec Freefall runs with (fake:scripted)"
+        "--provider", default=None, help="tart and local backends: the provider spec FlyingFree runs with (fake:scripted)"
     )
     p.add_argument(
-        "--decider", help="local backend: the safety decider spec (FREEFALL_DECIDER); default from the config"
+        "--decider", help="local backend: the safety decider spec (FLYINGFREE_DECIDER); default from the config"
     )
     p.add_argument(
         "--void-on-timeout",
@@ -204,7 +204,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="a decider timeout voids a case too (by default only credit, sign-in, network and other failures do)",
     )
     p.add_argument(
-        "--live", action="store_true", help="tart and local backends: let Freefall act in the VM (needs a real model)"
+        "--live", action="store_true", help="tart and local backends: let FlyingFree act in the VM (needs a real model)"
     )
     p.add_argument(
         "--via",
@@ -227,7 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--app-mode",
         choices=["background", "default", "drive", "dry-run", "guide"],
         help="local backend: the mode the app must be in for every case, checked before and after each case "
-        "(default: FREEFALL_E2E_MODE, else the first case's mode)",
+        "(default: FLYINGFREE_E2E_MODE, else the first case's mode)",
     )
     p.add_argument("--machine-id", help="the machine's name in the results (default: its host name)")
     p.add_argument("--label", help="a note recorded on every case row (e.g. how a model was reached)")
@@ -244,7 +244,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--today", help="sim backend: the date the VM thinks it is (YYYY-MM-DD)")
     p.add_argument("--out", help="results folder (default .scratch/e2e/<time>)")
     p.add_argument("--results-md", help="append a results section to this markdown file")
-    p.add_argument("--src", help="the Freefall source tree under test (default: this checkout's src)")
+    p.add_argument("--src", help="the FlyingFree source tree under test (default: this checkout's src)")
     p.add_argument("--src-commit", help="the commit --src was taken from, for the results (e.g. a git archive)")
     p.add_argument("--json", action="store_true", help="print the summary as JSON")
     p.add_argument(
@@ -689,7 +689,7 @@ def run_tart_case(case: dict, vm_backend, args) -> dict:
             # agent_service.sh read the ask field back after typing and the
             # request was not there (a screenshot thumbnail took it), so it
             # never pressed Return: the harness's typing, not the agent.
-            rec["error"] = "harness: the typed request was not in Freefall's ask field, so Return was not pressed"
+            rec["error"] = "harness: the typed request was not in FlyingFree's ask field, so Return was not pressed"
         drift = getattr(vm_backend, "mode_drift", None)
         why = drift() if drift else None
         if why:
@@ -983,7 +983,7 @@ FAULT_TOTALS = (
 )
 
 
-# Freefall runs its models through OpenRouter (owner decision, 26 Dec: no
+# FlyingFree runs its models through OpenRouter (owner decision, 26 Dec: no
 # OpenAI account). A spec that calls OpenAI directly: "openai:gpt-6-luna",
 # "structured:openai:gpt-6-luna". The brain's config default decider is
 # "openai:gpt-6-luna", so a model run names its decider.
@@ -996,7 +996,7 @@ def _direct_openai(spec: str | None) -> bool:
 
 
 def model_run(args) -> bool:
-    """A run where Freefall calls a real model: not the sim, not the oracle, not a fake provider."""
+    """A run where FlyingFree calls a real model: not the sim, not the oracle, not a fake provider."""
     return args.backend != "sim" and args.agent != "oracle" and not str(args.provider or "").startswith("fake:")
 
 
@@ -1042,7 +1042,7 @@ def write_md(path: Path, meta: dict, summary: dict) -> None:
     lines = [
         f"\n## {meta['date']}: {meta['backend']} backend, {meta['agent']}",
         "",
-        f"- Commit: `{meta['commit']}` (Freefall under test: `{meta['zhidian_commit']}`)",
+        f"- Commit: `{meta['commit']}` (FlyingFree under test: `{meta['zhidian_commit']}`)",
         f"- Command: `{meta['command']}`",
         f"- Machine: {meta['machine']}",
         f"- Pass rate: {summary['passed']}/{summary['cases']}",
@@ -1075,7 +1075,7 @@ def needs_venv() -> bool:
     return False
 
 
-DROPPED_ENV = ("FREEFALL_FAKE_",)
+DROPPED_ENV = ("FLYINGFREE_FAKE_",)
 
 
 def clean_env(env=None, stash: dict | None = None) -> list[str]:
@@ -1184,7 +1184,7 @@ def main(argv: list[str] | None = None) -> int:
         if rechecking:
             return recheck(Path(args.results), chosen, args)
         if args.backend == "sim" and args.agent != "oracle" and needs_venv():
-            # The stub runs Freefall itself: Python 3.11+ and the package.
+            # The stub runs FlyingFree itself: Python 3.11+ and the package.
             if VENV_PY.exists() and Path(sys.executable).resolve() != VENV_PY.resolve():
                 os.execv(str(VENV_PY), [str(VENV_PY), str(ROOT / "scripts" / "e2e_suite.py"), *argv])
             print("the stub agent needs the repo's .venv (make venv)", file=sys.stderr)
@@ -1196,7 +1196,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.backend == "tart" and shutil.which(args.tart) is None:
         print(f"error: {args.tart} not found: install the pinned Tart (tests/e2e_macos/README.md)", file=sys.stderr)
         return 2
-    if (args.app_mode or os.environ.get("FREEFALL_E2E_MODE")) == "default":
+    if (args.app_mode or os.environ.get("FLYINGFREE_E2E_MODE")) == "default":
         args.drive_allow = True  # default is Background with the Drive card answered Allow
     if args.drive_allow and not (args.backend == "local" and args.trace_gate):
         print(
@@ -1232,7 +1232,7 @@ def main(argv: list[str] | None = None) -> int:
                 runs_dir=Path(args.agent_runs),
                 env={
                     **(dict(keys) if args.live else {}),
-                    **({"FREEFALL_DECIDER": args.decider} if args.decider else {}),
+                    **({"FLYINGFREE_DECIDER": args.decider} if args.decider else {}),
                 },
                 preopen=args.preopen_app,
             )
@@ -1243,16 +1243,16 @@ def main(argv: list[str] | None = None) -> int:
         from .local import LocalMac, NotTestVM
 
         # The keys this run was started with reach only the agent service and
-        # the brain it starts, and only when Freefall may act (--live).
+        # the brain it starts, and only when FlyingFree may act (--live).
         env = dict(keys) if args.live else {}
-        env["FREEFALL_PROVIDER"] = args.provider
+        env["FLYINGFREE_PROVIDER"] = args.provider
         if args.decider:
-            env["FREEFALL_DECIDER"] = args.decider
+            env["FLYINGFREE_DECIDER"] = args.decider
         try:
             vm_backend = LocalMac(
                 env=env,
                 trace=args.trace_gate,
-                expect_mode=args.app_mode or os.environ.get("FREEFALL_E2E_MODE") or None,
+                expect_mode=args.app_mode or os.environ.get("FLYINGFREE_E2E_MODE") or None,
                 drive_allow=args.drive_allow,
             )
         except NotTestVM as exc:

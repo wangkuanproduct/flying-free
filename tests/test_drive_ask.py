@@ -244,7 +244,7 @@ def test_a_no_a_timeout_or_no_consent_stops_the_task_and_says_what_was_left(monk
 
     message, s = asyncio.run(run())
     assert message.startswith("Task stopped: This task needs") and "Left undone: pressing cmd+space and" in message
-    assert ("not allowed in Freefall" in message) == (answer == "no consent")
+    assert ("not allowed in FlyingFree" in message) == (answer == "no consent")
 
 
 def test_a_reply_to_another_request_id_is_ignored(monkeypatch):

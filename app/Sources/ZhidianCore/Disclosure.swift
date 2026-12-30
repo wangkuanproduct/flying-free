@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Freefall tells people about the data it sends, and to whom. Pure, so
+/// What FlyingFree tells people about the data it sends, and to whom. Pure, so
 /// the wording is tested and the same in onboarding, the popover and the
 /// menu bar.
 public enum Disclosure {
@@ -142,7 +142,7 @@ public enum Disclosure {
         return company
     }
 
-    /// Who receives data while Freefall runs: the planner's company (with the
+    /// Who receives data while FlyingFree runs: the planner's company (with the
     /// model's company when a router forwards it), the Live model's (pass it
     /// only while Live is on), and OpenAI when its key is saved
     /// (push-to-talk speech-to-text and the safety check).
@@ -237,11 +237,11 @@ public enum Disclosure {
         }
     }
 
-    /// The decider the brain the app starts will use: FREEFALL_DECIDER,
+    /// The decider the brain the app starts will use: FLYINGFREE_DECIDER,
     /// else the top-level `decider` in the brain's config file. nil when
     /// neither is set (the brain's default, OpenAI Decisions).
     public static func deciderSpec(env: [String: String], configText: String?) -> String? {
-        if let v = env["FREEFALL_DECIDER"], !v.isEmpty { return v }
+        if let v = env["FLYINGFREE_DECIDER"], !v.isEmpty { return v }
         return configValue(section: "", key: "decider", configText: configText)
     }
 
@@ -282,18 +282,18 @@ public enum Disclosure {
     }
 
     /// The Ollama base URL the brain the app starts will use: the
-    /// FREEFALL_OLLAMA_BASE_URL variable, else `ollama` under
+    /// FLYINGFREE_OLLAMA_BASE_URL variable, else `ollama` under
     /// `[base_urls]` (or `base_urls.ollama`) in the brain's config file.
     public static func ollamaBaseURL(env: [String: String], configText: String?) -> String? {
         baseURL(vendor: "ollama", env: env, configText: configText)
     }
 
     /// A vendor's base URL as the brain the app starts will read it
-    /// (`Config.base_url_unchecked`): FREEFALL_<VENDOR>_BASE_URL, else
+    /// (`Config.base_url_unchecked`): FLYINGFREE_<VENDOR>_BASE_URL, else
     /// `<vendor>` under `[base_urls]` (or `base_urls.<vendor>`) in the config
     /// file. nil when neither is set (the brain's default).
     public static func baseURL(vendor: String, env: [String: String], configText: String?) -> String? {
-        let name = "FREEFALL_\(vendor.uppercased().replacingOccurrences(of: "-", with: "_"))_BASE_URL"
+        let name = "FLYINGFREE_\(vendor.uppercased().replacingOccurrences(of: "-", with: "_"))_BASE_URL"
         if let v = env[name], !v.isEmpty { return v }
         return configValue(section: "base_urls", key: vendor, configText: configText)
     }
@@ -312,18 +312,18 @@ public enum Disclosure {
     /// With memory on (the default) it also says what memory sends.
     public static func firstRun(recipients: [String], voiceLocal: Bool = false, memoryOn: Bool = false) -> String {
         guard !recipients.isEmpty else {
-            let base = L10n.tr("Freefall reads your screen, plus the text and controls of the app you ask Freefall to use, even when another window covers it, and your voice, on this Mac only, while it is running.")
+            let base = L10n.tr("FlyingFree reads your screen, plus the text and controls of the app you ask FlyingFree to use, even when another window covers it, and your voice, on this Mac only, while it is running.")
             return memoryOn ? base + " " + memoryLocal : base
         }
         let base = voiceLocal
-            ? L10n.tr("Freefall sends your screen, plus the text and controls of the app you ask Freefall to use, even when another window covers it, to @1, while it is running. Your voice stays on this Mac.", "\(list(recipients))")
-            : L10n.tr("Freefall sends your screen, plus the text and controls of the app you ask Freefall to use, even when another window covers it, and your voice, to @1, while it is running.", "\(list(recipients))")
+            ? L10n.tr("FlyingFree sends your screen, plus the text and controls of the app you ask FlyingFree to use, even when another window covers it, to @1, while it is running. Your voice stays on this Mac.", "\(list(recipients))")
+            : L10n.tr("FlyingFree sends your screen, plus the text and controls of the app you ask FlyingFree to use, even when another window covers it, and your voice, to @1, while it is running.", "\(list(recipients))")
         return memoryOn ? base + " " + memorySent : base
     }
 
     static let voiceStays = L10n.tr("; your voice stays on this Mac")
 
-    /// Push to talk's last speech path (FreefallClient/OnDeviceSpeech.swift),
+    /// Push to talk's last speech path (FlyingFreeClient/OnDeviceSpeech.swift),
     /// shown under the first-run text: it sends nothing, so it adds no company.
     public static let onDeviceSpeech =
         L10n.tr("If your speech setting cannot turn a push to talk into text, Apple's speech recognition does it on this Mac. Nothing is sent for that.")
@@ -343,13 +343,13 @@ public enum Disclosure {
         guard let recipient else {
             return L10n.tr("Notes for one app stay on this Mac: the model you picked runs here.")
         }
-        return L10n.tr("Notes for one app go to @1 with requests while that app is the one Freefall works in or the one in front.", "\(recipient)")
+        return L10n.tr("Notes for one app go to @1 with requests while that app is the one FlyingFree works in or the one in front.", "\(recipient)")
     }
 
     /// Memory (Settings > Privacy), when the model is remote.
-    public static let memorySent = L10n.tr("Memory is on: your requests also carry a short list of your recent tasks and stated preferences, kept only on this Mac in ~/.freefall.")
+    public static let memorySent = L10n.tr("Memory is on: your requests also carry a short list of your recent tasks and stated preferences, kept only on this Mac in ~/.flyingfree.")
     /// Memory with a model on this Mac: nothing leaves it.
-    public static let memoryLocal = L10n.tr("Memory is on: your recent tasks and stated preferences stay on this Mac in ~/.freefall.")
+    public static let memoryLocal = L10n.tr("Memory is on: your recent tasks and stated preferences stay on this Mac in ~/.flyingfree.")
 
     /// The first-run screen for the current setup. The Live model's company
     /// is named only while Live is on: with Live off nothing goes to it, so
@@ -369,7 +369,7 @@ public enum Disclosure {
     /// switching the model can add a company; nothing goes to it until the
     /// user accepts a disclosure that names it.
     /// What the disclosure's text covers, as a version. 1: the screen and the
-    /// voice. 2: also the text and controls of the app you ask Freefall to
+    /// voice. 2: also the text and controls of the app you ask FlyingFree to
     /// use, even when another window covers it (whole-screen element tables).
     /// An acceptance of an older scope is asked once more; until the new one
     /// is accepted no covered-window text is sent.
@@ -445,7 +445,7 @@ public enum Disclosure {
         return recipients == [speech]
     }
 
-    /// The menu-bar line. While Freefall works on something (a task, push to
+    /// The menu-bar line. While FlyingFree works on something (a task, push to
     /// talk, Live): "Screen → OpenAI", "Safari → OpenAI, Google". While idle
     /// frames stay with the brain on this Mac until you ask: "Shared with
     /// OpenAI when you ask". `voiceOnly` (`onlyVoiceLeaves`): "Voice → OpenAI".

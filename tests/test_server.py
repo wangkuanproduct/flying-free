@@ -74,7 +74,7 @@ async def client(mode="dry-run", **create):
                 **create,
             )
             created = await until(ws, "session.created")
-            assert created["brain"] == f"freefall/{__version__}", created
+            assert created["brain"] == f"flyingfree/{__version__}", created
             await until(ws, "computer.label.updated", label="Listening")
             await ws.send(frame())
             await send(ws, "media.frame.meta", seq=17, display=7)
@@ -92,9 +92,9 @@ async def ack(ws, c, ok=True):
 
 
 def test_session_created_names_the_installed_brain_version():
-    """Public #3440: the greeting said freefall/0.2 whatever brain ran, so a
+    """Public #3440: the greeting said flyingfree/0.2 whatever brain ran, so a
     stale brain after an update looked like the new one. It names the
-    version in pyproject.toml, the one freefall --version prints."""
+    version in pyproject.toml, the one flyingfree --version prints."""
     project = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
 
     async def run():
@@ -105,7 +105,7 @@ def test_session_created_names_the_installed_brain_version():
                 return await until(ws, "session.created")
 
     created = asyncio.run(run())
-    assert created["brain"] == "freefall/" + project["project"]["version"], created
+    assert created["brain"] == "flyingfree/" + project["project"]["version"], created
 
 
 @pytest.mark.usefixtures("unnamed_points_run")
@@ -513,11 +513,11 @@ def test_http_auth(monkeypatch):
     import httpx
     import secrets
 
-    monkeypatch.delenv("FREEFALL_MCP_TOKEN", raising=False)
-    with pytest.raises(ValueError, match="FREEFALL_MCP_TOKEN"):
+    monkeypatch.delenv("FLYINGFREE_MCP_TOKEN", raising=False)
+    with pytest.raises(ValueError, match="FLYINGFREE_MCP_TOKEN"):
         build(http=True).streamable_http_app()
     token = secrets.token_hex(32)
-    monkeypatch.setenv("FREEFALL_MCP_TOKEN", token)
+    monkeypatch.setenv("FLYINGFREE_MCP_TOKEN", token)
 
     async def run():
         app = build(http=True).streamable_http_app()
@@ -533,7 +533,7 @@ def test_http_auth(monkeypatch):
                 headers=[auth, ("Accept", "application/json, text/event-stream")],
                 json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
             )
-            assert response.status_code == 200 and "freefall_observe" in response.text
+            assert response.status_code == 200 and "flyingfree_observe" in response.text
 
     asyncio.run(run())
 
@@ -546,18 +546,18 @@ def test_sdk_tools():
         ):
             tools = (await c.list_tools()).tools
             assert len(tools) == 9 and all(t.description and t.inputSchema for t in tools)
-            assert (await c.call_tool("freefall_observe", {})).content[1].mimeType == "image/jpeg"
-            assert (await c.call_tool("freefall_set_mode", {"mode": "drive"})).isError
+            assert (await c.call_tool("flyingfree_observe", {})).content[1].mimeType == "image/jpeg"
+            assert (await c.call_tool("flyingfree_set_mode", {"mode": "drive"})).isError
             q = dict(name="ok", kind="predicate", instructions="Ready?")
-            assert "probability" in (await c.call_tool("freefall_decide", {"questions": [q]})).content[0].text
-            assert "denied" in (await c.call_tool("freefall_act", {"lines": ['type "sudo test"']})).content[0].text
-            assert (await c.call_tool("freefall_act", {"lines": ["click 500 500"]})).isError
-            result = await c.call_tool("freefall_run_task", {"text": "hello"})
+            assert "probability" in (await c.call_tool("flyingfree_decide", {"questions": [q]})).content[0].text
+            assert "denied" in (await c.call_tool("flyingfree_act", {"lines": ['type "sudo test"']})).content[0].text
+            assert (await c.call_tool("flyingfree_act", {"lines": ["click 500 500"]})).isError
+            result = await c.call_tool("flyingfree_run_task", {"text": "hello"})
             key = json.loads(result.content[0].text)["task_id"]
             await until(ws, "computer.commands")
-            assert not (await c.call_tool("freefall_stop", {})).isError
-            assert "stopped" in (await c.call_tool("freefall_task_status", {"id": key})).content[0].text
-            assert "hello" in (await c.call_tool("freefall_tasks", {})).content[0].text
+            assert not (await c.call_tool("flyingfree_stop", {})).isError
+            assert "stopped" in (await c.call_tool("flyingfree_task_status", {"id": key})).content[0].text
+            assert "hello" in (await c.call_tool("flyingfree_tasks", {})).content[0].text
 
     asyncio.run(run())
 
@@ -596,7 +596,7 @@ def test_local_observe_uses_capture_settings(monkeypatch):
         )
         session = Session(cfg)
         async with create_connected_server_and_client_session(build(session)) as client:
-            result = await client.call_tool("freefall_observe", {})
+            result = await client.call_tool("flyingfree_observe", {})
         assert not result.isError
         with Image.open(BytesIO(b64decode(result.content[1].data))) as image:
             assert image.size == (64, 48)
@@ -944,7 +944,7 @@ def test_serve_disables_keepalive_pings_on_loopback(monkeypatch):
 
     from zhidian import server
 
-    monkeypatch.delenv("FREEFALL_OWNER_TOKEN", raising=False)
+    monkeypatch.delenv("FLYINGFREE_OWNER_TOKEN", raising=False)
     real_listen = server.listen
     bound_port: list[int] = []
     seen_kwargs: list[dict] = []
@@ -980,7 +980,7 @@ def test_serve_disables_keepalive_pings_on_loopback(monkeypatch):
                 proxy=None,
             ) as ws:
                 await send(ws, "session.create", mode="dry-run", modes=["dry-run"])
-                await until(ws, "session.created", brain=f"freefall/{__version__}")
+                await until(ws, "session.created", brain=f"flyingfree/{__version__}")
                 await until(ws, "computer.label.updated", label="Listening")
                 await ws.send(frame())
                 await send(ws, "media.frame.meta", seq=17, display=7)
@@ -1024,9 +1024,9 @@ def test_serve_keeps_keepalive_pings_off_loopback(monkeypatch, host, loopback):
 
     from zhidian import server
 
-    monkeypatch.delenv("FREEFALL_OWNER_TOKEN", raising=False)
+    monkeypatch.delenv("FLYINGFREE_OWNER_TOKEN", raising=False)
     # Off loopback, serve may also require the MCP token; a valid one keeps this test about pings.
-    monkeypatch.setenv("FREEFALL_MCP_TOKEN", "k" * 40)
+    monkeypatch.setenv("FLYINGFREE_MCP_TOKEN", "k" * 40)
     seen_kwargs: list[dict] = []
 
     @asynccontextmanager

@@ -41,8 +41,8 @@ def run(tmp_path, monkeypatch, pcm, base_url="http://127.0.0.1:8000/v1", *, fina
     write_wav(wav, pcm, RATE)
     script = tmp_path / "script.txt"
     script.write_text('press cmd+t\ndone "opened a new tab"\n')
-    monkeypatch.setenv("FREEFALL_FAKE_SCRIPT_FILE", str(script))
-    monkeypatch.setenv("FREEFALL_OPENAI_COMPATIBLE_BASE_URL", base_url)
+    monkeypatch.setenv("FLYINGFREE_FAKE_SCRIPT_FILE", str(script))
+    monkeypatch.setenv("FLYINGFREE_OPENAI_COMPATIBLE_BASE_URL", base_url)
     monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "test-key")  # keyless works too once #101 lands
     conf = tmp_path / "c.toml"
     settings = f'data_dir = "{tmp_path.as_posix()}"\nruns_dir = "{(tmp_path / "runs").as_posix()}"\n'

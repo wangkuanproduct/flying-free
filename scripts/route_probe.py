@@ -5,7 +5,7 @@
 Run it with each provider's key in the environment (OPENAI_API_KEY,
 OPENROUTER_API_KEY, GEMINI_API_KEY); a route without its key reports errors.
 
-Each planner route gets Freefall's real planner system prompt and one short
+Each planner route gets FlyingFree's real planner system prompt and one short
 task line, nothing else: no screenshot, no element table, nothing from any
 screen. Each decision route gets one yes/no question about a short sentence.
 Calls go through the brain's own provider and decider classes (their pooled

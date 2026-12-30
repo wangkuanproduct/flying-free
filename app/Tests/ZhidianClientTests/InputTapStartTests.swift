@@ -45,7 +45,7 @@ import Testing
         session.start()
         #expect(why == "Drive requires Input Monitoring")
         // Drive asked for posting, then (the tap failed) for Input Monitoring,
-        // so macOS lists Freefall there (public #2862, #2379).
+        // so macOS lists FlyingFree there (public #2862, #2379).
         #expect(asked == ["post", "listen"])
         #expect(session.connection.task == nil)
         session.close()

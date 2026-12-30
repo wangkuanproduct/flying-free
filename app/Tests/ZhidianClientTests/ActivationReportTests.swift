@@ -7,7 +7,7 @@ import Testing
 private final class ActivatedFixtureApp: NSRunningApplication, @unchecked Sendable {
     override var localizedName: String? { "Activated Fixture 7d1f" }
     override var processIdentifier: pid_t { 4646 }
-    override var bundleIdentifier: String? { "ai.freefall.activated-fixture-7d1f" }
+    override var bundleIdentifier: String? { "ai.flyingfree.activated-fixture-7d1f" }
     override var bundleURL: URL? { nil }
 }
 
@@ -60,7 +60,7 @@ private final class ActivatedFixtureApp: NSRunningApplication, @unchecked Sendab
         }
         #expect(f["role"] == .string("AXTextField") && f["title"] == .string("Address and search bar"))
         #expect(f["after_cmd"] == .string("c_000000000007"))
-        #expect(f["bundle"] == .string("ai.freefall.activated-fixture-7d1f"))
+        #expect(f["bundle"] == .string("ai.flyingfree.activated-fixture-7d1f"))
         #expect(s.focusGuard.reads.count == reads + 1)  // the read the gate may use guards Return
         // The same again changes nothing the report carries: nothing more is sent.
         let count = sent.states.count

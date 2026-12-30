@@ -66,8 +66,8 @@ public final class BuddyModel: ObservableObject {
         public var pausedFor: Double = 0
         public var hoverStart: Double?
         /// When the user's pointer came to rest on the pill: set by a hover
-        /// or move Freefall did not post, cleared when the pointer leaves or
-        /// Freefall moves it. A click on Now needs `pointerRest` of it.
+        /// or move FlyingFree did not post, cleared when the pointer leaves or
+        /// FlyingFree moves it. A click on Now needs `pointerRest` of it.
         public var restStart: Double?
         public func remaining(at time: Double) -> Double {
             let paused = pausedFor + (hoverStart.map { time - $0 } ?? 0)
@@ -218,7 +218,7 @@ public final class BuddyModel: ObservableObject {
         labelText = text.map { L10n.message($0) } ?? s.word
         if changed {
             lastStateChange = Self.now
-            Announcer.shared.announce(L10n.tr("Freefall is @1", "\(L10n.tr(labelText.isEmpty ? "idle" : labelText))"))
+            Announcer.shared.announce(L10n.tr("FlyingFree is @1", "\(L10n.tr(labelText.isEmpty ? "idle" : labelText))"))
         }
         errorStart = s == .error ? Self.now : nil
         if s == .done { burstStart = Self.now }
@@ -263,7 +263,7 @@ public final class BuddyModel: ObservableObject {
     public enum ConfirmSource: String, Sendable {
         case click, key
         case accessibility = "accessibility action"
-        case program  // Freefall itself: a time-out, a state change, a demo
+        case program  // FlyingFree itself: a time-out, a state change, a demo
     }
 
     /// No approval counts in the first `approveSettle` seconds of a pill: an
@@ -274,21 +274,21 @@ public final class BuddyModel: ObservableObject {
     /// pill this long first. The pill stops just below where the pointer
     /// was, so a click on its way to the window underneath can cross it;
     /// resting there pauses the countdown, so this costs no time. Pointer
-    /// moves Freefall posts never count. Cancel, Esc and the time-out never
+    /// moves FlyingFree posts never count. Cancel, Esc and the time-out never
     /// wait on it.
     public static let pointerRest = 0.8
     var clock: () -> Double = { BuddyModel.now }
     /// Why the input being handled now cannot be the user's (it was posted
-    /// by Freefall, or the executor is acting), or nil.
+    /// by FlyingFree, or the executor is acting), or nil.
     var injectedReason: () -> String? = { BuddyModel.liveInjectedReason() }
     /// Local log lines (approvals and ignored approvals, with their source).
     public var onLog: ((LogLine) -> Void)?
 
     static func liveInjectedReason() -> String? {
         if let e = (NSApp as NSApplication?)?.currentEvent, InjectedInput.isOurs(e.cgEvent) {
-            return "the event was posted by Freefall"
+            return "the event was posted by FlyingFree"
         }
-        return InjectedInput.shared.posting ? "Freefall was posting input" : nil
+        return InjectedInput.shared.posting ? "FlyingFree was posting input" : nil
     }
 
     /// Why this approval does not count, or nil. `rested` is how long the
@@ -308,11 +308,11 @@ public final class BuddyModel: ObservableObject {
     public func requestConfirm(id: String, summary: String, countdown: Double) {
         confirm = Confirm(id: id, summary: summary, total: max(1, countdown), start: clock())
         set(state: .waiting, text: L10n.tr("Waiting for you"))
-        Announcer.shared.announce(L10n.tr("Freefall wants to @1 in @2 seconds", "\(summary.lowercased())", "\(Int(countdown))"), high: true)
+        Announcer.shared.announce(L10n.tr("FlyingFree wants to @1 in @2 seconds", "\(summary.lowercased())", "\(Int(countdown))"), high: true)
     }
 
     /// A "no" always counts, at once. A "yes" counts only from the user:
-    /// never in the first `approveSettle` seconds, never from input Freefall
+    /// never in the first `approveSettle` seconds, never from input FlyingFree
     /// posted, and a click or key only once the user's pointer has rested on
     /// the pill `pointerRest`.
     public func answerConfirm(_ approved: Bool, source: ConfirmSource = .program) {
@@ -335,7 +335,7 @@ public final class BuddyModel: ObservableObject {
 
     /// The pointer is over the pill (`inside`, called on every move) or has
     /// left it. Any hover pauses the countdown. The rest a click needs starts
-    /// only from a move Freefall did not post; a move it posts restarts it.
+    /// only from a move FlyingFree did not post; a move it posts restarts it.
     public func hoverConfirm(_ inside: Bool) {
         guard var c = confirm else { return }
         let t = clock()

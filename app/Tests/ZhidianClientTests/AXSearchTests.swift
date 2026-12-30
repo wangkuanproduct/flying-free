@@ -16,7 +16,7 @@ import Testing
 
     @Test func targetSetButNotFoundReadsNoApp() {
         // Whatever app is frontmost, a missing target never falls back to it.
-        let missing = "freefall-no-such-app-\(UUID().uuidString)"
+        let missing = "flyingfree-no-such-app-\(UUID().uuidString)"
         #expect(AXSearch.app(target: missing) == nil)
         let m = Mapping(shotW: 1280, shotH: 831, display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 1512, heightPt: 982, scale: 2))
         let (name, els) = AXSearch.elements(of: AXSearch.app(target: missing), mapping: m)

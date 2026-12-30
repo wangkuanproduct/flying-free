@@ -27,7 +27,7 @@ import Testing
         e.frontmostPID = { 5151 }  // the app Drive opened, now in front
         #expect(e.keysTarget() == .app(5151))
         #expect(s.reportedKeysPID() == 5151)
-        // Freefall in front: keys go nowhere, never to the browser behind.
+        // FlyingFree in front: keys go nowhere, never to the browser behind.
         let own = e.ownPID
         e.frontmostPID = { own }
         #expect(e.keysTarget() == .none)

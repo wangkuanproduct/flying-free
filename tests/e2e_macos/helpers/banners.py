@@ -10,7 +10,7 @@ Banners are AXGroup elements in the NotificationCenter process's window (subrole
 AXNotificationCenterBanner or AXNotificationCenterAlert); their text is the AXStaticText values inside.
 --close presses each banner's "Close" action (an AXCustomAction on macOS 26, or a Close button).
 
-Read-only without --close. Run with the Freefall venv's python (pyobjc).
+Read-only without --close. Run with the FlyingFree venv's python (pyobjc).
 Prints {"error": ...} when the tree cannot be read."""
 
 import json

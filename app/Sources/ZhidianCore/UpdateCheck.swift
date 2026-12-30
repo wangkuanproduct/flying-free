@@ -2,7 +2,7 @@ import Foundation
 
 /// Built-in updates, the app's half of the check (design: src/zhidian/update.py). The
 /// network, the signed manifest and the SHA-256 live in the brain
-/// (`freefall/update.py`); the app runs it as
+/// (`flyingfree/update.py`); the app runs it as
 /// `python -I -m zhidian.cli update check|download --json` and reads one
 /// JSON object. Everything here except `Runner` is pure and unit tested.
 public enum UpdateCheck {
@@ -82,7 +82,7 @@ public enum UpdateCheck {
         var error: String?
     }
 
-    public static let unreadable = L10n.tr("Freefall could not read the update check's answer. Try again later.")
+    public static let unreadable = L10n.tr("FlyingFree could not read the update check's answer. Try again later.")
 
     /// Parse the one JSON object `update check|download --json` prints. Any
     /// surprise is a plain failure, and an offer that is not strictly newer
@@ -94,7 +94,7 @@ public enum UpdateCheck {
         }
         let releases = raw.releases_url.flatMap(URL.init(string:))
         switch raw.status {
-        case "up_to_date": return .upToDate(raw.message ?? L10n.tr("Freefall is up to date."))
+        case "up_to_date": return .upToDate(raw.message ?? L10n.tr("FlyingFree is up to date."))
         case "no_key": return .noKey(raw.message ?? L10n.tr("This build cannot verify updates."), releasesURL: releases)
         case "no_build": return .noBuild(raw.message ?? L10n.tr("There is no build for this Mac."))
         case "error": return .failed(raw.error ?? unreadable, releases: releases)
@@ -177,7 +177,7 @@ public enum UpdateCheck {
         case waitForTask(String)
     }
 
-    public static let stopTaskFirst = L10n.tr("Stop the current task first. Freefall restarts to install the update.")
+    public static let stopTaskFirst = L10n.tr("Stop the current task first. FlyingFree restarts to install the update.")
 
     /// Restarting stops the brain and the session: never while a task runs.
     public static func installGate(taskRunning: Bool) -> InstallGate {

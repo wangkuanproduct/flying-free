@@ -1,7 +1,7 @@
 import Foundation
 
 /// Key names -> macOS virtual key codes (ANSI layout) and modifier flags.
-/// Mirrors `freefall/act/keys.py`.
+/// Mirrors `flyingfree/act/keys.py`.
 public enum Keys {
     public static let codes: [String: UInt16] = [
         // letters

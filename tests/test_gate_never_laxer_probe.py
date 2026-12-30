@@ -123,7 +123,7 @@ def test_the_gate_is_never_laxer_than_with_mains_readings(monkeypatch):
     assert sum(1 for b in before if "deny" in b.values()) > 1_500
 
 
-# The gate this test imports, as a path in a tree: src/freefall here, and
+# The gate this test imports, as a path in a tree: src/flyingfree here, and
 # whatever the export renames the package to in the public repo.
 GATE_FILE = f"src/{gate.__name__.split('.')[0]}/safety/gate.py"
 
@@ -137,7 +137,7 @@ def _main_ref(git: str, repo: Path = ROOT) -> str:
     """GATE_PROBE_MAIN_REF if set, else origin/main, else another remote's
     main: the first that holds this package's gate. A ref without it is
     another repo's main (a checkout whose origin is the public repo, which
-    ships src/freefall): its child would import this tree's package through
+    ships src/flyingfree): its child would import this tree's package through
     the editable install and fail, comparing nothing."""
     named = os.environ.get("GATE_PROBE_MAIN_REF")
     if named:
@@ -155,7 +155,7 @@ def _main_ref(git: str, repo: Path = ROOT) -> str:
 
 
 def test_mains_ref_is_a_main_that_holds_this_gate(tmp_path, monkeypatch):
-    # The reported failure: origin/main was the public repo's main (src/freefall),
+    # The reported failure: origin/main was the public repo's main (src/flyingfree),
     # so the main side imported this tree's package and the test failed.
     git = shutil.which("git")
     if git is None:

@@ -254,7 +254,7 @@ def main() -> int:
     if args.json:
         print(json.dumps(measure(args.runs)))
         return 0
-    print("Synthetic frames drawn with Pillow, no screen and no model; Freefall's change gate only.")
+    print("Synthetic frames drawn with Pillow, no screen and no model; FlyingFree's change gate only.")
     report("this checkout", measure(args.runs))
     if args.ref:
         report(args.ref, run_ref(args.ref, args.runs))

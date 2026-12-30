@@ -2,7 +2,7 @@
 to close a tab or window.
 
 Real set real-008 ("close this tab") asked "quits or closes" on press cmd+w.
-Freefall confirms sends, deletes, purchases, payments and credentials. A
+FlyingFree confirms sends, deletes, purchases, payments and credentials. A
 browser warns by itself before it closes a page with an unsaved form. So
 cmd+w alone, in one of six browsers, with a task that asks to close a tab or
 window and nothing typed during the task, does not ask. Everything else under

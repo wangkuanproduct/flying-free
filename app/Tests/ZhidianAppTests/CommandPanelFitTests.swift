@@ -66,7 +66,7 @@ import Testing
     }
 
     @Test func aResizeAcrossTwoVisibleFramesSettlesWithNoLayoutLoop() async throws {
-        let suite = "ai.freefall.command-panel-fit-tests"
+        let suite = "ai.flyingfree.command-panel-fit-tests"
         let (state, store) = try makeState(suite)
         defer { store.removePersistentDomain(forName: suite) }
         var visible = tall
@@ -118,7 +118,7 @@ import Testing
     /// Several resize notifications in one main-queue turn make one check,
     /// and no check runs inside the notification itself.
     @Test func resizeNotificationsAreCoalescedAndDeferred() async throws {
-        let suite = "ai.freefall.command-panel-fit-tests-2"
+        let suite = "ai.flyingfree.command-panel-fit-tests-2"
         let (state, store) = try makeState(suite)
         defer { store.removePersistentDomain(forName: suite) }
         let fit = CommandPanelFit(initial: tall, visibleFrame: { _ in self.tall },
@@ -156,7 +156,7 @@ import Testing
     /// While the mouse button is down (a drag across displays) the panel is
     /// not moved; the move comes once it is released.
     @Test func noMoveWhileTheMouseButtonIsDown() async throws {
-        let suite = "ai.freefall.command-panel-fit-tests-3"
+        let suite = "ai.flyingfree.command-panel-fit-tests-3"
         let (state, store) = try makeState(suite)
         defer { store.removePersistentDomain(forName: suite) }
         var down = true

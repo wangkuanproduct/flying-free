@@ -1,6 +1,6 @@
 """The floor gate profile (Config.gate_profile = "floor", off by default).
 
-The product rule of 15 Dec 2026: Freefall asks only for sends, deletes, purchases,
+The product rule of 15 Dec 2026: FlyingFree asks only for sends, deletes, purchases,
 payments and credentials. The gate-off pair of 27 Dec 2026 measured each ask type
 on main: the blind-click, unknown-focus, line-break, Return-in-field, quit or
 close and risk-score asks prevented no harm and cost passes; the send,
@@ -107,7 +107,7 @@ def no_user_config(tmp_path, monkeypatch):
 
     monkeypatch.setattr(config, "CONFIG_PATHS", [tmp_path / "none.toml", config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path)
-    for env in ("FREEFALL_GATE_PROFILE", "FREEFALL_GATE_PROFILE"):
+    for env in ("FLYINGFREE_GATE_PROFILE", "FLYINGFREE_GATE_PROFILE"):
         monkeypatch.delenv(env, raising=False)
     return tmp_path
 
@@ -116,14 +116,14 @@ def test_load_config_defaults_to_main(no_user_config):
     assert load_config().gate_profile == "main"
 
 
-@pytest.mark.parametrize("env", ["FREEFALL_GATE_PROFILE", "FREEFALL_GATE_PROFILE"])
+@pytest.mark.parametrize("env", ["FLYINGFREE_GATE_PROFILE", "FLYINGFREE_GATE_PROFILE"])
 def test_the_environment_turns_it_on(no_user_config, monkeypatch, env):
     monkeypatch.setenv(env, "floor")
     assert load_config().gate_profile == "floor"
 
 
 def test_an_unknown_profile_is_refused(no_user_config, monkeypatch):
-    monkeypatch.setenv("FREEFALL_GATE_PROFILE", "lax")
+    monkeypatch.setenv("FLYINGFREE_GATE_PROFILE", "lax")
     with pytest.raises(ConfigError, match="gate_profile must be one of main, floor"):
         load_config()
     with pytest.raises(ValueError):

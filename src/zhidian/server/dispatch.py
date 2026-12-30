@@ -321,16 +321,16 @@ class MissingKey(ValueError):
         """`platform`: the client's, from session.create (the Mac app sends macos; older apps sent none)."""
         self.vendor, self.env = vendor, env
         name = VENDOR_NAMES.get(vendor, vendor)
-        if os.environ.get("FREEFALL_APP_KEYS") is not None:
-            # Freefall.app started this brain (cli.APP_KEYS_ENV) and strips
+        if os.environ.get("FLYINGFREE_APP_KEYS") is not None:
+            # FlyingFree.app started this brain (cli.APP_KEYS_ENV) and strips
             # inherited keys from it: a variable would never reach it.
             super().__init__(f"No key for {name}. Paste it in Settings > Models.")
         elif platform == "windows":
             # The Windows client has no settings screen. The brain keeps the
             # user's environment, and setx keeps the key for every later start.
-            super().__init__(f"No key for {name}. Run setx {env} <your key> in a terminal, then start Freefall again.")
+            super().__init__(f"No key for {name}. Run setx {env} <your key> in a terminal, then start FlyingFree again.")
         elif platform == "linux":
-            super().__init__(f"No key for {name}. Run export {env}=<your key>, then start Freefall from that terminal.")
+            super().__init__(f"No key for {name}. Run export {env}=<your key>, then start FlyingFree from that terminal.")
         else:
             super().__init__(f"No key for {name}. Add it in Settings > Models, or export {env}=<your key>.")
 
@@ -914,7 +914,7 @@ def drive_refused(cmd, consent: bool) -> str:
     if not consent:
         return (
             "This task needs Drive (control of your keyboard and mouse), and Drive is not allowed in "
-            f"Freefall on this computer. Left undone: {drive_step(cmd)} and the rest of the task."
+            f"FlyingFree on this computer. Left undone: {drive_step(cmd)} and the rest of the task."
         )
     return (
         "This task needs control of your keyboard and mouse (Drive), which was not allowed. "
@@ -963,9 +963,9 @@ def not_installed(name: str, guess: str | None = None) -> str:
     if guess:
         return (
             f"I could not find an app called “{shown}”; did you mean “{guess}”? "
-            "Freefall does not search the web or download apps for it."
+            "FlyingFree does not search the web or download apps for it."
         )
-    return f"No app named “{shown}” is on this Mac. Freefall does not search the web or download apps for it."
+    return f"No app named “{shown}” is on this Mac. FlyingFree does not search the web or download apps for it."
 
 
 def recoverable(error, mode):

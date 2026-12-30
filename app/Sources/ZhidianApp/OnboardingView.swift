@@ -4,7 +4,7 @@ import ZhidianCore
 import SwiftUI
 
 /// First run: three steps (Agent, Permissions, Voice), then an optional
-/// practice run. FreefallCore `OnboardingFlow` holds the order and the gates.
+/// practice run. FlyingFreeCore `OnboardingFlow` holds the order and the gates.
 /// 720 x 700, hidden title bar. The agent page and the voice page live in
 /// OnboardingAgentStep.swift and OnboardingVoiceStep.swift.
 ///
@@ -29,7 +29,7 @@ struct OnboardingView: View {
     @ViewState var launchAtLogin = false
     @ViewState var launchNote: String?
     /// The permission whose button was clicked last: its row says what to do
-    /// if Freefall is not in the list, and its grant brings setup back.
+    /// if FlyingFree is not in the list, and its grant brings setup back.
     @ViewState var awaiting: OnboardingPermission?
     /// A macOS alert was already open when this row's button was clicked: it
     /// was brought forward, and the row says to answer it first (PermissionAsk).
@@ -97,13 +97,13 @@ struct OnboardingView: View {
         // back to the front by itself (they got lost there before).
         .onChange(of: grants) { before, after in
             guard !isStatic, PermissionReturn.bringBack(awaiting: awaiting, before: before, after: after,
-                                                         freefallActive: NSApp.isActive) else { return }
+                                                         flyingfreeActive: NSApp.isActive) else { return }
             awaiting = nil
             Self.bringFront()
         }
     }
 
-    /// The setup window above System Settings, and Freefall active.
+    /// The setup window above System Settings, and FlyingFree active.
     static func bringFront() {
         guard let w = NSApp.windows.first(where: { $0.identifier == AppWindows.onboardingID }) else { return }
         w.orderFrontRegardless()
@@ -223,12 +223,12 @@ struct OnboardingView: View {
         }
     }
 
-    /// "Freefall" and the three steps, as pills. The step in progress is
+    /// "FlyingFree" and the three steps, as pills. The step in progress is
     /// filled; finished ones carry a check (never colour alone).
     var topBar: some View {
         HStack(spacing: 12) {
             BrandMark(size: 26)
-            Text(L10n.tr("Freefall")).font(.system(.title3, weight: .bold)).foregroundStyle(OB.ink)
+            Text(L10n.tr("FlyingFree")).font(.system(.title3, weight: .bold)).foregroundStyle(OB.ink)
                 .accessibilityHidden(true)
             Spacer()
             HStack(spacing: 2) {
@@ -333,8 +333,8 @@ struct OnboardingView: View {
                             subtitle: L10n.tr("Input Monitoring is only for Drive and Live. Turn it on now, or later if you use them."))
             }
             return allNeededGranted
-                ? Copy(title: L10n.tr("All allowed"), subtitle: L10n.tr("Freefall can see, hear and act. Nothing more to do here."))
-                : Copy(title: L10n.tr("Let Freefall see, hear and act"), subtitle: L10n.tr("Allowed ones fold away. Each button opens the right page in System Settings."))
+                ? Copy(title: L10n.tr("All allowed"), subtitle: L10n.tr("FlyingFree can see, hear and act. Nothing more to do here."))
+                : Copy(title: L10n.tr("Let FlyingFree see, hear and act"), subtitle: L10n.tr("Allowed ones fold away. Each button opens the right page in System Settings."))
         case .voice: return Copy(title: L10n.tr("Talk to it"), subtitle: L10n.tr("Pick a speech model to keep your voice on this Mac. Answers appear written on screen."))
         case .practice: return Copy(title: L10n.tr("Try it safely"), subtitle: L10n.tr("Optional. A practice app, right here; nothing on your Mac is touched."))
         }
@@ -444,7 +444,7 @@ struct OnboardingView: View {
         PermissionInfo(icon: "mic.fill", name: L10n.tr("Microphone"),
                        why: L10n.tr("Hear you while you hold the talk keys."), pane: "Privacy_Microphone"),
         PermissionInfo(icon: "keyboard", name: L10n.tr("Input Monitoring"),
-                       why: L10n.tr("Drive and Live only: notice when you touch the mouse or keyboard, so Freefall stops at once."),
+                       why: L10n.tr("Drive and Live only: notice when you touch the mouse or keyboard, so FlyingFree stops at once."),
                        pane: "Privacy_ListenEvent"),
     ]
 
@@ -487,7 +487,7 @@ struct OnboardingView: View {
         let isMic = i == OnboardingPermission.microphone.rawValue
         let isListen = i == OnboardingPermission.inputMonitoring.rawValue
         let button = isMic && mic.status == .notDetermined ? L10n.tr("Allow") : L10n.tr("Open Settings")
-        let settingsHint = i == 0 ? ControlPermission.settingsHint() : L10n.tr("Opens Privacy & Security > @1. Turn on Freefall there.", "\(p.name)")
+        let settingsHint = i == 0 ? ControlPermission.settingsHint() : L10n.tr("Opens Privacy & Security > @1. Turn on FlyingFree there.", "\(p.name)")
         return HStack(spacing: 14) {
             Image(systemName: p.icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(OB.ink)
                 .frame(width: 40, height: 40)
@@ -516,7 +516,7 @@ struct OnboardingView: View {
                                 NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                             }
                             .buttonStyle(OBTextButton(accent: true))
-                            .obControl(L10n.tr("Show Freefall in Finder"), hint: L10n.tr("Opens Finder with Freefall selected, to drag it into the list"))
+                            .obControl(L10n.tr("Show FlyingFree in Finder"), hint: L10n.tr("Opens Finder with FlyingFree selected, to drag it into the list"))
                         }
                     }
                 }
@@ -534,7 +534,7 @@ struct OnboardingView: View {
                 if isMic {
                     Task { await mic.resolve { PermissionsModel.open(p.pane) } }
                 } else if isListen {
-                    // macOS lists Freefall under Input Monitoring only once it asked;
+                    // macOS lists FlyingFree under Input Monitoring only once it asked;
                     // its alert opens the page (PermissionAsk), never both at once.
                     PermissionsModel.ask(p.pane, allowed: CGPreflightListenEventAccess(),
                                          request: { _ = UserInputTap.ensureListenAccess() }, done: done)
@@ -554,7 +554,7 @@ struct OnboardingView: View {
 
     var micNote: String? {
         switch mic.status {
-        case .denied: return L10n.tr("Turn on Freefall in Privacy & Security > Microphone.")
+        case .denied: return L10n.tr("Turn on FlyingFree in Privacy & Security > Microphone.")
         case .restricted: return L10n.tr("Your Mac restricts microphone access.")
         default: return nil
         }
@@ -571,7 +571,7 @@ struct OnboardingView: View {
                 .buttonStyle(OBSecondaryButton())
                 .disabled(guide.running)
                 .obControl(guide == .idle ? L10n.tr("Show me") : L10n.tr("Run again"),
-                           hint: L10n.tr("Freefall searches a practice directory in the picture above. Nothing on your Mac is touched."))
+                           hint: L10n.tr("FlyingFree searches a practice directory in the picture above. Nothing on your Mac is touched."))
                 Text(guide.caption).font(.system(.body, weight: .medium)).foregroundStyle(OB.ink2)
                     .obLabel(L10n.tr("Practice: @1", "\(guide.caption)"))
             }
@@ -582,7 +582,7 @@ struct OnboardingView: View {
                 .buttonStyle(OBTextButton(accent: true))
                 .disabled(!flow.maySend(facts) || state.demo == .running)
                 .obControl(hasKey ? L10n.tr("Try a dry run on your own screen") : L10n.tr("Try @1 on your screen", "\(L10n.tr(AppState.instantDemoText))"),
-                           hint: L10n.tr("Dry run: Freefall looks and plans on your real screen, and clicks nothing. Uses the model you picked."))
+                           hint: L10n.tr("Dry run: FlyingFree looks and plans on your real screen, and clicks nothing. Uses the model you picked."))
                 if let line = demoLine { Text(line).font(.callout).foregroundStyle(OB.ink2).lineLimit(2) }
             }
             HStack(spacing: 12) {
@@ -601,12 +601,12 @@ struct OnboardingView: View {
                             : L10n.tr("Asking first is off. Turn it on in Settings > Safety."))
             }
             VStack(spacing: 10) {
-                OBSwitch(title: L10n.tr("Open Freefall at login"), detail: launchNote,
+                OBSwitch(title: L10n.tr("Open FlyingFree at login"), detail: launchNote,
                          isOn: Binding(get: { launchAtLogin }, set: { on in
                              state.loginItem.set(on)
                              launchAtLogin = state.loginItem.isOn
                              launchNote = state.loginItem.note
-                         }), hint: L10n.tr("Starts Freefall when you log in"))
+                         }), hint: L10n.tr("Starts FlyingFree when you log in"))
                 OBSwitch(title: L10n.tr("Remember my recent tasks"), detail: L10n.tr("Kept on this Mac. A short summary goes with each request."),
                          isOn: $state.companion.memoryEnabled, hint: L10n.tr("Memory of your recent tasks and stated preferences"))
             }
@@ -631,11 +631,11 @@ struct OnboardingView: View {
     /// Only a shortcut that works on this Mac is offered; a clash is said plainly.
     var openLine: some View {
         let open = state.workingOpenShortcut
-        let fallback = L10n.tr("Open Freefall any time from its menu-bar icon, or open the app again from Finder.")
+        let fallback = L10n.tr("Open FlyingFree any time from its menu-bar icon, or open the app again from Finder.")
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 if let open { OBKeycap(text: open.display) }
-                Text(open == nil ? fallback : L10n.tr("opens Freefall from any app, even when its menu-bar icon is hidden."))
+                Text(open == nil ? fallback : L10n.tr("opens FlyingFree from any app, even when its menu-bar icon is hidden."))
                     .font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -646,7 +646,7 @@ struct OnboardingView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .obLabel((open.map { L10n.tr("Press @1 to open Freefall from any app, even when its menu-bar icon is hidden.", "\($0.words)") }
+        .obLabel((open.map { L10n.tr("Press @1 to open FlyingFree from any app, even when its menu-bar icon is hidden.", "\($0.words)") }
                   ?? fallback) + (state.openShortcutNote.map { " " + $0 } ?? ""))
     }
 

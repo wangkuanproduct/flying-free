@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// While Freefall acts, something on screen says so and offers Stop, in every
+/// While FlyingFree acts, something on screen says so and offers Stop, in every
 /// mode (Background, Drive, Guide, Private), also with the companion turned
 /// off in Settings. With the companion on that is the pill under the buddy;
 /// with it off, a fixed capsule that never follows the pointer. Pure, so the
@@ -89,7 +89,7 @@ public enum ActivityIndicator {
         return fallback
     }
 
-    /// The frontmost normal window that is not Freefall's (Quartz points);
+    /// The frontmost normal window that is not FlyingFree's (Quartz points);
     /// nil when none is on screen. The window list runs front to back.
     public static func frontWindowFrame(own: pid_t = ProcessInfo.processInfo.processIdentifier) -> CGRect? {
         guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
@@ -106,7 +106,7 @@ public enum ActivityIndicator {
     }
 }
 
-/// Counts what the brain got while nothing on screen showed that Freefall
+/// Counts what the brain got while nothing on screen showed that FlyingFree
 /// was acting: frames sent and commands run during a task with no indicator
 /// seen. The overlay publishes from the main thread at 60 Hz; the session
 /// checks from wherever it sends. Read by the diagnostic report and the

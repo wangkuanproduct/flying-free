@@ -4,7 +4,7 @@ import Foundation
 /// installed and signed in with (`codex login`). Pure logic here, so it is
 /// testable: where to look for `codex`, and how to read `codex login status`.
 ///
-/// Freefall never installs or downloads Codex, and never opens the Codex
+/// FlyingFree never installs or downloads Codex, and never opens the Codex
 /// credential files: it only runs the CLI. The status output is reduced to a
 /// category and thrown away (with an API key sign-in it contains a masked key).
 public enum ChatGPTPlan {
@@ -13,7 +13,7 @@ public enum ChatGPTPlan {
 
     /// The one line shown next to the option.
     public static let explainer =
-        L10n.tr("Plans with your ChatGPT plan through the Codex CLI you signed in with. No API key; Freefall only runs the CLI and never reads your Codex sign-in.")
+        L10n.tr("Plans with your ChatGPT plan through the Codex CLI you signed in with. No API key; FlyingFree only runs the CLI and never reads your Codex sign-in.")
 
     public enum SignIn: Equatable, Sendable {
         case unchecked, missing, chatgpt, apiKey, signedOut, unknown
@@ -96,7 +96,7 @@ public enum ChatGPTPlan {
     }
 
     /// The absolute path of the first trusted `codex`. An explicit choice
-    /// (FREEFALL_CODEX_BIN) must be absolute and trusted, and nothing else
+    /// (FLYINGFREE_CODEX_BIN) must be absolute and trusted, and nothing else
     /// is tried. `isTrusted` checks an absolute path (see `trustedExecutable`).
     public static func find(path: String?, home: String, explicit: String? = nil, nvmBins: [String] = [],
                             cwd: String? = FileManager.default.currentDirectoryPath,

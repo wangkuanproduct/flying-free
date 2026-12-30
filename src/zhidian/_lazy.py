@@ -1,7 +1,7 @@
 """Package exports that load their submodule on first use (PEP 562).
 
 A package's __init__ that imports every submodule makes each import of any
-one of them pay for all: importing `freefall.safety.egress` used to build
+one of them pay for all: importing `flyingfree.safety.egress` used to build
 the safety gate's rules too. With `lazy_exports`, `from pkg import Name` and
 `pkg.Name` still work, and load the submodule that defines `Name` only then.
 """

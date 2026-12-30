@@ -215,7 +215,7 @@ def test_the_rust_gate_compiles_the_python_patterns():
     assert _rust_raw("WIN_SHELL_WORD") == g.WIN_SHELL_WORD.pattern
     # The agent patterns (agent.rs) are exported as escaped string literals.
     src = PATTERNS.read_text(encoding="utf-8")
-    for name in ("_FREEFALL_AGENT", "_CHECKS_OFF", "_QUOTED", "_COMMAND_END", "_CONTINUATION"):
+    for name in ("_FLYINGFREE_AGENT", "_CHECKS_OFF", "_QUOTED", "_COMMAND_END", "_CONTINUATION"):
         literal = _rust_str(getattr(g, name).pattern)
         assert f"pub const {name.lstrip('_')}: &str = {literal};" in src, name
 

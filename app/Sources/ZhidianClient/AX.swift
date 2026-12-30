@@ -391,7 +391,7 @@ public enum AXPermission {
     /// AXIsProcessTrusted() from an app that never asked puts up the
     /// Accessibility alert, usually behind other windows, and while it is open
     /// macOS drops the next Screen Recording request. The app turns this off
-    /// until it has asked (FreefallCore AccessibilityCheck); unread counts as not allowed.
+    /// until it has asked (FlyingFreeCore AccessibilityCheck); unread counts as not allowed.
     nonisolated(unsafe) public static var mayCheck: () -> Bool = { true }
 
     public static var trusted: Bool { mayCheck() && AXIsProcessTrusted() }

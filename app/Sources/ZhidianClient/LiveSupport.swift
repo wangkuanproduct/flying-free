@@ -498,7 +498,7 @@ public enum AXSearch {
     /// and nothing of it when it is closed. Only the button's own app counts.
     static func menuOver(_ button: AXNode) -> AXNode? {
         guard let r = button.frame else { return nil }
-        // The button's app answers its own hit test: Freefall's overlay,
+        // The button's app answers its own hit test: FlyingFree's overlay,
         // while it takes mouse events (the pointer over a pill), would make
         // a system-wide one fail anywhere on the screen.
         let pid = button.pid

@@ -43,7 +43,7 @@ public enum ModelChoice {
         let why = p.scripted ? demoNotice : L10n.tr("@1 needs a key before it can work.", "\(p.name)")
         if chatgpt.usable {
             return Offer(provider: ChatGPTPlan.providerName, title: L10n.tr("Use my ChatGPT plan"),
-                         note: why + L10n.tr(" You are signed in to ChatGPT in the Codex CLI, so Freefall can use that plan with no API key."))
+                         note: why + L10n.tr(" You are signed in to ChatGPT in the Codex CLI, so FlyingFree can use that plan with no API key."))
         }
         if let ready = BrainLaunch.providers.first(where: { q in q.keyAccount.map(keySaved) ?? false }) {
             return Offer(provider: ready.name, title: L10n.tr("Use @1", "\(ready.name)"),

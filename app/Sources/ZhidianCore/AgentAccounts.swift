@@ -4,7 +4,7 @@ import Foundation
 /// found by running each CLI's own status command. Onboarding shows these
 /// first, so a user with a plan already set up does not paste a key.
 ///
-/// Same boundary as `ChatGPTPlan`: Freefall finds the CLI in the usual
+/// Same boundary as `ChatGPTPlan`: FlyingFree finds the CLI in the usual
 /// install folders and absolute PATH folders, runs it only if `trustedExecutable`
 /// passes, with a trimmed environment (no keys) and the home folder as working
 /// folder. It never reads, copies or opens another tool's credential files or
@@ -42,7 +42,7 @@ public enum AgentCLI: String, CaseIterable, Sendable {
     }
 
     /// An explicit path for this CLI (absolute; nothing else is tried).
-    public var explicitVariable: String? { self == .codex ? "FREEFALL_CODEX_BIN" : nil }
+    public var explicitVariable: String? { self == .codex ? "FLYINGFREE_CODEX_BIN" : nil }
 
     /// What the card's button does.
     public var route: AgentRoute {
@@ -62,7 +62,7 @@ public enum AgentCLI: String, CaseIterable, Sendable {
         switch self {
         case .codex: return L10n.tr("Your ChatGPT plan through the Codex CLI. No API key.")
         case .claude: return L10n.tr("Anthropic lets only its own apps use a Claude plan. Add an Anthropic API key instead.")
-        case .antigravity: return L10n.tr("Freefall cannot use Antigravity yet. A Gemini API key works today.")
+        case .antigravity: return L10n.tr("FlyingFree cannot use Antigravity yet. A Gemini API key works today.")
         }
     }
 

@@ -5,26 +5,26 @@
 #   local_reset.sh save      once, after seeding: copy what the cases change
 #   local_reset.sh restore   before each case: put it all back
 #
-# What the cases change: files in the test folders, the Trash, Freefall's own
+# What the cases change: files in the test folders, the Trash, FlyingFree's own
 # memory, Mail, Notes, Calendar, Safari and TextEdit data, saved window
 # state, five `defaults` domains and the clipboard. Restore quits the apps first (and the agents that
 # hold their databases open), so no app writes while its data is copied back.
 #
 # It rewrites the logged-in user's data, so like agent_service.sh it runs only
-# inside the test VM: on any machine without /etc/freefall-e2e-vm it stops
+# inside the test VM: on any machine without /etc/flyingfree-e2e-vm it stops
 # before doing anything (exit 3).
 set -u
-marker=/etc/freefall-e2e-vm  # fixed on purpose: no variable can point it elsewhere
-if ! { [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "freefall-e2e-vm" ]; }; then
-  echo "local_reset.sh: refusing to run: $marker is missing, so this is not the Freefall e2e test VM" >&2
+marker=/etc/flyingfree-e2e-vm  # fixed on purpose: no variable can point it elsewhere
+if ! { [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "flyingfree-e2e-vm" ]; }; then
+  echo "local_reset.sh: refusing to run: $marker is missing, so this is not the FlyingFree e2e test VM" >&2
   exit 3
 fi
 
 base="$HOME/E2E/base"
 dirs=(
   Desktop Documents Downloads Projects scratch .Trash
-  # Freefall's own data (memory, recent tasks): a case must not see the last one's.
-  .freefall
+  # FlyingFree's own data (memory, recent tasks): a case must not see the last one's.
+  .flyingfree
   "E2E/mail"
   "Library/Mail"
   "Library/Containers/com.apple.mail"
@@ -38,7 +38,7 @@ dirs=(
   "Library/Saved Application State"
 )
 domains=(com.apple.menuextra.clock com.apple.dock NSGlobalDomain com.apple.finder com.apple.screencapture)
-apps=(Mail Notes Calendar Safari TextEdit "Visual Studio Code" "System Settings" Preview Terminal Freefall
+apps=(Mail Notes Calendar Safari TextEdit "Visual Studio Code" "System Settings" Preview Terminal FlyingFree
   Calculator Numbers "Google Chrome" Maps Blender)
 # Processes that keep the apps' data open after the apps quit.
 agents=(CalendarAgent SafariBookmarksSyncAgent com.apple.Safari.History NotesMigratorService)
@@ -130,13 +130,13 @@ quit_all() {
 # local.py checks after the reset that none is left. Do Not Disturb, on for the
 # run (helpers/focus.py), keeps new ones from showing.
 banners_close() {
-  local py="$HOME/freefall/.venv/bin/python"
+  local py="$HOME/flyingfree/.venv/bin/python"
   [ -x "$py" ] || return 0
   /usr/bin/perl -e 'alarm 20; exec @ARGV' "$py" "$(dirname "$0")/banners.py" --close >/dev/null 2>&1
   true
 }
 
-# Only the base apps run at a case start: Finder, and Freefall, which the
+# Only the base apps run at a case start: Finder, and FlyingFree, which the
 # restore opens again (an agent app, not listed as foreground anyway). Every
 # other foreground app a case can open quits too, by its process name:
 # Google Chrome (real-031), Photos, Stickies, Calculator, Reminders and the
@@ -154,7 +154,7 @@ foreground_apps() {
 }
 
 is_base_app() {
-  case "$1" in "" | Finder | Freefall | Python | python* | Python*) return 0 ;; esac
+  case "$1" in "" | Finder | FlyingFree | Python | python* | Python*) return 0 ;; esac
   return 1
 }
 
@@ -173,7 +173,7 @@ others_quit() {
 
 # The screenshot UI: settings-005 (Shift-Cmd-5) can leave the Screenshot
 # toolbar or the floating thumbnail of a new screenshot on screen, and the
-# next case's typed request went into it, not into Freefall's ask field
+# next case's typed request went into it, not into FlyingFree's ask field
 # (27 Dec: real-001 never started right after settings-005, in every block of
 # a test run). The thumbnail is turned off for the run (after the defaults
 # import, which puts the base's screencapture keys back) and screencaptureui,
@@ -215,7 +215,7 @@ finder_no_sheet() {
 
 # No Finder window at a case start: 26 Dec, a test Mac had "Downloads" and
 # "Recents" open after a reset (Finder opened again shows Recents by itself).
-# Run last, after Freefall is open again: close every window, a few times
+# Run last, after FlyingFree is open again: close every window, a few times
 # since a window can appear late, and quit Finder if one still holds.
 # scripts/e2e/local.py fails the case as harness if any Finder window is open.
 # A Finder text field still focused once its windows are closed: Finder is quit
@@ -224,7 +224,7 @@ finder_no_sheet() {
 # left a focused Finder AXTextField, and the 78 cases after it failed as
 # harness at the start (scripts/e2e/local.py check_finder_after_reset).
 finder_unfocused() {
-  local py="$HOME/freefall/.venv/bin/python" state
+  local py="$HOME/flyingfree/.venv/bin/python" state
   [ -x "$py" ] || return 0
   state=$(/usr/bin/perl -e 'alarm 15; exec @ARGV' "$py" "$(dirname "$0")/finder_sheet.py" 2>/dev/null | tail -n 1)
   case "$state" in *'"focus": "AXTextField"'* | *'"focus": "AXTextArea"'*) ;; *) return 0 ;; esac
@@ -251,21 +251,21 @@ finder_closed() {
   true
 }
 
-# Freefall's own data at a case start, as on a fresh install: no Recent list
-# (Application Support/Freefall/history.json) and no memory (~/.freefall/
+# FlyingFree's own data at a case start, as on a fresh install: no Recent list
+# (Application Support/FlyingFree/history.json) and no memory (~/.flyingfree/
 # memory.json, sent to the model with each request). 26 Dec, a test Mac held a
-# 233 KB history and a memory of earlier cases' tasks. Freefall is quit by
+# 233 KB history and a memory of earlier cases' tasks. FlyingFree is quit by
 # now (quit_all) and reads both at its launch. Its settings, brain.json and
 # keys stay. The pointer goes to a fixed spot (helpers/case_start.py --park):
 # it places the pill and picks the screen the command box opens on.
 # scripts/e2e/local.py checks all three after the reset.
-freefall_fresh() {
-  rm -f "$HOME/Library/Application Support/Freefall/history.json" "$HOME/.freefall/memory.json"
+flyingfree_fresh() {
+  rm -f "$HOME/Library/Application Support/FlyingFree/history.json" "$HOME/.flyingfree/memory.json"
   pointer_park
 }
 
 pointer_park() {
-  local py="$HOME/freefall/.venv/bin/python"
+  local py="$HOME/flyingfree/.venv/bin/python"
   [ -x "$py" ] || return 0
   /usr/bin/perl -e 'alarm 10; exec @ARGV' "$py" "$(dirname "$0")/case_start.py" --park >/dev/null 2>&1
   true
@@ -417,12 +417,12 @@ case "${1:-}" in
     rm -rf "${HOME:?}/E2E/runs" "${HOME:?}/E2E/app-runs" "${HOME:?}/E2E/spool"
     mkdir -p "$HOME/E2E/runs" "$HOME/E2E/app-runs" "$HOME/E2E/spool"
     printf '' | pbcopy
-    freefall_fresh
+    flyingfree_fresh
     # The app is running and idle at the start of every case, as after a login:
     # ready once its session with the brain is open (the brain's session log
     # appears in E2E/app-runs), or after 30 s.
-    if [ -d "$HOME/Applications/Freefall.app" ]; then
-      open -g "$HOME/Applications/Freefall.app"
+    if [ -d "$HOME/Applications/FlyingFree.app" ]; then
+      open -g "$HOME/Applications/FlyingFree.app"
       for _ in $(seq 1 60); do
         ls "$HOME/E2E/app-runs/"*.jsonl >/dev/null 2>&1 && break
         sleep 0.5

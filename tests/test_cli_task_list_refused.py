@@ -36,7 +36,7 @@ def test_a_refused_second_task_of_a_list_touches_nothing(monkeypatch, tmp_path, 
     capsys.readouterr()
     code = cli.main(["run", "--live", "--yes-live", "--no-tap", "--text", "job a", "--text", "job b"])
     cap = capsys.readouterr()
-    assert code == 2 and "Another Freefall agent is acting" in cap.err
+    assert code == 2 and "Another FlyingFree agent is acting" in cap.err
     with closing(TaskStore(tmp_path / "tasks.sqlite")) as store:
         rows = [(t.id, t.title, t.status) for t in store.list()]
         closed = store.db.execute("SELECT task_id FROM history WHERE kind='task_closed'").fetchall()

@@ -4,7 +4,7 @@ import ZhidianCore
 
 /// "Check for Updates..." and the opt-in daily check (design: src/zhidian/update.py).
 ///
-/// Flow: check (one GET, in the brain), then "Freefall X is available (you
+/// Flow: check (one GET, in the brain), then "FlyingFree X is available (you
 /// have Y). Download?", download with progress in the menu (the brain checks
 /// the signed manifest and SHA-256), stage and check the code signature, then
 /// "Ready. Restart and install?". Two confirmations; never during a task.
@@ -27,16 +27,16 @@ final class UpdateController: NSObject {
     /// The menu item to keep current (title and action), set by the app delegate.
     var changed: () -> Void = {}
     private var timer: Timer?
-    private let work = DispatchQueue(label: "ai.freefall.update")
+    private let work = DispatchQueue(label: "ai.flyingfree.update")
 
-    /// The app's own folder; a dev or test run sets FREEFALL_UPDATE_PROFILE
+    /// The app's own folder; a dev or test run sets FLYINGFREE_UPDATE_PROFILE
     /// so it never touches the real one.
     static var profile: URL {
-        if let p = ProcessInfo.processInfo.environment["FREEFALL_UPDATE_PROFILE"], p.hasPrefix("/") {
+        if let p = ProcessInfo.processInfo.environment["FLYINGFREE_UPDATE_PROFILE"], p.hasPrefix("/") {
             return URL(fileURLWithPath: p)
         }
         return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Freefall")
+            .appendingPathComponent("FlyingFree")
     }
 
     init(state: AppState, appURL: URL = Bundle.main.bundleURL,
@@ -94,9 +94,9 @@ final class UpdateController: NSObject {
         switch phase {
         case .idle: return L10n.tr("Check for Updates…")
         case .checking: return L10n.tr("Checking for Updates…")
-        case .available(let o): return L10n.tr("Download Freefall @1…", "\(o.version)")
-        case .downloading(let o, let pct): return L10n.tr("Downloading Freefall @1… @2%", "\(o.version)", "\(pct)")
-        case .ready(let o, _): return L10n.tr("Restart to Install Freefall @1…", "\(o.version)")
+        case .available(let o): return L10n.tr("Download FlyingFree @1…", "\(o.version)")
+        case .downloading(let o, let pct): return L10n.tr("Downloading FlyingFree @1… @2%", "\(o.version)", "\(pct)")
+        case .ready(let o, _): return L10n.tr("Restart to Install FlyingFree @1…", "\(o.version)")
         case .installing: return L10n.tr("Installing…")
         }
     }
@@ -151,7 +151,7 @@ final class UpdateController: NSObject {
         case .notifyOnly:
             if case .available(let o) = outcome {
                 phase = .available(o)
-                state.updateNote = L10n.tr("Freefall @1 is available (you have @2).", "\(o.version)", "\(o.current)")
+                state.updateNote = L10n.tr("FlyingFree @1 is available (you have @2).", "\(o.version)", "\(o.current)")
             }
         case .tellUser(let words):
             switch outcome {
@@ -166,14 +166,14 @@ final class UpdateController: NSObject {
 
     func askToDownload(_ o: UpdateCheck.Offer) {
         state.updateNote = nil
-        let a = alert(L10n.tr("Freefall @1 is available (you have @2). Download?", "\(o.version)", "\(o.current)"),
+        let a = alert(L10n.tr("FlyingFree @1 is available (you have @2). Download?", "\(o.version)", "\(o.current)"),
                       L10n.tr("@1 from GitHub. ", "\(ByteCountFormatter.string(fromByteCount: o.asset.size, countStyle: .file))")
-                      + L10n.tr("Freefall checks its signature before anything is installed."),
+                      + L10n.tr("FlyingFree checks its signature before anything is installed."),
                       buttons: [L10n.tr("Download"), L10n.tr("Later"), L10n.tr("Release notes")])
         switch a {
         case .alertFirstButtonReturn: download(o)
         case .alertThirdButtonReturn: if let u = o.notesURL { NSWorkspace.shared.open(u) }
-        default: break  // Later: stays in the menu as "Download Freefall X…"
+        default: break  // Later: stays in the menu as "Download FlyingFree X…"
         }
     }
 
@@ -217,7 +217,7 @@ final class UpdateController: NSObject {
     }
 
     func askToRestart(_ o: UpdateCheck.Offer, _ s: UpdateInstaller.Staged) {
-        var info = L10n.tr("Freefall @1 is downloaded and verified. Freefall quits and opens again.", "\(o.version)")
+        var info = L10n.tr("FlyingFree @1 is downloaded and verified. FlyingFree quits and opens again.", "\(o.version)")
         if let note = s.note { info += "\n\n" + note }
         let a = alert(L10n.tr("Ready. Restart and install?"), info, buttons: [L10n.tr("Restart"), L10n.tr("Later")], safeDefault: 1)
         guard a == .alertFirstButtonReturn else { return }
@@ -230,7 +230,7 @@ final class UpdateController: NSObject {
 
     func install(_ s: UpdateInstaller.Staged) {
         guard !appURL.path.contains("/AppTranslocation/") else {
-            return fail(L10n.tr("macOS is running Freefall from a temporary copy. Move Freefall to Applications, open it ")
+            return fail(L10n.tr("macOS is running FlyingFree from a temporary copy. Move FlyingFree to Applications, open it ")
                         + L10n.tr("from there, then check again."), releases: nil)
         }
         phase = .installing
@@ -269,8 +269,8 @@ final class UpdateController: NSObject {
 
     func askToRollback() {
         guard let old = installer.rollbackVersion else { return }
-        let a = alert(L10n.tr("Go back to Freefall @1?", "\(old)"),
-                      L10n.tr("Freefall @1's brain did not start twice in a row. Going back restores the version you ", "\(current)")
+        let a = alert(L10n.tr("Go back to FlyingFree @1?", "\(old)"),
+                      L10n.tr("FlyingFree @1's brain did not start twice in a row. Going back restores the version you ", "\(current)")
                       + L10n.tr("had before the update."), buttons: [L10n.tr("Go back to @1", "\(old)"), L10n.tr("Keep @1", "\(current)")], safeDefault: 1)
         guard a == .alertFirstButtonReturn else { return }
         if case .waitForTask(let why) = UpdateCheck.installGate(taskRunning: taskRunning) { return tell(why, releases: nil) }
@@ -288,7 +288,7 @@ final class UpdateController: NSObject {
     // MARK: - Words
 
     func fail(_ words: String, releases: URL?) {
-        if alert(L10n.tr("Freefall could not update"), words, buttons: releases == nil ? [L10n.tr("OK")] : [L10n.tr("OK"), L10n.tr("View releases")])
+        if alert(L10n.tr("FlyingFree could not update"), words, buttons: releases == nil ? [L10n.tr("OK")] : [L10n.tr("OK"), L10n.tr("View releases")])
             == .alertSecondButtonReturn, let releases {
             NSWorkspace.shared.open(releases)
         }

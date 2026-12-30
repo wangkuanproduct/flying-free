@@ -74,7 +74,7 @@ def _one_loop_per_test():
 
 
 def _sent_press(monkeypatch, toggles: bool) -> dict:
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
     if toggles:
         monkeypatch.setattr(loop, "toggle_task", lambda task: True)
 

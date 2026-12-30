@@ -1,6 +1,6 @@
 """Element numbers after a layout change: never pressed blindly.
 
-A public review (Freefall on a local model): opening an adjustments panel
+A public review (FlyingFree on a local model): opening an adjustments panel
 renumbered the app's elements, and the model kept writing the number the
 Exposure slider had before (now the histogram), 68 commands, exposure still 0.
 

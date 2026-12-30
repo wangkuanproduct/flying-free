@@ -217,7 +217,7 @@ final class AppState: ObservableObject {
         if !UserInputTap.ensureListenAccess() { PermissionsModel.open("Privacy_ListenEvent") }
     }
     /// Ask before sending, deleting, paying or entering credentials (default
-    /// on). Off: Freefall asks only before quitting an app or closing a window
+    /// on). Off: FlyingFree asks only before quitting an app or closing a window
     /// or tab. Sent to the brain in session.create.
     @Published var confirmRisky: Bool { didSet { defaults.set(confirmRisky, forKey: "confirmRisky"); captureChanged(oldValue != confirmRisky) } }
     @Published var countdown: Int {
@@ -234,7 +234,7 @@ final class AppState: ObservableObject {
     @Published var showBuddy: Bool { didSet { defaults.set(showBuddy, forKey: "showBuddy"); overlay.model.visible = showBuddy } }
     @Published var followCursor: Bool { didSet { defaults.set(followCursor, forKey: "followCursor"); overlay.model.followPointer = followCursor } }
     @Published var speed: Double { didSet { defaults.set(speed, forKey: "speed") } }
-    @Published var letModelSeeFreefall: Bool { didSet { defaults.set(letModelSeeFreefall, forKey: "seeFreefall") } }
+    @Published var letModelSeeFlyingFree: Bool { didSet { defaults.set(letModelSeeFlyingFree, forKey: "seeFlyingFree") } }
     /// Settings > Privacy: black out password manager windows in every frame (on by default).
     @Published var hidePasswordManagers: Bool {
         didSet {
@@ -281,7 +281,7 @@ final class AppState: ObservableObject {
     /// mode, only `privateApp`'s windows.
     @Published var captureMode: CaptureMode { didSet { defaults.set(captureMode.rawValue, forKey: "captureMode"); captureChanged(oldValue != captureMode) } }
     @Published var privateApp: String { didSet { defaults.set(privateApp, forKey: "privateApp"); captureChanged(oldValue != privateApp && captureMode == .app) } }
-    /// The companies the user accepted in the disclosure (what Freefall
+    /// The companies the user accepted in the disclosure (what FlyingFree
     /// sends, and to whom). Stored as a set, so turning Live on or switching
     /// the model to a company not in it asks again before any frame or audio
     /// goes there.
@@ -358,7 +358,7 @@ final class AppState: ObservableObject {
     @Published var autoStartBrain: Bool { didSet { defaults.set(autoStartBrain, forKey: "autoStartBrain") } }
     /// Settings > Startup: check GitHub for a signed newer release once a day.
     /// Off by default: until it is on, or the user clicks "Check for Updates...",
-    /// Freefall makes no update request. It only tells; it never downloads by itself.
+    /// FlyingFree makes no update request. It only tells; it never downloads by itself.
     @Published var updateDaily: Bool { didSet { defaults.set(updateDaily, forKey: "updateDailyCheck") } }
     /// Set by the update controller: one line in the popover when the daily check found a release.
     @Published var updateNote: String?
@@ -385,9 +385,9 @@ final class AppState: ObservableObject {
     @Published var voiceRate: Double { didSet { defaults.set(voiceRate, forKey: "voiceRate"); speechChanged() } }
 
     /// The Live model's voice plays only with Speak replies on (opt-in, off by
-    /// default) and never in a quiet session. Never while `Freefall.voiceOutput`
+    /// default) and never in a quiet session. Never while `FlyingFree.voiceOutput`
     /// is off: Live then replies in text.
-    var liveVoice: Bool { Freefall.voiceOutput && voiceOn && !quietSessions }
+    var liveVoice: Bool { FlyingFree.voiceOutput && voiceOn && !quietSessions }
 
     var speechSettings: SpeechSettings {
         SpeechSettings(enabled: voiceOn, engine: voiceEngine, voice: voiceName.isEmpty ? nil : voiceName, rate: voiceRate)
@@ -397,18 +397,18 @@ final class AppState: ObservableObject {
     func speechChanged() {
         session?.speakLive = liveVoice
         // No voice output: no speaker, and the OpenAI key is not read for one.
-        guard Freefall.voiceOutput else { return }
+        guard FlyingFree.voiceOutput else { return }
         session?.setSpeech(speechSettings, key: { KeychainStore.read(account: "OPENAI_API_KEY") })
     }
 
     /// "Play a test reply" (onboarding and Settings > Voice): one fixed line in
     /// the picked voice. No microphone, no brain. The cloud voice sends only
     /// this line to OpenAI, and only with its key saved; otherwise it plays on this Mac.
-    static let testReplyText = L10n.tr("Hi, I'm Freefall. Hold the talk keys and tell me what to do.")
+    static let testReplyText = L10n.tr("Hi, I'm FlyingFree. Hold the talk keys and tell me what to do.")
     var testVoice: SpeechEngine?
 
     func playTestReply(_ text: String = AppState.testReplyText) {
-        guard Freefall.voiceOutput else { return }
+        guard FlyingFree.voiceOutput else { return }
         testVoice?.stop()
         var s = speechSettings
         s.enabled = true
@@ -443,7 +443,7 @@ final class AppState: ObservableObject {
     var workingOpenShortcut: Shortcut? { openShortcutNote == nil ? companion.open : nil }
     /// Set on the launch where a saved ⌃Space was changed to ⌃⇧Space.
     @Published var talkMovedNote: String?
-    /// The latest answer Freefall gave in words (Copy / Insert).
+    /// The latest answer FlyingFree gave in words (Copy / Insert).
     @Published var answer: String?
     @Published var answerNote: String?
     /// The card holds what went wrong (an error, a lost connection), not an
@@ -553,7 +553,7 @@ final class AppState: ObservableObject {
             DispatchQueue.main.async { self.connect() }  // connect() still waits for the disclosure
         }
     }
-    /// Writes what the app found for `freefall-client doctor`; replaced in tests so no file is written.
+    /// Writes what the app found for `flyingfree-client doctor`; replaced in tests so no file is written.
     var recordReadiness: (InputReadiness.Status) -> Void = { InputReadiness.write($0) }
     /// `--self-test` sessions: no screen capture (plain gray frames instead),
     /// no input tap, no Drop flight and no voice, so its dry run asks for no
@@ -615,7 +615,7 @@ final class AppState: ObservableObject {
         modeChosen = picked
         driveStepShown = d.bool(forKey: DriveDefault.stepShownKey)
         mode = DriveDefault.startMode(stored: storedMode, chosen: picked, driveConsent: d.bool(forKey: "driveConsent"))
-        brainURL = d.string(forKey: "brainURL") ?? Freefall.defaultBrainURL
+        brainURL = d.string(forKey: "brainURL") ?? FlyingFree.defaultBrainURL
         allowedLANBrainHost = d.string(forKey: "allowedLANBrainHost")
         if let saved = d.string(forKey: "provider") {
             provider = saved
@@ -651,7 +651,7 @@ final class AppState: ObservableObject {
         showBuddy = d.object(forKey: "showBuddy") as? Bool ?? true
         followCursor = d.object(forKey: "followCursor") as? Bool ?? true
         speed = d.object(forKey: "speed") as? Double ?? 0.5
-        letModelSeeFreefall = d.bool(forKey: "seeFreefall")
+        letModelSeeFlyingFree = d.bool(forKey: "seeFlyingFree")
         hidePasswordManagers = d.object(forKey: "hidePasswordManagers") as? Bool ?? true
         drawingOn = d.object(forKey: "drawingOn") as? Bool ?? true
         drawingsVisible = d.object(forKey: "drawingsVisible") as? Bool ?? true
@@ -669,7 +669,7 @@ final class AppState: ObservableObject {
         voiceLanguage = d.string(forKey: "voiceLanguage") ?? ""
         // Answers are written on screen; speaking them is opt-in (off until turned on).
         // Without voice output a saved "on" from an earlier version is ignored.
-        voiceOn = Freefall.voiceOutput && (d.object(forKey: "voiceOn") as? Bool ?? false)
+        voiceOn = FlyingFree.voiceOutput && (d.object(forKey: "voiceOn") as? Bool ?? false)
         voiceEngine = SpeechSettings.Engine(rawValue: d.string(forKey: "voiceEngine") ?? "") ?? .system  // cloud is opt-in
         voiceName = d.string(forKey: "voiceName") ?? ""
         voiceRate = d.object(forKey: "voiceRate") as? Double ?? 0.5
@@ -783,7 +783,7 @@ final class AppState: ObservableObject {
     }
 
     var brainConfigText: String? {
-        let config = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/freefall/config.toml")
+        let config = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/flyingfree/config.toml")
         return try? String(contentsOf: config, encoding: .utf8)
     }
 
@@ -822,7 +822,7 @@ final class AppState: ObservableObject {
                              active: menuBarActivity.isActive, voiceLocal: voiceStaysLocal, voiceOnly: onlyVoiceLeaves)
     }
 
-    /// Apps Private mode can share: running apps with a Dock icon, not Freefall.
+    /// Apps Private mode can share: running apps with a Dock icon, not FlyingFree.
     static func shareableApps() -> [String] {
         let own = ProcessInfo.processInfo.processIdentifier
         let names = NSWorkspace.shared.runningApplications
@@ -838,7 +838,7 @@ final class AppState: ObservableObject {
     }
 
     /// Someone who accepted the disclosure before its scope widened (it now
-    /// names the text and controls of the app they ask Freefall to use, even
+    /// names the text and controls of the app they ask FlyingFree to use, even
     /// under another window) sees it once more. The session goes on as
     /// before meanwhile: no covered-window text is sent until they accept
     /// (ClientSession.coveredTextAllowed reads `consent.coversScope`).
@@ -918,7 +918,7 @@ final class AppState: ObservableObject {
     }
 
     /// Checks this app's own permissions for a request, records what it found
-    /// for `freefall-client doctor`, and returns the problem that stops the request.
+    /// for `flyingfree-client doctor`, and returns the problem that stops the request.
     /// `--self-test` sessions use gray frames and ask for nothing, so nothing stops them.
     func checkReadiness(for input: InputReadiness.Input) -> InputReadiness.Problem? {
         let permissions = currentPermissions()
@@ -943,7 +943,7 @@ final class AppState: ObservableObject {
         return p
     }
 
-    /// Writes the status file `freefall-client doctor` reads (no keys, no text).
+    /// Writes the status file `flyingfree-client doctor` reads (no keys, no text).
     func recordStatus(_ permissions: InputReadiness.Permissions? = nil) {
         let account = BrainLaunch.provider(named: provider).keyAccount
         let key = account.map { keyIsSaved($0) ? "saved" : "missing" } ?? "not-needed"
@@ -1036,7 +1036,7 @@ final class AppState: ObservableObject {
         if firstLook, !OnboardingFlow.firstLookAllowed(autoStartBrain: autoStartBrain, brainURL: url.absoluteString,
                                                        sessionOpen: false) {
             status = .off
-            failPending(L10n.tr("The first look needs Freefall to start its own brain on this Mac (Settings > Brain)."))
+            failPending(L10n.tr("The first look needs FlyingFree to start its own brain on this Mac (Settings > Brain)."))
             return
         }
         status = .connecting
@@ -1254,11 +1254,11 @@ final class AppState: ObservableObject {
         cfg.confirmCountdown = Double(countdown)
         cfg.captureEnabled = disclosureAccepted
         cfg.pointerTolerance = pointerTolerance
-        cfg.capture.includeOwnWindows = letModelSeeFreefall
+        cfg.capture.includeOwnWindows = letModelSeeFlyingFree
         cfg.capture.hidePasswordManagers = hidePasswordManagers
         cfg.drawingsVisible = drawingsVisible
         cfg.speakLive = liveVoice
-        if Freefall.voiceOutput {
+        if FlyingFree.voiceOutput {
             cfg.speech = speechSettings
             // Read only when the cloud voice is picked; it stays in this process.
             cfg.speechKey = { KeychainStore.read(account: "OPENAI_API_KEY") }
@@ -1291,7 +1291,7 @@ final class AppState: ObservableObject {
             if reconnectAttempt > 0 { recover(after: why) }
             return
         }
-        overlay.setVisibleToCapture(letModelSeeFreefall)
+        overlay.setVisibleToCapture(letModelSeeFlyingFree)
         overlay.drawing.setVisibleToModel(drawingsVisible)
         let s = ClientSession(config: cfg, overlay: overlay)
         s.coveredTextAllowed = { [weak self] in self?.consent.coversScope ?? false }
@@ -1429,7 +1429,7 @@ final class AppState: ObservableObject {
         }
         s.events.clock = { [weak self] c in self?.clock(c) }
         s.events.log = { SessionLog.write($0, url: url) }
-        // Drive: a line about to go to Freefall itself gives the keyboard back to this app first.
+        // Drive: a line about to go to FlyingFree itself gives the keyboard back to this app first.
         s.appToGiveBack = { [weak self] in
             guard let self, let back = self.appBeforeBox,
                   ProcessIdentity.stillBound(back, current: self.processIdentity(back.pid)) else { return nil }
@@ -1456,7 +1456,7 @@ final class AppState: ObservableObject {
         firstTaskFix = nil
         firstTaskAlertWaiting = false
         // Drive: the app that was in front before the command box opened
-        // gets the keyboard back first, or the first key line goes to Freefall.
+        // gets the keyboard back first, or the first key line goes to FlyingFree.
         let back = takeFocusReturn()
         // Drive, the box a non-activating panel with the keyboard: the
         // user's app is still in front, but keys would type into the box.
@@ -1494,22 +1494,22 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// The command box opened but macOS did not give Freefall the keyboard
+    /// The command box opened but macOS did not give FlyingFree the keyboard
     /// (another app kept it), so typing would go to that app: say so.
     func keyboardMissed() {
         SessionLog.write("command box open without the keyboard (another app kept it)")
-        notify(CompanionNotice(short: L10n.tr("Typing is not reaching Freefall"),
-                               full: L10n.tr("The app in front kept the keyboard. Click the Freefall box, then type.")),
+        notify(CompanionNotice(short: L10n.tr("Typing is not reaching FlyingFree"),
+                               full: L10n.tr("The app in front kept the keyboard. Click the FlyingFree box, then type.")),
                state: .error)
     }
 
     // MARK: - Drive: the keyboard goes back after an ask
 
-    /// The last app other than Freefall that became active, bound to that
-    /// process instance: the app the user was in before Freefall took the
+    /// The last app other than FlyingFree that became active, bound to that
+    /// process instance: the app the user was in before FlyingFree took the
     /// keyboard (the command box, a click back into its floating window, a
     /// reopen from Finder). In Drive an ask must give the keyboard back to it
-    /// before the first action: every first key line went to Freefall.
+    /// before the first action: every first key line went to FlyingFree.
     var appBeforeBox: ProcessIdentity?
     var frontmostPID: () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
     var ownPID: pid_t = ProcessInfo.processInfo.processIdentifier
@@ -1544,20 +1544,20 @@ final class AppState: ObservableObject {
     }
     var focusReturnClock: () -> Date = Date.init
 
-    /// An app became active (NSWorkspace). Freefall itself is not noted.
+    /// An app became active (NSWorkspace). FlyingFree itself is not noted.
     func appActivated(_ pid: pid_t) {
         guard pid != ownPID else { return }
         appBeforeBox = processIdentity(pid)
     }
 
     /// The command box is about to open: note the app in front, when it is
-    /// not Freefall (a menu-bar click leaves it in front until then).
+    /// not FlyingFree (a menu-bar click leaves it in front until then).
     func noteBoxOpening() {
         if let pid = frontmostPID() { appActivated(pid) }
     }
 
     /// The app to give the keyboard back to for this ask, or nil: only in
-    /// Drive, and only while Freefall is the app in front (else the keys
+    /// Drive, and only while FlyingFree is the app in front (else the keys
     /// already go to the user's app).
     func takeFocusReturn() -> ProcessIdentity? {
         let mode = session?.config.mode ?? effectiveMode
@@ -1898,7 +1898,7 @@ final class AppState: ObservableObject {
 
     /// Push to talk: hold ⌃Space. In Live mode the mic is already open.
     func startListening() {
-        session?.stopSpeaking()  // the talk shortcut silences Freefall at once
+        session?.stopSpeaking()  // the talk shortcut silences FlyingFree at once
         guard !listening, !live else { return }
         guard disclosureAccepted else { needsDisclosure = true; showDisclosure(); return }
         // A denied microphone records silence: say so instead of showing Listening.
@@ -1914,7 +1914,7 @@ final class AppState: ObservableObject {
         guard let session, status == .connected else {
             if status != .connecting { connect() }
             if case .unreachable = status {
-                overlay.model.showError(L10n.tr("Open Freefall to retry the connection."))
+                overlay.model.showError(L10n.tr("Open FlyingFree to retry the connection."))
             } else {
                 overlay.model.showError(L10n.tr("Connecting. Talk again when ready."))
             }
@@ -2300,7 +2300,7 @@ enum HistoryStore {
     /// Off for `--self-test`: its dry run never reads or joins the user's history.
     static var enabled = true
     static var url: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Freefall")
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("FlyingFree")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("history.json")
     }
@@ -2727,7 +2727,7 @@ private struct TypedNoteScrubber {
 final class PermissionsModel: ObservableObject {
     @Published var screen = CGPreflightScreenCaptureAccess()
     @Published var accessibility = AXPermission.trusted
-    // Microphone state lives in MicrophonePermission (FreefallClient/Audio.swift).
+    // Microphone state lives in MicrophonePermission (FlyingFreeClient/Audio.swift).
     private var timer: Timer?
 
     func poll() {
@@ -2791,7 +2791,7 @@ final class PermissionsModel: ObservableObject {
                                                   request: request,
                                                   wait: { try await Task.sleep(for: PermissionAsk.alertWait) },
                                                   // The alert window in the list, or the alert took the front:
-                                                  // it can come up with Freefall still active.
+                                                  // it can come up with FlyingFree still active.
                                                   alertShown: { alertWindowOpen() || !NSApp.isActive },
                                                   alertOpen: { alertWindowOpen() },
                                                   settingsInFront: front,
@@ -2820,7 +2820,7 @@ final class PermissionsModel: ObservableObject {
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
         guard let pid = PermissionAlertWindow.pid(in: list ?? []),
               let app = NSRunningApplication(processIdentifier: pid) else { return false }
-        NSApp.activate()  // a click in the non-activating command box leaves Freefall inactive
+        NSApp.activate()  // a click in the non-activating command box leaves FlyingFree inactive
         NSApp.yieldActivation(to: app)
         app.activate()
         return true

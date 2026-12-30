@@ -1,6 +1,6 @@
 """`serve --allow-remote` needs the token the MCP HTTP server uses.
 
-Off loopback the brain listens only when FREEFALL_MCP_TOKEN holds a token
+Off loopback the brain listens only when FLYINGFREE_MCP_TOKEN holds a token
 the MCP HTTP server would accept (32+ printable ASCII characters, no
 spaces), and every WebSocket upgrade must send it as `Authorization: Bearer
 <token>`; anything else gets 401 before a session starts. Loopback is
@@ -22,7 +22,7 @@ from zhidian.config import Config
 from test_server import send, until
 from ws_test_server import socket_dir
 
-TOKEN_ENV = "FREEFALL_MCP_TOKEN"
+TOKEN_ENV = "FLYINGFREE_MCP_TOKEN"
 TOKEN = "t0k3n-" + "Qx9Lm4Tz7Wq2Zr8Vb5Nc1Kd6" + "Ae3Hf"  # 35 characters
 
 

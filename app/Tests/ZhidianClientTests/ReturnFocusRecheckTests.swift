@@ -19,7 +19,7 @@ import Testing
     @MainActor func session(fresh: AXContainer?) -> ClientSession {
         var config = SessionConfig()
         config.mode = .background
-        config.targetApp = "FreefallNoSuchFixtureApp"
+        config.targetApp = "FlyingFreeNoSuchFixtureApp"
         let s = ClientSession(config: config)
         s.readFocusContainer = { _ in fresh }
         return s

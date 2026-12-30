@@ -16,7 +16,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-MARKER = Path("/etc/freefall-e2e-vm")  # fixed on purpose, as in agent_service.sh
+MARKER = Path("/etc/flyingfree-e2e-vm")  # fixed on purpose, as in agent_service.sh
 SITE = "http://127.0.0.1:8080"
 PAGE = "/about.html"
 BLANK = {"", "Untitled", "Failed to open page", "missing value"}
@@ -61,11 +61,11 @@ def main(limit: float) -> dict:
 
 if __name__ == "__main__":
     try:
-        in_vm = MARKER.read_text().strip() == "freefall-e2e-vm"
+        in_vm = MARKER.read_text().strip() == "flyingfree-e2e-vm"
     except OSError:
         in_vm = False
     if not in_vm:
-        print("web_probe.py: not the Freefall e2e test VM: nothing opened", file=sys.stderr)
+        print("web_probe.py: not the FlyingFree e2e test VM: nothing opened", file=sys.stderr)
         sys.exit(3)
     limit = float(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10.0
     print(json.dumps(main(limit)))

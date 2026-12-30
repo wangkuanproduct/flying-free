@@ -10,7 +10,7 @@ import Testing
 private final class HitFixtureApp: NSRunningApplication {
     override var localizedName: String? { "Hit Fixture 9a1c" }
     override var processIdentifier: pid_t { 4343 }
-    override var bundleIdentifier: String? { "ai.freefall.hit-fixture-9a1c" }
+    override var bundleIdentifier: String? { "ai.flyingfree.hit-fixture-9a1c" }
     override var bundleURL: URL? { nil }
 }
 

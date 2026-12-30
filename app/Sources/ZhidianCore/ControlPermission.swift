@@ -1,9 +1,9 @@
 import Foundation
 
-/// The macOS permission that lets Freefall press and type in other apps.
+/// The macOS permission that lets FlyingFree press and type in other apps.
 /// macOS 27.3 moved it from Accessibility to "System & App Protection
 /// Override" (support.apple.com/149699), and the Accessibility link opens
-/// that page. Freefall names the page the user lands on, and says that it can
+/// that page. FlyingFree names the page the user lands on, and says that it can
 /// be limited to chosen apps (public #1508). On macOS 27.0 to 27.2 the same
 /// link opens "Device Control and Data Access" while the permission is still
 /// called Accessibility (seen on 27.2.1, public #1582 by jb510).
@@ -33,17 +33,17 @@ public enum ControlPermission {
     /// One line under the permission row, nil where the link opens the page its name says.
     public static func note(_ v: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> String? {
         if opensDeviceControl(v) {
-            return L10n.tr("On this macOS, System Settings shows this permission under @1. Turn on Freefall there.", "\(deviceControlName)")
+            return L10n.tr("On this macOS, System Settings shows this permission under @1. Turn on FlyingFree there.", "\(deviceControlName)")
         }
         guard movesToOverride(v) else { return nil }
-        return L10n.tr("On this macOS, Accessibility for apps like Freefall is called @1. ", "\(overrideName)")
-            + L10n.tr("You can choose only the apps Freefall may control (Ask First or At Any Time) ")
+        return L10n.tr("On this macOS, Accessibility for apps like FlyingFree is called @1. ", "\(overrideName)")
+            + L10n.tr("You can choose only the apps FlyingFree may control (Ask First or At Any Time) ")
             + L10n.tr("instead of Bypass System Protections.")
     }
 
     /// The VoiceOver hint of the button that opens System Settings for it.
     public static func settingsHint(_ v: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> String {
         let page = opensDeviceControl(v) ? deviceControlName : L10n.tr("Privacy & Security > @1", "\(name(v))")
-        return L10n.tr("Opens @1. Turn on Freefall there.", "\(page)")
+        return L10n.tr("Opens @1. Turn on FlyingFree there.", "\(page)")
     }
 }

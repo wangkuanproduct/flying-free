@@ -31,7 +31,7 @@ def files(monkeypatch, tmp_path):
         local_speech.MODELS, SPEC, local_speech.LocalModel("tiny", "org/tiny", "abc123", files, "whisper", "int8")
     )
     monkeypatch.setattr(local_speech, "other_copies", lambda: [])
-    monkeypatch.setenv("FREEFALL_MODELS_DIR", str(tmp_path / "models"))
+    monkeypatch.setenv("FLYINGFREE_MODELS_DIR", str(tmp_path / "models"))
     return data
 
 
@@ -467,7 +467,7 @@ def test_the_catalog_is_pinned_and_each_spec_makes_a_recognizer():
 
 
 def test_language_follows_the_user(monkeypatch):
-    monkeypatch.setenv("FREEFALL_SPEECH_LANGUAGE", "fr-FR")
+    monkeypatch.setenv("FLYINGFREE_SPEECH_LANGUAGE", "fr-FR")
     assert local_speech.language(("en", "de", "es", "fr")) == "fr"
 
 
@@ -476,7 +476,7 @@ def test_language_follows_the_user(monkeypatch):
 )
 def test_language_follows_the_effective_linux_messages_locale(monkeypatch, override, lang, expected):
     monkeypatch.setattr(local_speech.sys, "platform", "linux")
-    monkeypatch.delenv("FREEFALL_SPEECH_LANGUAGE", raising=False)
+    monkeypatch.delenv("FLYINGFREE_SPEECH_LANGUAGE", raising=False)
     monkeypatch.delenv("LC_MESSAGES", raising=False)
     monkeypatch.setenv("LC_ALL", override)
     monkeypatch.setenv("LANG", lang)

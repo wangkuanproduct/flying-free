@@ -34,7 +34,7 @@ private func ratio(_ foreground: Color, _ background: Color) throws -> CGFloat {
 
 @MainActor @Test(arguments: macAppearances)
 func popoverSuppliesItsOwnSurfaceOverLightAndDarkDesktops(_ name: NSAppearance.Name) throws {
-    let suite = "test.freefall.popover." + UUID().uuidString
+    let suite = "test.flyingfree.popover." + UUID().uuidString
     let store = try #require(UserDefaults(suiteName: suite))
     defer { store.removePersistentDomain(forName: suite) }
     let state = AppState(store: store)

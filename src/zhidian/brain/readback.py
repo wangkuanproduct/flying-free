@@ -1,7 +1,7 @@
 """Act, then read back: after a line runs, read the app through accessibility
 and check that the line did what it was for, before the next line runs.
 
-Until now Freefall checked its work at done, and after a whole turn
+Until now FlyingFree checked its work at done, and after a whole turn
 (recover.py, the unchanged-press note): a typed text that never landed, a
 click that hit nothing or a slider that did not move was found one or more
 model calls later, after the rest of the turn had run on a wrong picture of

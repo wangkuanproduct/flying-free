@@ -302,7 +302,7 @@ def test_serve_startup_note_never_shows_credentials():
 
 
 def test_run_voice_never_shows_credentials():
-    """`freefall run --voice` exits with the reason, without the credentials."""
+    """`flyingfree run --voice` exits with the reason, without the credentials."""
     from types import SimpleNamespace
 
     from zhidian.cli import _voice_start
@@ -346,7 +346,7 @@ def test_probe_local_never_shows_credentials(url):
 
 @pytest.mark.parametrize("url", [CREDENTIALED, QUERIED], ids=["refused", "not-running"])
 def test_doctor_voice_check_never_shows_credentials(url):
-    """`freefall doctor` names the local speech URL without its credentials."""
+    """`flyingfree doctor` names the local speech URL without its credentials."""
     from zhidian.cli import voice_check
 
     line, fix = voice_check(Config(stt="whisper-local", base_urls={"whisper-local": url}))

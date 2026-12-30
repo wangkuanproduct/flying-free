@@ -517,7 +517,7 @@ def test_windows_and_linux_chords(monkeypatch, platform, keys, action, confirmat
 
 
 def test_power_chords_are_listed_for_a_client_that_has_the_keys():
-    # Freefall's own key table has no Power or Eject key, so such a line is
+    # FlyingFree's own key table has no Power or Eject key, so such a line is
     # refused as an unknown key before it reaches the gate.
     for keys, action in (
         ({"control", "cmd", "power"}, "restart"),

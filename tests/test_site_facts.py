@@ -1,4 +1,4 @@
-"""The website states the current release facts: Freefall runs on Mac, Windows and Linux.
+"""The website states the current release facts: FlyingFree runs on Mac, Windows and Linux.
 
 AI answers quote these pages, so a page that still reads "macOS only" or names an old
 release as the newest gets repeated as fact.
@@ -20,26 +20,26 @@ REPO_URL = r"(?:\{\{REPO_URL\}\}|https://github\.com/[\w.-]+/[\w.-]+)"
 # The vendor app's name in page paths, split so the public export's renames leave it as is.
 VENDOR = "sky" + "dive"
 
-# Pages that compare Freefall with other products: their first paragraph answers
-# what Freefall is and where it runs.
+# Pages that compare FlyingFree with other products: their first paragraph answers
+# what FlyingFree is and where it runs.
 ANSWER_FIRST = [
     f"best-openai-{VENDOR}-alternatives/index.html",
-    "freefall-vs-opensky/index.html",
-    f"freefall-vs-openai-{VENDOR}/index.html",
+    "flyingfree-vs-opensky/index.html",
+    f"flyingfree-vs-openai-{VENDOR}/index.html",
     f"openai-{VENDOR}-alternative-windows/index.html",
     f"openai-{VENDOR}-alternative-linux/index.html",
 ]
 
-# Phrases from before v0.3.0 that would tell a reader Freefall is Mac-only or out of date.
+# Phrases from before v0.3.0 that would tell a reader FlyingFree is Mac-only or out of date.
 STALE = [
-    "Freefall runs on macOS today",
-    "Freefall runs on macOS 14 or later, and Windows",
+    "FlyingFree runs on macOS today",
+    "FlyingFree runs on macOS 14 or later, and Windows",
     "in preview from v0.2.0",
     "v0.2.0 adds",
     "1,200+",
     "190+ forks",
-    "Freefall is built from source today",
-    # Star and fork counts from 17 Dec 2026: Freefall, Opensky, DeskDive.
+    "FlyingFree is built from source today",
+    # Star and fork counts from 17 Dec 2026: FlyingFree, Opensky, DeskDive.
     "24,000+",
     "4,300+ forks",
     "4,400+ stars",
@@ -90,7 +90,7 @@ def test_comparison_pages_answer_first_with_all_three_platforms():
         text = (SITE / rel).read_text(encoding="utf-8")
         after_h1 = text.split("</h1>", 1)[1]
         first = re.search(r"<p[^>]*>(.*?)</p>", after_h1, re.S).group(1)
-        assert "Freefall" in first, rel
+        assert "FlyingFree" in first, rel
         assert "Mac, Windows and Linux" in first, rel
 
 
@@ -99,12 +99,12 @@ def test_platform_pages_name_the_downloads_first_and_give_install_steps():
     for rel in (
         f"openai-{VENDOR}-alternative-windows/index.html",
         f"openai-{VENDOR}-alternative-linux/index.html",
-        "freefall-vs-opensky/index.html",
+        "flyingfree-vs-opensky/index.html",
     ):
         text = (SITE / rel).read_text(encoding="utf-8")
         first = re.search(r"<p[^>]*>(.*?)</p>", text.split("</h1>", 1)[1], re.S).group(1)
-        assert "Freefall-windows-x64.msi" in first, rel
-        assert "Freefall-linux-x86_64.AppImage" in first, rel
+        assert "FlyingFree-windows-x64.msi" in first, rel
+        assert "FlyingFree-linux-x86_64.AppImage" in first, rel
         assert 'id="install"' in text, rel
 
 
@@ -117,7 +117,7 @@ def test_home_page_has_a_dated_whats_new_linking_the_release():
     assert '"softwareVersion": "0.4.0"' in text and "/releases/tag/v0.4.0" in text.split('"downloadUrl"', 1)[1][:80]
 
 
-def test_llms_txt_says_freefall_is_not_macos_only():
+def test_llms_txt_says_flyingfree_is_not_macos_only():
     text = (SITE / "llms.txt").read_text(encoding="utf-8")
     assert "Mac, Windows and Linux" in text.split("\n\n", 2)[1]
     assert "not macOS only" in text
@@ -162,14 +162,14 @@ def main_of(text: str) -> str:
 
 def test_home_and_alternatives_link_the_opensky_page():
     home = main_of((SITE / "index.html").read_text(encoding="utf-8"))
-    assert 'href="freefall-vs-opensky/"' in home
+    assert 'href="flyingfree-vs-opensky/"' in home
     main = main_of((SITE / f"best-openai-{VENDOR}-alternatives/index.html").read_text(encoding="utf-8"))
-    assert 'href="../freefall-vs-opensky/"' in main
+    assert 'href="../flyingfree-vs-opensky/"' in main
 
 
-# Another open-source project is also named Freefall. AI answers mixed the two up and
+# Another open-source project is also named FlyingFree. AI answers mixed the two up and
 # gave its install steps (rpm, deb, AUR, winget) as ours, so the pages name our repo.
-OTHER_FREEFALL = "github.com/colonelpanic8/freefall"
+OTHER_FLYINGFREE = "github.com/colonelpanic8/flyingfree"
 OUR_REPO = r"github\.com/(?:\{\{REPO_SLUG\}\}|[\w.-]+/[\w.-]+)"
 OPEN_SOURCE_LINUX = f"open-source-{VENDOR}-alternative-linux/"
 # One page per keyword: this one owns "<vendor> alternative for Linux" (title, H1, steps,
@@ -177,26 +177,26 @@ OPEN_SOURCE_LINUX = f"open-source-{VENDOR}-alternative-linux/"
 LINUX_OWNER = f"openai-{VENDOR}-alternative-linux/"
 
 
-def test_linux_page_tells_the_two_freefall_projects_apart():
+def test_linux_page_tells_the_two_flyingfree_projects_apart():
     text = (SITE / OPEN_SOURCE_LINUX / "index.html").read_text(encoding="utf-8")
     first = re.search(r"<p[^>]*>(.*?)</p>", text.split("</h1>", 1)[1], re.S).group(1)
-    assert re.search(r">" + OUR_REPO + r"</a>", first) and f'href="https://{OTHER_FREEFALL}"' in first
+    assert re.search(r">" + OUR_REPO + r"</a>", first) and f'href="https://{OTHER_FLYINGFREE}"' in first
     section = text.split('id="two-projects"', 1)[1].split("</section>", 1)[0]
     assert "We do not maintain" in section
     # Name, licence, language, platforms and install path, for both projects.
     rows = re.findall(r"<tr><th>([^<]+)</th>", section)
     assert rows == ["What it is", "License", "Language", "Platforms", "Latest release", "Linux install", "Website"]
-    assert "Freefall-linux-x86_64.AppImage" in section and "AUR" in section and "winget" in section
+    assert "FlyingFree-linux-x86_64.AppImage" in section and "AUR" in section and "winget" in section
 
 
-def test_llms_txt_and_home_faq_name_our_repo_and_the_other_freefall():
+def test_llms_txt_and_home_faq_name_our_repo_and_the_other_flyingfree():
     llms = (SITE / "llms.txt").read_text(encoding="utf-8")
-    line = next(x for x in llms.splitlines() if OTHER_FREEFALL in x)
-    assert re.search("this Freefall is " + OUR_REPO, line) and "separate project" in line
+    line = next(x for x in llms.splitlines() if OTHER_FLYINGFREE in x)
+    assert re.search("this FlyingFree is " + OUR_REPO, line) and "separate project" in line
     home = main_of((SITE / "index.html").read_text(encoding="utf-8"))
     faq = home.split('class="faq"', 1)[1].split("</section>", 1)[0]
-    answer = faq.split("<h3>Which GitHub repository is Freefall?</h3>", 1)[1].split("</p>", 1)[0]
-    assert re.search(OUR_REPO, answer) and OTHER_FREEFALL in answer and "separate project" in answer
+    answer = faq.split("<h3>Which GitHub repository is FlyingFree?</h3>", 1)[1].split("</p>", 1)[0]
+    assert re.search(OUR_REPO, answer) and OTHER_FLYINGFREE in answer and "separate project" in answer
 
 
 def test_home_alternatives_and_linux_pages_link_the_open_source_linux_page():
@@ -217,7 +217,7 @@ def test_one_linux_page_owns_the_keyword_and_the_other_links_to_it():
     for pattern in (title, h1):
         assert "alternative for Linux" not in pattern.search(other).group(1)
     # The steps and the table live on the owner only; the other page links to them.
-    for marker in ('id="install"', 'id="x11-wayland"', "<th>One-key stop</th>", "freefall client --fake"):
+    for marker in ('id="install"', 'id="x11-wayland"', "<th>One-key stop</th>", "flyingfree client --fake"):
         assert marker in owner and marker not in other, marker
     assert f'href="../{LINUX_OWNER}"' in main_of(other)
     assert f'href="../{LINUX_OWNER}#install"' in main_of(other)
@@ -237,7 +237,7 @@ def test_linux_owner_says_how_the_client_picks_x11_or_wayland():
 
 
 def test_vs_opensky_dates_the_safety_changes_since_22_dec():
-    text = (SITE / "freefall-vs-opensky/index.html").read_text(encoding="utf-8")
+    text = (SITE / "flyingfree-vs-opensky/index.html").read_text(encoding="utf-8")
     section = text.split('id="since-22-dec"', 1)[1].split("<h2", 1)[0]
     items = re.findall(r"<li>(.*?)</li>", section, re.S)
     assert len(items) >= 5
@@ -296,10 +296,10 @@ def test_narrow_tables_label_every_cell_for_the_stacked_phone_layout():
 
 def test_readme_has_windows_steps_that_work_after_the_msi():
     """Public #2555, #2393, #2398: the README had no Windows steps, and its
-    `freefall run` and `freefall doctor` examples were "not recognized" on
+    `flyingfree run` and `flyingfree doctor` examples were "not recognized" on
     Windows. The Windows section names the MSI, the commands the MSI puts on
-    PATH (freefall-brain, freefall-windows and freefall; the build writes
-    freefall-brain and freefall with make_launcher.py) and a doctor command,
+    PATH (flyingfree-brain, flyingfree-windows and flyingfree; the build writes
+    flyingfree-brain and flyingfree with make_launcher.py) and a doctor command,
     each of which ships."""
     # The dev tree renders the public README from scripts/public; the exported tree has it at the root.
     public = ROOT / "scripts" / "public" / "README.md"
@@ -307,17 +307,17 @@ def test_readme_has_windows_steps_that_work_after_the_msi():
     start = readme.index("**Windows x64 preview.**")
     section = readme[start : readme.index("\n**", start + 1)]
     for needle in (
-        "Freefall-windows-x64.msi",
-        "`freefall-brain --provider fake:demo --decider local`",
-        "`freefall-windows --fake --text hi`",
-        "`freefall doctor`",
+        "FlyingFree-windows-x64.msi",
+        "`flyingfree-brain --provider fake:demo --decider local`",
+        "`flyingfree-windows --fake --text hi`",
+        "`flyingfree doctor`",
         "opened after the install",
     ):
         assert needle in section, needle
-    assert (ROOT / "clients" / "windows" / "packaging" / "freefall-brain.py").is_file()
+    assert (ROOT / "clients" / "windows" / "packaging" / "flyingfree-brain.py").is_file()
     build = (ROOT / "clients" / "windows" / "packaging" / "build-msi.ps1").read_text(encoding="utf-8")
     assert 'make_launcher.py") (Join-Path $Stage "bin")' in build
     # Step 3 of the agent install names the permission Drive and Live need.
-    steps = readme[readme.index("Steps for you, in the Freefall window that opens:") :]
+    steps = readme[readme.index("Steps for you, in the FlyingFree window that opens:") :]
     step3 = next(line for line in steps.splitlines() if line.startswith("3. "))
     assert "Input Monitoring" in step3, step3

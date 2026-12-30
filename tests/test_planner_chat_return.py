@@ -53,7 +53,7 @@ async def replay(
     for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     if risk is not None:
-        monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": risk, "step_done": step_done}))
+        monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": risk, "step_done": step_done}))
     planner = FakeProvider(script=script)
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []

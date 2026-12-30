@@ -4,7 +4,7 @@ import Foundation
 import ZhidianCore
 
 public struct SessionConfig {
-    public var brainURL = URL(string: Freefall.defaultBrainURL)!
+    public var brainURL = URL(string: FlyingFree.defaultBrainURL)!
     /// Background (acting, pointer untouched) by default; Dry-run on request.
     public var mode: InputMode = .background
     public var driveConsent = false
@@ -29,7 +29,7 @@ public struct SessionConfig {
     /// the reported frontmost app stay limited to that app.
     public var isPrivate: Bool { captureMode.guardsFrames(targetApp: targetApp) }
     public var captureEnabled = true
-    /// Without an overlay (freefall-client), confirmations are answered by this policy.
+    /// Without an overlay (flyingfree-client), confirmations are answered by this policy.
     public var autoConfirm: Bool? = nil
     public var staleMs: Double = 1500
     /// The companion flies to each pointer or element action. It flies
@@ -37,7 +37,7 @@ public struct SessionConfig {
     public var flyToTargets = true
     /// Stop a running command when the user touches the mouse or keyboard.
     /// nil = by mode: on for drive and dry-run, off for background (the user
-    /// keeps working while Freefall acts inside another app; Esc twice still
+    /// keeps working while FlyingFree acts inside another app; Esc twice still
     /// stops everything).
     public var interruptOnUserInput: Bool? = nil
     /// Guide never acts, so the user's own clicks (following the pointer)
@@ -47,18 +47,18 @@ public struct SessionConfig {
     /// Applies in Drive and Dry-run; Background keeps Standard.
     public var pointerTolerance: PointerTolerance = .standard
     public var takeoverTolerance: PointerTolerance { pointerTolerance.effective(for: mode) }
-    /// Live mode: play the agent's voice (brain -> client PCM). Off for freefall-client.
+    /// Live mode: play the agent's voice (brain -> client PCM). Off for flyingfree-client.
     public var speakLive = false
     /// This client streams the microphone (the app). The command-line client
     /// streams none, so its overlay never shows Listening: Live sees the
     /// screen there but hears nothing (public #1182).
     public var sendsMicrophone = true
-    /// Spoken `say` lines (Settings > Voice). nil = silent (freefall-client default).
+    /// Spoken `say` lines (Settings > Voice). nil = silent (flyingfree-client default).
     public var speech: SpeechSettings?
     /// The OpenAI key for the optional cloud voice, read only when it is picked.
     public var speechKey: () -> String? = { nil }
     /// Push to talk's last speech path (OnDeviceSpeech.swift): nil = none
-    /// (freefall-client). The app passes Apple's on-device recognizer.
+    /// (flyingfree-client). The app passes Apple's on-device recognizer.
     public var onDeviceSpeech: OnDeviceRecognizer?
     /// The language Apple's on-device speech listens for.
     public var speechLocale: Locale = .current
@@ -92,7 +92,7 @@ public struct GuideMark: Equatable, Sendable {
     }
 }
 
-/// What the UI (or freefall-client) hears about. All callbacks run on the main queue.
+/// What the UI (or flyingfree-client) hears about. All callbacks run on the main queue.
 public struct SessionEvents {
     public var log: (LogLine) -> Void = { _ in }
     public var connected: (SessionCreated) -> Void = { _ in }
@@ -125,10 +125,10 @@ public final class ClientSession {
     public var confirmCountdown: Double
     /// Live voice playback, copied from `config` so turning spoken replies off
     /// in Settings silences the session that is already open.
-    /// Always false while `Freefall.voiceOutput` is off: Live replies in text.
+    /// Always false while `FlyingFree.voiceOutput` is off: Live replies in text.
     public var speakLive: Bool {
         didSet {
-            if !Freefall.voiceOutput { speakLive = false; return }  // never touches the lazy player
+            if !FlyingFree.voiceOutput { speakLive = false; return }  // never touches the lazy player
             if oldValue, !speakLive { voice?.flush() }
         }
     }
@@ -185,7 +185,7 @@ public final class ClientSession {
     /// Input this session started and has not finished: a command queued or
     /// running, or a key or mouse button still held. Stop clears all of it.
     public var inputUnfinished: Bool { inFlight != nil || !queue.isEmpty || !executor.held.isEmpty }
-    let work = DispatchQueue(label: "freefall.exec")
+    let work = DispatchQueue(label: "flyingfree.exec")
     /// The task whose opens decide where web links go (Executor.openedApp).
     var openedForTask: String?
 
@@ -199,7 +199,7 @@ public final class ClientSession {
         if id == tracked, state == "done" || state == "stopped" { return (nil, true) }
         return (tracked, false)
     }
-    let axWork = DispatchQueue(label: "freefall.ax")
+    let axWork = DispatchQueue(label: "flyingfree.ax")
     /// The app an AX read looks at, and a target's process by name. Tests
     /// swap them to see which process would have been read.
     var appForAX: (String?, ProcessIdentity?) -> NSRunningApplication? = { AXSearch.app(target: $0, bound: $1) }
@@ -213,8 +213,8 @@ public final class ClientSession {
     /// held, or Live on). The app owns the microphone, so it answers; nil
     /// counts Live alone. Read on the main thread, where brain events land.
     public var microphoneOpen: (() -> Bool)?
-    /// Live voice playback; nil, and never made, while `Freefall.voiceOutput` is off.
-    lazy var voice: VoicePlayer? = Freefall.voiceOutput ? VoicePlayer() : nil
+    /// Live voice playback; nil, and never made, while `FlyingFree.voiceOutput` is off.
+    lazy var voice: VoicePlayer? = FlyingFree.voiceOutput ? VoicePlayer() : nil
     var lastState: ClientState?
     var lastFocus: (role: String, title: String, context: String, chrome: Bool?)?
     var lastFocusAfter: String?  // the last command run when `lastFocus` was read
@@ -344,7 +344,7 @@ public final class ClientSession {
     public init(config: SessionConfig, overlay: OverlayController? = nil) {
         self.config = config
         confirmCountdown = config.confirmCountdown
-        speakLive = Freefall.voiceOutput && config.speakLive
+        speakLive = FlyingFree.voiceOutput && config.speakLive
         self.overlay = overlay
         executor = Executor(mode: config.mode, targetApp: config.targetApp, clock: clock)
         executor.restrictClicksToTarget = config.captureMode.restrictsClicks(targetApp: config.targetApp)
@@ -395,22 +395,22 @@ public final class ClientSession {
             _ = done.wait(timeout: .now() + 0.3)
             return moved.value
         }
-        // Drive: a press refused at a Freefall window that does not move names
+        // Drive: a press refused at a FlyingFree window that does not move names
         // it in the client log (T8 mail-005 left no way to tell which one).
         executor.onOwnWindowRefusal = { [weak self] kind in
-            DispatchQueue.main.async { self?.events.log("a press was refused: Freefall's \(public: kind) is at that point") }
+            DispatchQueue.main.async { self?.events.log("a press was refused: FlyingFree's \(public: kind) is at that point") }
         }
-        if Freefall.voiceOutput, let s = config.speech { setSpeech(s, key: config.speechKey) }
+        if FlyingFree.voiceOutput, let s = config.speech { setSpeech(s, key: config.speechKey) }
     }
 
     /// Whether the main thread moved the pill (`moveOwnPill`).
     final class PillMove: @unchecked Sendable { var value = false }
 
     /// Swap the voice (Settings > Voice changed): stops the old one first.
-    /// Makes no speaker, and reads no key, while `Freefall.voiceOutput` is off.
+    /// Makes no speaker, and reads no key, while `FlyingFree.voiceOutput` is off.
     public func setSpeech(_ settings: SpeechSettings?, key: () -> String?) {
         speaker?.stop()
-        speaker = Freefall.voiceOutput ? settings.flatMap { Speech.make($0, openAIKey: key) } : nil
+        speaker = FlyingFree.voiceOutput ? settings.flatMap { Speech.make($0, openAIKey: key) } : nil
         if let cloud = speaker as? OpenAISpeech {
             cloud.onError = { [weak self] m in DispatchQueue.main.async { self?.events.log("\(m)") } }
         }
@@ -429,7 +429,7 @@ public final class ClientSession {
 
     /// What this client tells the brain it can do.
     var capabilities: [String] {
-        var c = Freefall.capabilities
+        var c = FlyingFree.capabilities
         if overlay != nil {
             c.append("say.stream")  // the bubble shows a say line's words as they stream
             c.append("draw")
@@ -445,7 +445,7 @@ public final class ClientSession {
         connection.onOpen = { [weak self] in self?.opened() }
         connection.onEvent = { [weak self] in self?.handle($0) }
         connection.onMedia = { [weak self] m in
-            guard let self, self.mayTalk, m.kind == .voice, Freefall.voiceOutput, self.speakLive, !self.stopped else { return }
+            guard let self, self.mayTalk, m.kind == .voice, FlyingFree.voiceOutput, self.speakLive, !self.stopped else { return }
             self.voice?.play(m.payload)
         }
         connection.onClose = { [weak self] why in
@@ -467,7 +467,7 @@ public final class ClientSession {
             }
             if !t.start() {
                 if config.mode == .drive {
-                    // So Freefall is listed under Input Monitoring to turn on.
+                    // So FlyingFree is listed under Input Monitoring to turn on.
                     _ = requestListenAccess()
                     events.disconnected(InputReadiness.driveNeedsInputMonitoring)
                     return
@@ -572,7 +572,7 @@ public final class ClientSession {
         return true
     }
 
-    public static let unverifiedBrain = L10n.tr("Another program is answering on the brain's port and could not prove it is the brain Freefall started. Nothing was sent to it.")
+    public static let unverifiedBrain = L10n.tr("Another program is answering on the brain's port and could not prove it is the brain FlyingFree started. Nothing was sent to it.")
 
     /// A capturer for this session. A restart (Private mode retry) continues
     /// the numbering: the brain refuses a frame whose seq is not above the
@@ -808,7 +808,7 @@ public final class ClientSession {
         let message: String
         if !permitted {
             message = L10n.tr("Check Screen Recording permission")
-        } else if cause.domain == "Freefall", cause.code == 2 {
+        } else if cause.domain == "FlyingFree", cause.code == 2 {
             message = source.options.targetApp == nil ? L10n.tr("Choose an app to share") : L10n.tr("Show the shared app's window")
         } else {
             message = L10n.tr("Screen capture failed. Try reconnecting.")
@@ -1027,7 +1027,7 @@ public final class ClientSession {
     }
     /// Hit tests run here, not behind the table reads on `axWork`: the brain
     /// waits for them before a click.
-    let hitWork = DispatchQueue(label: "freefall.ax.hit")
+    let hitWork = DispatchQueue(label: "flyingfree.ax.hit")
 
     /// `ax.query` with a point (capability `ax.hit`): what a click at
     /// [x, y], pixels of frame `frame_seq`, would land on now, for the
@@ -1061,7 +1061,7 @@ public final class ClientSession {
     /// On-demand focus reads run here, not behind the table reads on
     /// `axWork`: the brain waits for them (about 0.45 s at most) before a
     /// Space, Return or spaced typing line.
-    let focusWork = DispatchQueue(label: "freefall.ax.focus")
+    let focusWork = DispatchQueue(label: "flyingfree.ax.focus")
     /// The focused element as `AXSearch.focus(of:)` reads it. Replaceable in tests.
     var readFocusNow: (NSRunningApplication?) -> (role: String, title: String, context: String, chrome: Bool?)? = { AXSearch.focus(of: $0) }
     /// A focus read on demand starts this long after the command it follows
@@ -1362,7 +1362,7 @@ public final class ClientSession {
     /// it has still holds for this frame). With a target app the table holds
     /// that app's elements and nothing else (in Private mode, of the process
     /// instance the capture is bound to). With the whole screen shared and
-    /// none, the app commands go to (`screenTables`); with Freefall in front
+    /// none, the app commands go to (`screenTables`); with FlyingFree in front
     /// in Drive that is no app, and the table is empty. Password fields are
     /// listed by role and frame only in both (ElementReader). One read at a
     /// time; the newest frame waiting goes next.
@@ -1502,7 +1502,7 @@ public final class ClientSession {
     var launchLookup: (path: String, pid: pid_t?)?
     /// A launch lookup is running; the next one starts after it answers.
     var lookingUpLaunch = false
-    let launchLookupQueue = DispatchQueue(label: "freefall.launch-lookup", qos: .utility)
+    let launchLookupQueue = DispatchQueue(label: "flyingfree.launch-lookup", qos: .utility)
 
     /// The app key lines go to, for the state report (public #3444). Runs on
     /// the main thread and never waits: while an app a Background `open`
@@ -1997,11 +1997,11 @@ public final class ClientSession {
                            clip: inkClip(m)))
     }
 
-    /// A `say` line: the bubble. Spoken too only with `Freefall.voiceOutput`
+    /// A `say` line: the bubble. Spoken too only with `FlyingFree.voiceOutput`
     /// on, and never while Live is talking itself.
     func say(_ text: String) {
         overlay?.model.say(text)
-        if Freefall.voiceOutput, live == nil, !stopped { speaker?.speak(text) }
+        if FlyingFree.voiceOutput, live == nil, !stopped { speaker?.speak(text) }
         events.say(text)
     }
 
@@ -2167,7 +2167,7 @@ public final class ClientSession {
         let cmd = queue.removeFirst()
         inFlight = cmd
         busy = true
-        // The user can see that Freefall acts, and Stop it.
+        // The user can see that FlyingFree acts, and Stop it.
         if IndicatorWatch.check(.command) { events.log("indicator miss: cmd \(id: cmd.cmd_id), \(public: IndicatorWatch.counts)") }
         // An Insert's `type` line, checked before any backend is picked.
         if insertPending, case .type? = CommandParser.parse(cmd.line)?.command {
@@ -2191,9 +2191,9 @@ public final class ClientSession {
             finish(cmd, ExecOutcome(ok: false, error: "bad_command: \(reason)", via: "none"))
             return
         }
-        // Drive with no shared app: Freefall in front would take this line's
+        // Drive with no shared app: FlyingFree in front would take this line's
         // keys or clicks. Give the keyboard back to the user's app first.
-        if let back = freefallInFront(command, backend: backend) {
+        if let back = flyingfreeInFront(command, backend: backend) {
             giveBack(cmd, to: back, ticket: ticket)
             return
         }
@@ -2402,10 +2402,10 @@ public final class ClientSession {
         return out
     }
 
-    // MARK: - Drive: Freefall in front at an action
+    // MARK: - Drive: FlyingFree in front at an action
 
-    /// The app Freefall should give the keyboard back to: the last app other
-    /// than Freefall that became active (set by the app). Nil: none known.
+    /// The app FlyingFree should give the keyboard back to: the last app other
+    /// than FlyingFree that became active (set by the app). Nil: none known.
     public var appToGiveBack: () -> pid_t? = { nil }
     var ownPID: pid_t = ProcessInfo.processInfo.processIdentifier
     var frontPID: () -> pid_t? = { Apps.frontmost?.processIdentifier }
@@ -2420,9 +2420,9 @@ public final class ClientSession {
     var lastGiveBack: Double?
     static let giveBackEvery: Double = 10
 
-    static let freefallWasInFront = ExecOutcome(
+    static let flyingfreeWasInFront = ExecOutcome(
         ok: false, error: "stale_target", via: "none",
-        observed: ["detail": "Freefall was in front; the app the user was in is in front again, nothing was posted"])
+        observed: ["detail": "FlyingFree was in front; the app the user was in is in front again, nothing was posted"])
 
     /// Lines whose keys or pointer go to the app in front in Drive.
     static func postsToFront(_ c: Command) -> Bool {
@@ -2436,10 +2436,10 @@ public final class ClientSession {
     }
 
     /// The app to bring back, when a Drive line with no shared app would go
-    /// to Freefall itself: Freefall in front (its command box, or macOS
+    /// to FlyingFree itself: FlyingFree in front (its command box, or macOS
     /// activating it late after the box asked), a known other app, and no
     /// such attempt in the last `giveBackEvery` seconds.
-    func freefallInFront(_ command: Command, backend: Executor) -> pid_t? {
+    func flyingfreeInFront(_ command: Command, backend: Executor) -> pid_t? {
         guard backend.mode == .drive, config.targetApp == nil, Self.postsToFront(command),
               frontPID() == ownPID, let back = appToGiveBack(), back != ownPID else { return nil }
         if let t = lastGiveBack, clock.now() - t < Self.giveBackEvery { return nil }
@@ -2448,19 +2448,19 @@ public final class ClientSession {
 
     /// Bring `back` forward, wait until it is in front (or `giveBackWait`),
     /// send a fresh client.state, and refuse the line with `stale_target`:
-    /// the brain planned it with Freefall in front, so it looks again.
+    /// the brain planned it with FlyingFree in front, so it looks again.
     func giveBack(_ cmd: WireCommand, to back: pid_t, ticket: UUID) {
         lastGiveBack = clock.now()
-        events.log("cmd \(id: cmd.cmd_id): Freefall was in front; giving the keyboard back")
+        events.log("cmd \(id: cmd.cmd_id): FlyingFree was in front; giving the keyboard back")
         guard activateApp(back) else {
-            reportStateNow { [weak self] in self?.finishIfCurrent(cmd, Self.freefallWasInFront, ticket: ticket) }
+            reportStateNow { [weak self] in self?.finishIfCurrent(cmd, Self.flyingfreeWasInFront, ticket: ticket) }
             return
         }
         let deadline = clock.now() + giveBackWait
         func poll() {
             guard generation == ticket else { return }
             if frontPID() == back || !(clock.now() < deadline) {
-                reportStateNow { [weak self] in self?.finishIfCurrent(cmd, Self.freefallWasInFront, ticket: ticket) }
+                reportStateNow { [weak self] in self?.finishIfCurrent(cmd, Self.flyingfreeWasInFront, ticket: ticket) }
                 return
             }
             giveBackAfter(giveBackPoll) { poll() }
@@ -2478,7 +2478,7 @@ public final class ClientSession {
 
     static let commandBoxHadKeyboard = ExecOutcome(
         ok: false, error: "stale_target", via: "none",
-        observed: ["detail": "the Freefall command box had the keyboard; it was closed, nothing was posted"])
+        observed: ["detail": "the FlyingFree command box had the keyboard; it was closed, nothing was posted"])
 
     /// Lines whose keys go to the key window in Drive. Clicks are not among
     /// them: a click on another app's window takes the keyboard from the box
@@ -2493,9 +2493,9 @@ public final class ClientSession {
     }
 
     /// A Drive key line with no shared app while the command box has the
-    /// keyboard (the user opened it during a task, Freefall not in front):
+    /// keyboard (the user opened it during a task, FlyingFree not in front):
     /// its keys would type into the box. Once per `giveBackEvery`, as
-    /// `freefallInFront`; after that the executor still refuses such keys.
+    /// `flyingfreeInFront`; after that the executor still refuses such keys.
     func boxHoldsKeys(_ command: Command, backend: Executor) -> Bool {
         guard backend.mode == .drive, config.targetApp == nil, Self.postsKeys(command),
               commandBoxHasKeyboard() else { return false }
@@ -2570,7 +2570,7 @@ public final class ClientSession {
         retryMailFocusWhenQuiet()
         send(EventType.commandResults, CommandResults(results: [commandResult(cmd, out)]))
         // The local note may name another app: log and show it, never send it.
-        // While the model may see Freefall the pill can land in a frame, so
+        // While the model may see FlyingFree the pill can land in a frame, so
         // it then shows the error without the name.
         if let note = out.localNote {
             events.log("cmd \(id: cmd.cmd_id): \(note)")

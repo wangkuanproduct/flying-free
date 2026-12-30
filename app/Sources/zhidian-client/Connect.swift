@@ -44,7 +44,7 @@ enum Connect {
         }
         cfg.speakLive = args.flags.contains("speak")
         cfg.sendsMicrophone = false  // this client never opens the microphone (public #1182)
-        if !Freefall.voiceOutput && (args.flags.contains("speak") || !["off", nil].contains(args.options["tts"])) {
+        if !FlyingFree.voiceOutput && (args.flags.contains("speak") || !["off", nil].contains(args.options["tts"])) {
             print("note: spoken replies are not in this version; --speak and --tts are ignored")
         }
         // --tts system|openai|off: speak `say` lines (off by default here).

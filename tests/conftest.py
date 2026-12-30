@@ -91,8 +91,8 @@ def _no_real_speech_models(tmp_path_factory: pytest.TempPathFactory, monkeypatch
     """Push to talk falls back to a speech model downloaded on this computer:
     tests never see the real models folder, or a developer's downloaded model
     would answer where the test expects an error. Tests that need one set
-    FREEFALL_MODELS_DIR themselves."""
-    monkeypatch.setenv("FREEFALL_MODELS_DIR", str(tmp_path_factory.mktemp("speech-models")))
+    FLYINGFREE_MODELS_DIR themselves."""
+    monkeypatch.setenv("FLYINGFREE_MODELS_DIR", str(tmp_path_factory.mktemp("speech-models")))
 
 
 @pytest.fixture(autouse=True)
@@ -101,8 +101,8 @@ def _no_callers_data_dirs(monkeypatch: pytest.MonkeyPatch):
     in the shell that runs the tests would replace each test's temporary one:
     a second run read the first run's catalog cache, and runs wrote outside
     their temporary folder. Tests that need one set it themselves."""
-    monkeypatch.delenv("FREEFALL_DATA_DIR", raising=False)
-    monkeypatch.delenv("FREEFALL_RUNS_DIR", raising=False)
+    monkeypatch.delenv("FLYINGFREE_DATA_DIR", raising=False)
+    monkeypatch.delenv("FLYINGFREE_RUNS_DIR", raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -159,13 +159,13 @@ def _acting_lock_per_test(tmp_path_factory: pytest.TempPathFactory, monkeypatch:
 
 
 @pytest.fixture(autouse=True)
-def _no_installed_freefall_app(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
-    """`freefall doctor` looks for Freefall.app and its readiness.json: each test
+def _no_installed_flyingfree_app(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch):
+    """`flyingfree doctor` looks for FlyingFree.app and its readiness.json: each test
     sees an empty home and no /Applications copy, never this computer's."""
     from zhidian import app_status
 
     home = tmp_path_factory.mktemp("app-home")
-    monkeypatch.setattr(app_status, "APP_PLACES", (home / "Applications/Freefall.app",))
+    monkeypatch.setattr(app_status, "APP_PLACES", (home / "Applications/FlyingFree.app",))
     real_check = app_status.check
     monkeypatch.setattr(app_status, "check", lambda home_=None, now=None: real_check(home_ or home, now))
 

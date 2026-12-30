@@ -31,7 +31,7 @@ def timeout_for(url: str) -> httpx.Timeout:
     return LOCAL_TIMEOUT if host and _is_loopback(host) else DEFAULT_TIMEOUT
 
 
-USER_AGENT = "freefall/0.1"
+USER_AGENT = "flyingfree/0.1"
 
 # How long an idle pooled connection is kept for the next call. httpx's own
 # default is 5 s, shorter than the pause between two requests of a user, so
@@ -237,12 +237,12 @@ def _parse_sse_lines(parts: list[str]) -> tuple[Any, bool]:
 
 
 def model_not_found_hint(model_spec: str) -> str:
-    """After a 404: which model Freefall asked for, and where that name is
+    """After a 404: which model FlyingFree asked for, and where that name is
     set (public #1276: a config model that was not the one used)."""
     vendor = model_spec.partition(":")[0]
     return (
-        f' Freefall asked this server for the model "{model_spec}", from the `provider` setting.'
-        " Pick a model the server has: in the app, Settings > Models; in ~/.config/freefall/config.toml,"
+        f' FlyingFree asked this server for the model "{model_spec}", from the `provider` setting.'
+        " Pick a model the server has: in the app, Settings > Models; in ~/.config/flyingfree/config.toml,"
         f' provider = "{vendor}:<model name>".'
     )
 

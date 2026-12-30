@@ -33,50 +33,50 @@ SETTINGS = "com.apple.systempreferences"
 PROMPTS = [
     (
         "local network",
-        "“Freefall” would like to find devices on local networks. This will allow the app to discover, "
+        "“FlyingFree” would like to find devices on local networks. This will allow the app to discover, "
         "connect to, and collect data from devices on your networks.",
         "local network",
     ),
     (
         "automation",
-        "“Freefall” wants access to control “Finder”. Allowing control will provide access to documents and "
+        "“FlyingFree” wants access to control “Finder”. Allowing control will provide access to documents and "
         "data in “Finder”, and to perform actions within that app.",
         "automation",
     ),
     ("camera", "“Zoom” would like to access the camera.", "camera"),
     ("contacts", "“Mail” would like to access your contacts.", "contacts"),
     ("files", "“Terminal” would like to access files in your Documents folder.", "files and folders"),
-    ("keystrokes", "“Freefall” would like to receive keystrokes from any application.", "input monitoring"),
-    ("screen", "“Freefall” would like to record this computer's screen and audio.", "screen recording"),
+    ("keystrokes", "“FlyingFree” would like to receive keystrokes from any application.", "input monitoring"),
+    ("screen", "“FlyingFree” would like to record this computer's screen and audio.", "screen recording"),
 ]
 LOCALIZED = [
-    ("de", "„Freefall“ möchte Geräte in deinem lokalen Netzwerk finden.", "local network"),
-    ("fr", "« Freefall » souhaite trouver des appareils sur vos réseaux locaux.", "local network"),
-    ("es", "“Freefall” quiere encontrar dispositivos en las redes locales.", "local network"),
-    ("pt", "“Freefall” gostaria de encontrar dispositivos em redes locais.", "local network"),
-    ("it", "“Freefall” vorrebbe trovare dispositivi sulle reti locali.", "local network"),
-    ("nl", "“Freefall” wil apparaten op je lokale netwerken vinden.", "local network"),
-    ("pl", "„Freefall” chce znajdować urządzenia w sieciach lokalnych.", "local network"),
-    ("tr", "“Freefall” yerel ağlardaki aygıtları bulmak istiyor.", "local network"),
-    ("ru", "«Freefall» запрашивает доступ к устройствам в локальных сетях.", "local network"),
-    ("uk", "«Freefall» хоче отримати доступ до пристроїв у локальних мережах.", "local network"),
-    ("ar", "يريد ”Freefall“ الوصول إلى الأجهزة على الشبكات المحلية.", "local network"),
-    ("hi", "“Freefall” लोकल नेटवर्क पर डिवाइस ढूँढना चाहता है।", "local network"),
-    ("zh", "“Freefall”想要查找本地网络上的设备。", "local network"),
-    ("zh-tw", "「Freefall」想要尋找區域網路上的裝置。", "local network"),
-    ("ja", "“Freefall”がローカルネットワーク上のデバイスを検出しようとしています。", "local network"),
-    ("ko", "‘Freefall’이(가) 로컬 네트워크에서 기기를 찾으려고 합니다.", "local network"),
-    ("de-automation", "„Freefall“ möchte „Finder“ steuern.", "automation"),
+    ("de", "„FlyingFree“ möchte Geräte in deinem lokalen Netzwerk finden.", "local network"),
+    ("fr", "« FlyingFree » souhaite trouver des appareils sur vos réseaux locaux.", "local network"),
+    ("es", "“FlyingFree” quiere encontrar dispositivos en las redes locales.", "local network"),
+    ("pt", "“FlyingFree” gostaria de encontrar dispositivos em redes locais.", "local network"),
+    ("it", "“FlyingFree” vorrebbe trovare dispositivi sulle reti locali.", "local network"),
+    ("nl", "“FlyingFree” wil apparaten op je lokale netwerken vinden.", "local network"),
+    ("pl", "„FlyingFree” chce znajdować urządzenia w sieciach lokalnych.", "local network"),
+    ("tr", "“FlyingFree” yerel ağlardaki aygıtları bulmak istiyor.", "local network"),
+    ("ru", "«FlyingFree» запрашивает доступ к устройствам в локальных сетях.", "local network"),
+    ("uk", "«FlyingFree» хоче отримати доступ до пристроїв у локальних мережах.", "local network"),
+    ("ar", "يريد ”FlyingFree“ الوصول إلى الأجهزة على الشبكات المحلية.", "local network"),
+    ("hi", "“FlyingFree” लोकल नेटवर्क पर डिवाइस ढूँढना चाहता है।", "local network"),
+    ("zh", "“FlyingFree”想要查找本地网络上的设备。", "local network"),
+    ("zh-tw", "「FlyingFree」想要尋找區域網路上的裝置。", "local network"),
+    ("ja", "“FlyingFree”がローカルネットワーク上のデバイスを検出しようとしています。", "local network"),
+    ("ko", "‘FlyingFree’이(가) 로컬 네트워크에서 기기를 찾으려고 합니다.", "local network"),
+    ("de-automation", "„FlyingFree“ möchte „Finder“ steuern.", "automation"),
     ("ja-access", "“Zoom”がカメラへのアクセスを求めています。", "camera"),
 ]
 NAMES = {
-    "local network": "allow Freefall to find devices on my local network",
-    "automation": "let Freefall control Finder",
+    "local network": "allow FlyingFree to find devices on my local network",
+    "automation": "let FlyingFree control Finder",
     "camera": "give Zoom camera access",
     "contacts": "let Mail use my contacts",
     "files and folders": "let Terminal open files in Documents",
-    "input monitoring": "turn on input monitoring for Freefall",
-    "screen recording": "allow screen recording for Freefall",
+    "input monitoring": "turn on input monitoring for FlyingFree",
+    "screen recording": "allow screen recording for FlyingFree",
 }
 
 _runner: asyncio.Runner | None = None
@@ -199,7 +199,7 @@ def test_a_prompt_agent_in_front_asks_when_the_request_names_permissions():
 PANE = [
     el(1, "AXRow", "Privacy & Security"),
     el(2, "AXHeading", "Local Network"),
-    el(3, "AXCheckBox", "Freefall"),
+    el(3, "AXCheckBox", "FlyingFree"),
     el(4, "AXButton", "+"),
     el(5, "AXButton", "Back"),
 ]
@@ -258,7 +258,7 @@ WEB_AND_APP = [
     ("example.com wants to know your location", "Block"),
     ("“Notion” would like to access your Google Calendar.", "Allow"),
     ("Zoom wants to use the camera for this meeting.", "OK"),
-    ("“Freefall” would like to find devices on local networks.", "Allow"),
+    ("“FlyingFree” would like to find devices on local networks.", "Allow"),
 ]
 
 

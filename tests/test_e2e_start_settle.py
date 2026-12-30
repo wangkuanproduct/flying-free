@@ -3,7 +3,7 @@
 
 The start step brings the case's app forward, and the request's chord came
 about a second later, while a cold VS Code was still launching: the chord's
-popover was gone when Freefall read the focus, and the request text went into
+popover was gone when FlyingFree read the focus, and the request text went into
 the editor (editor-004, editor-006). Now the chord waits until the front
 window is drawn and the focus is inside it, 3 s at most, then goes anyway.
 
@@ -101,7 +101,7 @@ def test_a_drawn_window_with_no_readable_focus_counts_after_one_second():
         in SETTLE
     )
     assert "Time::HiRes" in SETTLE
-    # Nothing is set on the app (AXManualAccessibility would change what Freefall sees).
+    # Nothing is set on the app (AXManualAccessibility would change what FlyingFree sees).
     assert "AXManualAccessibility" not in SETTLE.split("SETTLE_SCRIPT=", 1)[1]
     assert "set value of attribute" not in SETTLE
 

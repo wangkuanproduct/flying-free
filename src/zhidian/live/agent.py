@@ -1,5 +1,5 @@
 """The always-on live session: one realtime model hears the user and watches
-the screen; its function calls become Freefall line commands.
+the screen; its function calls become FlyingFree line commands.
 
     mic PCM ──────────────┐
     screen frames (≤fps) ─┼─> LiveBackend (Gemini Live / OpenAI Realtime / Qwen)
@@ -42,17 +42,17 @@ _SPOKEN_TURN = (
     "Avoid narrating routine steps and never read out coordinates."
 )
 
-LIVE_PROMPT = f"""You are Freefall, a voice and screen assistant on the user's {
+LIVE_PROMPT = f"""You are FlyingFree, a voice and screen assistant on the user's {
     "Windows PC" if sys.platform == "win32" else "Mac"
 }. You hear the user live and see their screen as a video (about one frame per second; the newest frame is the current screen).
 
 {_DEFAULT_TURN}
 
 Tools:
-- act(lines): run Freefall command lines in order, one per item:
+- act(lines): run FlyingFree command lines in order, one per item:
     click @"target"    double @"target"    move @"target"    scroll @"target" 0 5
     type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a       wait 300
-  @"target" is a short description of a visible element ("search field", "Search button", "second result"); Freefall locates it. A ref from find (@t1) also works. Never write pixel coordinates.
+  @"target" is a short description of a visible element ("search field", "Search button", "second result"); FlyingFree locates it. A ref from find (@t1) also works. Never write pixel coordinates.
   To fill a field: click @"the field", then type "text", then press enter if it should submit.{
     ""
     if sys.platform == "win32"
@@ -70,7 +70,7 @@ Tools:
 
 If a tool fails, fix it or tell the user in a few words. If the user corrects you, follow the correction. Spelled letters ("J E V") mean that exact word."""
 
-# The shared act batch cap (src/freefall/commands.py): the brain refuses a bigger
+# The shared act batch cap (src/flyingfree/commands.py): the brain refuses a bigger
 # batch too, so the number lives in one place.
 ACT_LINE_LIMIT = MAX_ACT_LINES
 DRAW_LINE_LIMIT = 12
@@ -78,8 +78,8 @@ OUT_RATE = 24_000  # the agent's voice, PCM16 mono, to the client
 # A backend whose final user transcript comes on its own schedule (OpenAI
 # Realtime's input transcription) can call a tool before the words that
 # prompted it are judged. A short act then ran before the transcript showed
-# those words were Freefall's own question coming back. While a speech's
-# final transcript is due and the speech may be an echo (Freefall's voice
+# those words were FlyingFree's own question coming back. While a speech's
+# final transcript is due and the speech may be an echo (FlyingFree's voice
 # played within the echo window, or the turn before was one), a tool call
 # waits for the final transcript of every speech still due, at most
 # VERDICT_WAIT_S, and is refused when one does not come, comes empty or
@@ -93,11 +93,11 @@ VERDICT_MIN_WORDS = 3
 VERDICT_FREE_TOOLS = frozenset({"find", "check"})
 VERDICT_FREE_TASK_OPS = frozenset({"status", "stop"})
 UNHEARD = (
-    "refused: what the user just said was not transcribed in time, so it may be Freefall's own voice coming back; "
+    "refused: what the user just said was not transcribed in time, so it may be FlyingFree's own voice coming back; "
     "nothing ran. Ask the user to say it again"
 )
 UNCLEAR = (
-    "refused: right after Freefall's own words came back, too few words were heard to tell the user from that echo; "
+    "refused: right after FlyingFree's own words came back, too few words were heard to tell the user from that echo; "
     "nothing ran. Ask the user to say it again in a few more words"
 )
 # Agent voice counts as still playing this long after its estimated end:
@@ -106,7 +106,7 @@ PLAYBACK_SLACK_S = 1.0
 NOT_PLAYING = float("-inf")
 BARGED_IN = "stopped: the user started talking over you"
 HEARD_STOP = "refused: the user said stop; nothing runs until they ask again"
-HEARD_ECHO = "refused: that was Freefall's own words coming back, not the user; nothing runs until the user speaks"
+HEARD_ECHO = "refused: that was FlyingFree's own words coming back, not the user; nothing runs until the user speaks"
 HEARD_TAIL = (
     "refused: those words are your own question as it played, without its first words, so they may be its echo; "
     "nothing runs until the user speaks again (ask them to say yes or no)"
@@ -115,7 +115,7 @@ HEARD_TAIL = (
 TOOLS = [
     ToolSpec(
         "act",
-        'Run Freefall command lines in order (click @"target", type "text", press KEY, scroll, wait; on a Mac open "App Name" '
+        'Run FlyingFree command lines in order (click @"target", type "text", press KEY, scroll, wait; on a Mac open "App Name" '
         'to launch or switch apps). Use @"description" or a find ref instead of coordinates.',
         {
             "type": "object",
@@ -401,7 +401,7 @@ class LiveAgent:
         # Set by a spoken "stop" until the user speaks again: the agent's
         # voice is dropped and its tool calls (duplex ones come late) refused.
         self.heard_stop = False
-        # Freefall's own recent words (replies, say lines). A final user
+        # FlyingFree's own recent words (replies, say lines). A final user
         # transcript made of them is its own voice or text coming back
         # (another app reading it out, a speaker): it is not shown as the
         # user, and tool calls from that turn are refused.
@@ -792,7 +792,7 @@ class LiveAgent:
             await s.emit("live.activity", who="agent", active=False, interrupted=True)
 
     async def _heard_echo(self, text: str) -> None:
-        """A final user transcript that is Freefall's own recent words: not
+        """A final user transcript that is FlyingFree's own recent words: not
         shown as the user, tool calls started since that speech began are
         cancelled, and new ones are refused until the user speaks again."""
         s = self.s
@@ -801,7 +801,7 @@ class LiveAgent:
         self._refuse_turn(HEARD_ECHO)
 
     async def _held_tail(self, text: str) -> None:
-        """A final user transcript made only of a question Freefall just
+        """A final user transcript made only of a question FlyingFree just
         played, without its first words: "delete the old invoices" after
         "Should I delete the old invoices?". It is shown as the user, since
         it is word for word their answer, but it is also how that question
@@ -837,7 +837,7 @@ class LiveAgent:
     def _verdict_due(self) -> list[asyncio.Future[str]]:
         """The verdicts a tool call now waits for (VERDICT_WAIT_S): those of
         the speeches still due, when the backend sends final transcripts on
-        their own schedule and the speech may be an echo (Freefall's voice
+        their own schedule and the speech may be an echo (FlyingFree's voice
         played within the echo window, or the turn before was an echo).
         Voice plays until `playing_until`: a long reply arrives well before
         it ends. Empty: nothing to wait for."""
@@ -1174,7 +1174,7 @@ class LiveAgent:
             d = s.describe(s.tasks.get(task_id))
             note = (d.get("notes") or [""])[-1]
             await self.backend.send_text(
-                f"[Freefall note] Delegated task #{task_id} ended ({d['state']}): {note}"[:500]
+                f"[FlyingFree note] Delegated task #{task_id} ended ({d['state']}): {note}"[:500]
             )
             return
         runner = s.list_job
@@ -1198,7 +1198,7 @@ class LiveAgent:
             d = s.describe(t)
             note = (d.get("notes") or [""])[-1]
             parts.append(f"#{tid} {d['state']}" + (f": {note}" if note else ""))
-        await self.backend.send_text(("[Freefall note] Delegated task list ended. " + "; ".join(parts))[:500])
+        await self.backend.send_text(("[FlyingFree note] Delegated task list ended. " + "; ".join(parts))[:500])
 
     # ----------------------------------------------------------------- report
     def summary(self) -> dict[str, Any]:

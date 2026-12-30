@@ -22,7 +22,7 @@
 # on the wrong screen.
 #
 # It restarts the logged-in user's Dock and Finder, so like local_reset.sh it
-# runs only inside the test VM: without /etc/freefall-e2e-vm it stops before
+# runs only inside the test VM: without /etc/flyingfree-e2e-vm it stops before
 # doing anything (exit 3).
 set -u
 
@@ -197,9 +197,9 @@ live_is() {
 }
 
 # ---------------------------------------------------------------------- guard
-marker=/etc/freefall-e2e-vm  # fixed on purpose: no variable can point it elsewhere
-if ! { [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "freefall-e2e-vm" ]; }; then
-  echo "live_defaults.sh: refusing to run: $marker is missing, so this is not the Freefall e2e test VM" >&2
+marker=/etc/flyingfree-e2e-vm  # fixed on purpose: no variable can point it elsewhere
+if ! { [ -f "$marker" ] && [ "$(cat "$marker" 2>/dev/null)" = "flyingfree-e2e-vm" ]; }; then
+  echo "live_defaults.sh: refusing to run: $marker is missing, so this is not the FlyingFree e2e test VM" >&2
   exit 3
 fi
 

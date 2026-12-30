@@ -4,10 +4,10 @@ import Testing
 @testable import ZhidianClient
 @testable import ZhidianCore
 
-/// The agent never acts on Freefall's own windows: in a Drive run with
-/// Freefall in front, two clicks landed on its command box and switched the
+/// The agent never acts on FlyingFree's own windows: in a Drive run with
+/// FlyingFree in front, two clicks landed on its command box and switched the
 /// app to Dry-run. A press, drag, scroll or release at a point where a
-/// Freefall window is on top, or a key while Freefall is the app in front, is
+/// FlyingFree window is on top, or a key while FlyingFree is the app in front, is
 /// refused with stale_target and nothing is posted. The window list and the
 /// front app are stubs; events go to a RecordingPoster, never to the OS.
 @Suite struct OwnWindowRefusalTests {
@@ -26,7 +26,7 @@ import Testing
 
     let m = Mapping(shotW: 1000, shotH: 1000, display: DisplayGeometry(id: 1, x: 0, y: 0, widthPt: 1000, heightPt: 1000, scale: 1))
 
-    @Test func aClickOnAFreefallWindowIsRefusedAndPostsNothing() {
+    @Test func aClickOnAFlyingFreeWindowIsRefusedAndPostsNothing() {
         let (e, poster) = drive()
         e.ownWindowAt = { p in p.x > 250 && p.x < 550 && p.y > 200 && p.y < 320 }  // the command box
         for c in [Command.click(x: 300, y: 277, button: .left, count: 1), .click(x: 500, y: 260, button: .left, count: 1),
@@ -40,7 +40,7 @@ import Testing
 
     /// real-402: the companion pill sat over a Reminders time suggestion and
     /// each press there was refused. The pill now moves clear once per
-    /// command; the press goes out once nothing of Freefall's is at the point.
+    /// command; the press goes out once nothing of FlyingFree's is at the point.
     @Test func thePillMovesClearOnceAndThePressGoesOut() {
         let (e, poster) = drive()
         var moves: [CGPoint] = []
@@ -74,7 +74,7 @@ import Testing
 
     /// real-402 on set g C: the pill had flown next to the real pointer, so
     /// the full-screen overlay took clicks, and `press #31` beside the pill
-    /// met "a Freefall window" with no pill move. Outside the pill the
+    /// met "a FlyingFree window" with no pill move. Outside the pill the
     /// overlay yields, the point is checked again, and the press goes out.
     @Test func theOverlayBesideThePillYieldsAndThePressGoesOut() {
         let (e, poster) = drive()
@@ -106,10 +106,10 @@ import Testing
         #expect(yields == 1 && poster.log.isEmpty)
     }
 
-    /// After the overlay yields, the point is checked again: another Freefall
+    /// After the overlay yields, the point is checked again: another FlyingFree
     /// window there (the command box under the overlay) is refused as before,
     /// and named.
-    @Test func aFreefallWindowUnderTheYieldedOverlayIsStillRefused() {
+    @Test func aFlyingFreeWindowUnderTheYieldedOverlayIsStillRefused() {
         let (e, poster) = drive()
         e.pillMoveWait = 0.03
         var overlayOn = true
@@ -125,8 +125,8 @@ import Testing
         #expect(poster.log.isEmpty)
     }
 
-    /// The command box and any other Freefall window never move.
-    @Test func otherFreefallWindowsNeverMove() {
+    /// The command box and any other FlyingFree window never move.
+    @Test func otherFlyingFreeWindowsNeverMove() {
         let (e, poster) = drive()
         var moves = 0
         e.ownWindowAt = { _ in true }
@@ -168,9 +168,9 @@ import Testing
         #expect(ended == 2 && !s.pillParked)
     }
 
-    /// T8 mail-005: nine refusals said only "a Freefall window". The detail
+    /// T8 mail-005: nine refusals said only "a FlyingFree window". The detail
     /// and the client log now name the window that does not move.
-    @Test func aRefusalNamesTheFreefallWindowAtThePoint() {
+    @Test func aRefusalNamesTheFlyingFreeWindowAtThePoint() {
         let (e, poster) = drive()
         var logged: [String] = []
         e.ownWindowAt = { _ in true }
@@ -179,7 +179,7 @@ import Testing
         e.onOwnWindowRefusal = { logged.append($0) }
         let out = e.execute(.click(x: 499, y: 91, button: .left, count: 1), mapping: m)
         #expect(!out.ok && out.error == "stale_target" && poster.log.isEmpty)
-        #expect(out.observed["detail"] == "a Freefall window (command box) is at that point; nothing was posted")
+        #expect(out.observed["detail"] == "a FlyingFree window (command box) is at that point; nothing was posted")
         #expect(logged == ["command box"])
         // A pill that may not move keeps its own text; no window kind is logged for it.
         e.ownPillAt = { _ in true }
@@ -195,7 +195,7 @@ import Testing
     }
 
     /// The window on top at the point, skipping alpha 0, the pointer and
-    /// Freefall's click-through windows; another app's window on top is not ours.
+    /// FlyingFree's click-through windows; another app's window on top is not ours.
     @Test func theTopOwnWindowIsFoundInTheWindowList() {
         func row(_ n: Int, pid: Int32, _ r: CGRect, alpha: Double = 1, layer: Int32 = 0) -> [String: Any] {
             [kCGWindowNumber as String: NSNumber(value: n), kCGWindowOwnerPID as String: NSNumber(value: pid),
@@ -206,7 +206,7 @@ import Testing
         let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
         let p = CGPoint(x: 499, y: 91)
         let info = [row(9, pid: 7, screen, alpha: 0), row(8, pid: 7, screen), row(5, pid: 7, box), row(3, pid: 42, screen)]
-        // Window 8 is Freefall's click-through overlay: the command box under it is the one on top.
+        // Window 8 is FlyingFree's click-through overlay: the command box under it is the one on top.
         #expect(Executor.topOwnWindow(info, at: p, own: 7, ownClickThrough: [8]) == 5)
         #expect(Executor.topOwnWindow(info, at: CGPoint(x: 10, y: 10), own: 7, ownClickThrough: [8]) == nil)  // Mail's
         #expect(Executor.topOwnWindow([row(3, pid: 42, screen), row(5, pid: 7, box)], at: p, own: 7, ownClickThrough: []) == nil)
@@ -229,14 +229,14 @@ import Testing
         #expect(!Executor.pillMayMove(companionVisible: false, confirmPending: false))
     }
 
-    @Test func aClickBesideFreefallsWindowsGoesThrough() {
+    @Test func aClickBesideFlyingFreesWindowsGoesThrough() {
         let (e, poster) = drive()
         e.ownWindowAt = { p in p.x > 900 }
         let out = e.execute(.click(x: 100, y: 100, button: .left, count: 1), mapping: m)
         #expect(out.ok && poster.log.contains { $0.0.kind == .mouseDown })
     }
 
-    @Test func keysWhileFreefallIsInFrontAreRefused() {
+    @Test func keysWhileFlyingFreeIsInFrontAreRefused() {
         let (e, poster) = drive()
         e.frontmostPID = { e.ownPID }
         for c in [Command.press(keys: ["cmd", "t"]), .type(text: "hello"), .hold(key: "shift")] {
@@ -269,7 +269,7 @@ import Testing
         #expect(out.error == "stale_target" && poster.log.isEmpty)
     }
 
-    /// A button or key held earlier is let go even with Freefall now on top or in front.
+    /// A button or key held earlier is let go even with FlyingFree now on top or in front.
     @Test func releasingIsNeverRefused() {
         let (e, poster) = drive()
         #expect(e.execute(.holdMouse(button: .left), mapping: m).ok)

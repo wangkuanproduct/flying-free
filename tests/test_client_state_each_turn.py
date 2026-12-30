@@ -30,7 +30,7 @@ def state_line(text: str) -> dict:
 
 
 async def replay(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": 0.0, "step_done": 1.0}))
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": 0.0, "step_done": 1.0}))
     planner = FakeProvider(script=['open "Calendar"\n', 'done "added"\n'])
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     as_brain_host(monkeypatch, "macos")

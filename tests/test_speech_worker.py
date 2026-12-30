@@ -82,7 +82,7 @@ from websockets.asyncio.client import connect
 async def check(port):
     t0 = time.perf_counter()
     async with asyncio.timeout(10):
-        async with connect(f"ws://127.0.0.1:{port}/v1/freefall-probe") as ws:
+        async with connect(f"ws://127.0.0.1:{port}/v1/flyingfree-probe") as ws:
             await ws.wait_closed()
     assert ws.close_code == 1008, ws.close_code
     return time.perf_counter() - t0
@@ -194,7 +194,7 @@ def launched(fresh, monkeypatch):
 
 @helper_process
 def test_one_private_helper_keeps_each_requests_language(launched, monkeypatch):
-    monkeypatch.setenv("FREEFALL_OWNER_TOKEN", "fixture")
+    monkeypatch.setenv("FLYINGFREE_OWNER_TOKEN", "fixture")
     monkeypatch.setenv("OPENAI_API_KEY", "fixture")
     monkeypatch.setenv("LC_MESSAGES", "fr_FR.UTF-8")
     spec = speech.DEFAULT
@@ -204,9 +204,9 @@ def test_one_private_helper_keeps_each_requests_language(launched, monkeypatch):
     assert len(launched) == 1
     p = launched[0]
     env = p.kw["env"]
-    assert "FREEFALL_OWNER_TOKEN" not in env and "OPENAI_API_KEY" not in env
+    assert "FLYINGFREE_OWNER_TOKEN" not in env and "OPENAI_API_KEY" not in env
     assert env["LC_MESSAGES"] == "fr_FR.UTF-8"  # Canary's language() reads it
-    assert env["FREEFALL_MODELS_DIR"] == str(speech.models_root().resolve())
+    assert env["FLYINGFREE_MODELS_DIR"] == str(speech.models_root().resolve())
     assert len(p.kw["pass_fds"]) == 1
     assert "next utterance" not in str(p.args)
     speech._unload()
@@ -263,7 +263,7 @@ def test_only_the_server_uses_a_helper(fresh, monkeypatch):
 
 @pytest.mark.parametrize("isolated,no_bytecode,expected", [(1, True, ["-I", "-B"]), (0, False, ["-E", "-s"])])
 def test_helper_runs_with_the_servers_isolation(monkeypatch, isolated, no_bytecode, expected):
-    # Freefall.dmg's brain runs with -I -B: no bytecode written into the signed app.
+    # FlyingFree.dmg's brain runs with -I -B: no bytecode written into the signed app.
     monkeypatch.setattr(worker.sys, "flags", type("F", (), {"isolated": isolated})())
     monkeypatch.setattr(worker.sys, "dont_write_bytecode", no_bytecode)
     argv = worker.command("parakeet:v3", 7)

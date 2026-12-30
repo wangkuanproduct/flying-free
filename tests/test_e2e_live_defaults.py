@@ -3,7 +3,7 @@
 In a two-agent comparison run a case that ran after one that reached the goal
 started with the goal already on screen: the start step and the reset only
 rewrote the defaults file, and the Dock, Finder and the appearance kept what
-they had read at launch. 7 of Freefall's 10 false dones came from that
+they had read at launch. 7 of FlyingFree's 10 false dones came from that
 (settings-002, settings-003, real-039, real-040, real-243). The set_default
 step and the reset now restart the process that keeps the setting (or set the
 appearance), read the live state back, and fail on a mismatch.
@@ -337,7 +337,7 @@ def test_the_reset_calls_it_after_the_defaults_and_fails_with_it():
 
 @needs_bash
 def test_it_refuses_to_run_outside_the_test_vm(mac):
-    if Path("/etc/freefall-e2e-vm").exists():
+    if Path("/etc/flyingfree-e2e-vm").exists():
         pytest.skip("this machine is a test VM")
     for args in (["all"], ["apply", "com.apple.dock", "autohide"]):
         p = subprocess.run(
@@ -355,7 +355,7 @@ def test_the_image_writes_the_marker_before_the_seed_needs_it():
     # The seed's set_default steps run the helper, which needs the VM marker.
     readme = (ROOT / "tests" / "e2e_macos" / "README.md").read_text()
     build = readme[readme.index("### Building the base image") :]
-    assert build.index("/etc/freefall-e2e-vm") < build.index("--print-seed")
+    assert build.index("/etc/flyingfree-e2e-vm") < build.index("--print-seed")
     assert os.access(HELPER, os.X_OK) or sys.platform == "win32"
 
 

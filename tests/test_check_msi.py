@@ -39,7 +39,7 @@ def good() -> dict:
             d("TARGETDIR", "", "SourceDir"),
             d("ProgramFiles64Folder", "TARGETDIR", "PFiles64"),
             d("ProgramMenuFolder", "TARGETDIR", "."),
-            d("INSTALLFOLDER", "ProgramFiles64Folder", "Freefall"),
+            d("INSTALLFOLDER", "ProgramFiles64Folder", "FlyingFree"),
             d(BIN, "INSTALLFOLDER", "bin"),
             d(BRAIN, "INSTALLFOLDER", "brain"),
             d(PY, BRAIN, "pyth~1|python"),
@@ -47,22 +47,22 @@ def good() -> dict:
         "Component": [c(k, v) for k, v in (("cLaunch", "INSTALLFOLDER"), ("cLic", "INSTALLFOLDER"))]
         + [c("cBinBrain", BIN), c("cExe", BIN), c("cPy", PY), c("cCli", BIN)],
         "File": [
-            f("fLaunch", "cLaunch", "abcd.cmd|freefall.cmd"),
+            f("fLaunch", "cLaunch", "abcd.cmd|flyingfree.cmd"),
             f("fLic", "cLic", "LICENSE.txt"),
-            f("fBinBrain", "cBinBrain", "ijkl.exe|freefall-brain.exe"),
-            f("fExe", "cExe", "mnop.exe|freefall-windows.exe"),
+            f("fBinBrain", "cBinBrain", "ijkl.exe|flyingfree-brain.exe"),
+            f("fExe", "cExe", "mnop.exe|flyingfree-windows.exe"),
             f("fPy", "cPy", "python.exe"),
-            f("fCli", "cCli", "qrst.exe|freefall.exe"),
+            f("fCli", "cCli", "qrst.exe|flyingfree.exe"),
         ],
         "Shortcut": [
             {
-                "Shortcut": "FreefallStart",
+                "Shortcut": "FlyingFreeStart",
                 "Directory_": "ProgramMenuFolder",
-                "Name": "Freefall",
-                "Target": "[INSTALLFOLDER]freefall.cmd",
+                "Name": "FlyingFree",
+                "Target": "[INSTALLFOLDER]flyingfree.cmd",
             }
         ],
-        "Environment": [{"Environment": "FreefallPath", "Name": "=-*PATH", "Value": "[~];[INSTALLFOLDER]bin"}],
+        "Environment": [{"Environment": "FlyingFreePath", "Name": "=-*PATH", "Value": "[~];[INSTALLFOLDER]bin"}],
         "Dialog": [{"Dialog": n} for n in ("WelcomeEulaDlg", "ProgressDlg", "ExitDialog", "FatalError")],
         "InstallUISequence": [{"Action": n} for n in ("CostFinalize", "WelcomeEulaDlg", "ProgressDlg", "ExitDialog")],
         "CustomAction": [
@@ -70,7 +70,7 @@ def good() -> dict:
                 "Action": "SetWIXUI_EXITDIALOGOPTIONALTEXT",
                 "Type": "51",
                 "Source": "WIXUI_EXITDIALOGOPTIONALTEXT",
-                "Target": "Freefall is installed in [INSTALLFOLDER]. Start it from the Start menu: Freefall.",
+                "Target": "FlyingFree is installed in [INSTALLFOLDER]. Start it from the Start menu: FlyingFree.",
             }
         ],
         "Property": [{"Property": "UpgradeCode", "Value": "{8CE23E8A-4ACA-422D-93C7-FC73103F1D20}"}],
@@ -90,14 +90,14 @@ def v020() -> dict:
 def test_a_complete_package_passes():
     assert check_msi.problems(good()) == []
     paths = check_msi.install_paths(good())
-    assert paths["fPy"] == "brain\\python\\python.exe" and paths["fLaunch"] == "freefall.cmd"
+    assert paths["fPy"] == "brain\\python\\python.exe" and paths["fLaunch"] == "flyingfree.cmd"
 
 
 def test_the_v020_package_fails_on_every_missing_piece():
     found = "\n".join(check_msi.problems(v020()))
     for needle in (
-        "no freefall.cmd",
-        "no bin\\freefall-brain.exe",
+        "no flyingfree.cmd",
+        "no bin\\flyingfree-brain.exe",
         "no Shortcut table",
         "ExitDialog",
         "WelcomeEulaDlg",
@@ -110,13 +110,13 @@ def test_the_v020_package_fails_on_every_missing_piece():
 @pytest.mark.parametrize(
     ("change", "needle"),
     [
-        (lambda t: t["File"].pop(0), "no freefall.cmd"),
+        (lambda t: t["File"].pop(0), "no flyingfree.cmd"),
         # The brain launcher on PATH.
-        (lambda t: t["File"].pop(2), "no bin\\freefall-brain.exe"),
+        (lambda t: t["File"].pop(2), "no bin\\flyingfree-brain.exe"),
         (lambda t: t["File"].pop(4), "brain\\python\\python.exe"),
-        # The freefall command on PATH (public #2555).
-        (lambda t: t["File"].pop(5), "no bin\\freefall.exe"),
-        (lambda t: t["Component"][0].update(Directory_=BIN), "no freefall.cmd"),
+        # The flyingfree command on PATH (public #2555).
+        (lambda t: t["File"].pop(5), "no bin\\flyingfree.exe"),
+        (lambda t: t["Component"][0].update(Directory_=BIN), "no flyingfree.cmd"),
         (lambda t: t["Shortcut"][0].update(Target="[INSTALLFOLDER]LICENSE.txt"), "no Start menu entry"),
         (lambda t: t["Shortcut"][0].update(Directory_="DesktopFolder"), "no Start menu entry"),
         (lambda t: t["Environment"][0].update(Value="[INSTALLFOLDER]"), "PATH"),
@@ -184,7 +184,7 @@ def test_the_client_must_not_need_the_visual_cpp_runtime():
 
 
 def test_the_command_line_exits_1_and_names_the_dll(tmp_path):
-    exe = tmp_path / "freefall-windows.exe"
+    exe = tmp_path / "flyingfree-windows.exe"
     exe.write_bytes(pe(["kernel32.dll", "VCRUNTIME140.dll"]))
     done = subprocess.run(
         [sys.executable, "-I", str(ROOT / "scripts/ci/check_msi.py"), "imports", str(exe)],
@@ -323,13 +323,13 @@ def test_the_build_links_the_c_runtime_in_and_checks_the_client():
     flags = re.search(r'\$env:RUSTFLAGS = "([^"]*)"', script).group(1)
     assert "-C target-feature=+crt-static" in flags
     copied = script.index('-Destination (Join-Path $Stage "bin")')
-    check = script.index('check_msi.py") imports (Join-Path $Stage "bin\\freefall-windows.exe")')
+    check = script.index('check_msi.py") imports (Join-Path $Stage "bin\\flyingfree-windows.exe")')
     assert copied < check < script.index("4/4 MSI")
     assert 'throw "the client needs a Visual C++ runtime DLL' in script[check:]
 
 
 def test_a_launcher_must_be_the_pinned_pips_t64_exe(monkeypatch):
-    """bin\\freefall.exe and bin\\freefall-brain.exe are pip's t64.exe, a #! line
+    """bin\\flyingfree.exe and bin\\flyingfree-brain.exe are pip's t64.exe, a #! line
     naming the bundled Python relative to the launcher, then a zip. Another
     pip's launcher, another #! line or no zip fails the build."""
     lock = (ROOT / "clients/windows/packaging/build-pip-lock.txt").read_text(encoding="utf-8")
@@ -352,9 +352,9 @@ def test_the_launchers_command_reads_each_file(tmp_path, monkeypatch, capsys):
     stub = b"MZ" + bytes(126)
     monkeypatch.setattr(check_msi, "LAUNCHER_STUB_SIZE", len(stub))
     monkeypatch.setattr(check_msi, "LAUNCHER_STUB_SHA256", hashlib.sha256(stub).hexdigest())
-    good, bad = tmp_path / "freefall.exe", tmp_path / "freefall-brain.exe"
+    good, bad = tmp_path / "flyingfree.exe", tmp_path / "flyingfree-brain.exe"
     good.write_bytes(stub + check_msi.LAUNCHER_SHEBANG + b"PK\x03\x04zip")
     bad.write_bytes(stub + b"#!python\n" + b"PK\x03\x04zip")
     assert check_msi.main(["check_msi.py", "launchers", str(good)]) == 0
     assert check_msi.main(["check_msi.py", "launchers", str(good), str(bad)]) == 1
-    assert "freefall-brain.exe: its #! line" in capsys.readouterr().err
+    assert "flyingfree-brain.exe: its #! line" in capsys.readouterr().err

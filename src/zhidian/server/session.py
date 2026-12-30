@@ -791,7 +791,7 @@ class Session:
             "session.created",
             **startup,
             session=self.id,
-            brain=f"freefall/{__version__}",
+            brain=f"flyingfree/{__version__}",
             provider=self.cfg.provider,
             decider=self.cfg.decider,
             # The app names every company these send data to in its disclosure,
@@ -1185,7 +1185,7 @@ class Session:
                     self.drop_audio()
                     await self.audio_error(
                         f"Over {MAX_TALK_S} s. Say it in parts.",
-                        f"That push to talk ran past {MAX_TALK_S} s, the most Freefall transcribes at a "
+                        f"That push to talk ran past {MAX_TALK_S} s, the most FlyingFree transcribes at a "
                         "time. Nothing was sent. Say it in shorter parts, or type it.",
                     )
                     return
@@ -1439,7 +1439,7 @@ class Session:
         """Element tables come from this client: one bound to a target app
         (that app's elements only), or one on screen capture that reads the
         app it works in (the last app it opened in Background, else the app
-        in front, never Freefall) and says so with the ax.elements
+        in front, never FlyingFree) and says so with the ax.elements
         capability. Its frames already show the whole screen, so the table
         adds the text and controls of one app on it. Never a local session."""
         if self.local:
@@ -2234,7 +2234,7 @@ class Session:
     async def site_in_front(self, b, site: str) -> str | None:
         """Drive, after an instant open of a site (open_sites) the client
         acknowledged: None once a fresh frontmost report names an app other
-        than Freefall (the browser came forward) and a frame changed since the
+        than FlyingFree (the browser came forward) and a frame changed since the
         open, else why not. Not checked where front reports cannot be trusted
         (checks_front)."""
         if not self.checks_front():
@@ -2432,7 +2432,7 @@ class Session:
         self._named_event("pressed", **seen)
 
     def start_instant(self, text, intent, mode=None, decider=None, user=False):
-        """Run an instant command as a task of its own (src/freefall/instant.py)."""
+        """Run an instant command as a task of its own (src/flyingfree/instant.py)."""
         self.mode = mode or self.mode
         t = self.tasks.add(text, activate=True)
         if user:
@@ -2476,7 +2476,7 @@ class Session:
                     raise instant.InstantError(f"Nothing was done: the app stopped sending the screen ({why}).")
                 frame = self.ring.newest() or await self.ring.wait_first()
                 if frame is None:
-                    raise instant.InstantError("No screen frame yet: Freefall needs Screen Recording to act.")
+                    raise instant.InstantError("No screen frame yet: FlyingFree needs Screen Recording to act.")
                 point = await self.pointer_px(frame) if intent.kind in ("click", "scroll", "repeat") else None
                 lines = instant.plan(intent, frame.width, frame.height, point)
                 await self.publish_tasks()
@@ -2887,7 +2887,7 @@ class Session:
                 await self.label("Listening")
 
     async def insert_answer(self, text):
-        """Type an answer Freefall gave into the focused field: one `type`
+        """Type an answer FlyingFree gave into the focused field: one `type`
         line through the same path as MCP act (safety gate, current mode,
         client acknowledgement). Runs as the session job so Stop cancels it."""
         if not isinstance(text, str):

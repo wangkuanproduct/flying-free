@@ -31,7 +31,7 @@ def _mac_brain(monkeypatch):
     brain_host.as_brain_host(monkeypatch, "macos")
 
 
-WHATSAPP = "Open WhatsApp, look for Sam, and send him a message that this has been sent from Freefall."
+WHATSAPP = "Open WhatsApp, look for Sam, and send him a message that this has been sent from FlyingFree."
 UNNAMED_FIELD = {"role": "AXTextField", "title": ""}
 
 
@@ -100,7 +100,7 @@ def _returns(backend):
 def _whatsapp_turn(n: int) -> str:
     # As in the live run: each turn clicks a slightly different row, so the
     # batches differ and the repeat guard alone does not catch them.
-    text = ["This has been sent from Freefall.", "this has been sent from Freefall", "this has been sent"][n]
+    text = ["This has been sent from FlyingFree.", "this has been sent from FlyingFree", "this has been sent"][n]
     return f'click 281 {182 + 60 * n}\ntype "{text}"\npress return\ndone "Message sent to Sam"\n'
 
 

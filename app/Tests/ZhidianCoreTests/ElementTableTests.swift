@@ -101,6 +101,6 @@ import Testing
         #expect(stampedJSON.contains(#""read_t":12.25"#))
         let same = AXElements(table: "e2", frameSeq: 11, frame: [872, 576], elements: nil, unchanged: true)
         #expect(try !Envelope(type: EventType.axElements, ts: 0, data: JSONValue.from(same)).encoded().contains("read_t"))
-        #expect(Freefall.capabilities.contains("ax.elements"))
+        #expect(FlyingFree.capabilities.contains("ax.elements"))
     }
 }

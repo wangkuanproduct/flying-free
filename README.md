@@ -40,7 +40,7 @@ make open
 
 首次进入「选择智能体」，点「先试一下“向下滚动”」查看模拟反馈，或选择演示模型完成引导。演示不会实际操作桌面。已完成引导的用户可以在「设置 → 通用 → 重新运行设置向导」返回。
 
-源码构建使用本机临时签名，重新构建后 macOS 可能要求重新授权。内置更新渠道沿用上游，更新中文版请使用本仓库的发布页。
+源码构建使用本机临时签名，重新构建后 macOS 可能要求重新授权。请从本仓库的发布页下载更新。
 
 ## 接入自己的模型
 
@@ -62,14 +62,12 @@ make open
 
 ```sh
 .venv/bin/python scripts/check_zh.py
-app/build/Freefall.app/Contents/MacOS/Freefall --self-test "$(mktemp -d)"
+app/build/FlyingFree.app/Contents/MacOS/FlyingFree --self-test "$(mktemp -d)"
 app/scripts/test.sh --filter 'ZhidianAppTests|BrainLaunchTests|KeyCheckTests|ModelChoiceTests|DisclosureTests|CatalogTests|GatewayTests|OnboardingFlowTests'
 ```
 
-## 源码与许可
+## 目录结构
 
 - `app/Sources/` 包含 SwiftUI 客户端、菜单栏和桌面交互。
 - `src/zhidian/` 包含本地任务服务、模型适配、语音和安全检查。
 - `protocol/`、`tests/` 和 `app/Tests/` 包含通信规范、回归测试和示例数据。
-
-本仓库聚焦 macOS 中文客户端，保留部分 Freefall 命令名、配置名与通信协议。感谢 [Freefall](https://github.com/walidboulanouar/freefall) 原作者及贡献者。代码按 [MIT 许可证](LICENSE) 分发。

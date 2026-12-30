@@ -22,7 +22,7 @@ PLANNER = "openrouter:anthropic/claude-haiku-5.5"
 
 
 def args(**kw):
-    base = {"backend": "local", "agent": "freefall", "provider": PLANNER, "decider": runner.OPENROUTER_DECIDER}
+    base = {"backend": "local", "agent": "flyingfree", "provider": PLANNER, "decider": runner.OPENROUTER_DECIDER}
     return SimpleNamespace(**{**base, **kw})
 
 

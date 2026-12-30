@@ -19,7 +19,7 @@ PCM = bytes(6400)
 
 @pytest.fixture
 def runtime(monkeypatch):
-    # No macOS language list: FREEFALL_SPEECH_LANGUAGE alone sets the default.
+    # No macOS language list: FLYINGFREE_SPEECH_LANGUAGE alone sets the default.
     monkeypatch.setitem(sys.modules, "Foundation", MagicMock())
     # A long enough wave for the recognizer, without the optional ONNX dependencies.
     numpy = MagicMock()
@@ -32,7 +32,7 @@ def runtime(monkeypatch):
     monkeypatch.setitem(sys.modules, "onnxruntime", MagicMock())
     monkeypatch.setattr(local_speech, "_model", None)
     monkeypatch.setattr(local_speech, "problem", lambda _: None)
-    monkeypatch.setenv("FREEFALL_SPEECH_LANGUAGE", "en")
+    monkeypatch.setenv("FLYINGFREE_SPEECH_LANGUAGE", "en")
     return asr
 
 
@@ -59,7 +59,7 @@ def test_canary_uses_supported_language_or_system_default(runtime, code, expecte
     ],
 )
 def test_doctor_reports_the_language_canary_actually_uses(runtime, monkeypatch, hint, requested, preference, actual):
-    monkeypatch.setenv("FREEFALL_SPEECH_LANGUAGE", preference)
+    monkeypatch.setenv("FLYINGFREE_SPEECH_LANGUAGE", preference)
     cfg = Config(provider="fake:demo", decider="local", stt=CANARY, stt_language=hint)
     line, fix = cli.voice_check(cfg)
     assert requested in line and actual in line
@@ -73,7 +73,7 @@ def test_doctor_reports_the_language_canary_actually_uses(runtime, monkeypatch, 
 
 def test_warm_model_keeps_its_language_when_preferences_change(runtime, monkeypatch):
     local_speech._run(CANARY, None)  # loaded with English as its default
-    monkeypatch.setenv("FREEFALL_SPEECH_LANGUAGE", "fr")
+    monkeypatch.setenv("FLYINGFREE_SPEECH_LANGUAGE", "fr")
     line, _ = cli.voice_check(Config(stt=CANARY, stt_language="zh"))
     assert "English (en)" in line
     recognize(CANARY, "zh")
@@ -88,7 +88,7 @@ def test_running_speech_helper_does_not_expose_the_language_it_loaded(runtime, m
     # A helper exposes its model name, but the decoder options live in the child.
     helper = SimpleNamespace(spec=CANARY)
     monkeypatch.setattr(local_speech, "_model", helper)
-    monkeypatch.setenv("FREEFALL_SPEECH_LANGUAGE", "fr")
+    monkeypatch.setenv("FLYINGFREE_SPEECH_LANGUAGE", "fr")
     cfg = Config(stt=CANARY, stt_language=hint)
     line, fix = cli.voice_check(cfg)
     notes = " ".join(cli.serve_notes(cfg))
@@ -108,7 +108,7 @@ def test_auto_uses_the_current_preference_after_a_failed_load(runtime, monkeypat
     with pytest.raises(RuntimeError, match="fixture load failed"):
         local_speech._run(CANARY, None)
     runtime.load_model.side_effect = None
-    monkeypatch.setenv("FREEFALL_SPEECH_LANGUAGE", "fr_CA.UTF-8")
+    monkeypatch.setenv("FLYINGFREE_SPEECH_LANGUAGE", "fr_CA.UTF-8")
     line, fix = cli.voice_check(Config(stt=CANARY))
     assert fix is None and "French (fr)" in line
     assert runtime.load_model.call_count == 1  # doctor did not try to reload it
@@ -145,7 +145,7 @@ def test_fallback_suggests_an_available_local_model_without_installing_it(runtim
         if other:
             assert f"--stt {other}" in message and "install" not in message
         else:
-            assert "freefall speech-model install whisper:small" in message
+            assert "flyingfree speech-model install whisper:small" in message
         assert "http" not in message
     assert cfg.stt == CANARY and cfg.stt_language == "zh"
     runtime.load_model.assert_not_called()

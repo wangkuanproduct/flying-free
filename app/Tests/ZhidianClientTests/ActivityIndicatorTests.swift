@@ -3,7 +3,7 @@ import Testing
 
 @testable import ZhidianClient
 
-/// While Freefall acts, the user sees it and can stop it, in every mode, with
+/// While FlyingFree acts, the user sees it and can stop it, in every mode, with
 /// the companion on or off. Quartz points, y down.
 @Suite(.serialized) struct ActivityIndicatorTests {
     /// 1440 x 900 main screen: 25 pt menu bar, 70 pt Dock at the bottom.

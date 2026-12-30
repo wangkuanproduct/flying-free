@@ -47,7 +47,7 @@ struct PointerShape: Shape {
 /// A tinted material under a soft highlight. Keep the point and rim opaque
 /// enough to read on busy backgrounds and honour Reduce Transparency.
 private struct PointerGlass: View {
-    private static let forceSolid = ProcessInfo.processInfo.environment["FREEFALL_SOLID"] == "1"
+    private static let forceSolid = ProcessInfo.processInfo.environment["FLYINGFREE_SOLID"] == "1"
     let state: BuddyState
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
@@ -224,7 +224,7 @@ public struct LabelPill: View {
                 .background(Circle().fill(state.dot.opacity(0.16)).padding(-3))
                 .opacity(state == .listening && !Theme.Motion.reduce ? 0.55 + 0.45 * cos(2 * .pi * time / 1.2) : 1)
             labelText
-                .accessibilityLabel(L10n.tr("Freefall, @1", "\(text)"))
+                .accessibilityLabel(L10n.tr("FlyingFree, @1", "\(text)"))
             // The word, not only an icon: the way out is obvious (Esc twice
             // does the same through onStop).
             Button(action: onStop) {
@@ -238,7 +238,7 @@ public struct LabelPill: View {
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(L10n.tr("Stop Freefall"))
+            .accessibilityLabel(L10n.tr("Stop FlyingFree"))
             .background(GeometryReader { g in
                 Color.clear.preference(key: StopFrameKey.self, value: g.frame(in: .named("overlay")))
             })
@@ -329,7 +329,7 @@ public struct ConfirmPill: View {
         .overlay(Capsule().strokeBorder(Theme.Palette.hold.opacity(0.55), lineWidth: 1).allowsHitTesting(false))
         .fixedSize()
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(L10n.tr("Freefall wants to @1 in @2 seconds", "\(summary.lowercased())", "\(secs)"))
+        .accessibilityLabel(L10n.tr("FlyingFree wants to @1 in @2 seconds", "\(summary.lowercased())", "\(secs)"))
         .accessibilityAction(named: L10n.tr("Cancel"), onCancel)
         .accessibilityAction(named: L10n.tr("Do it now")) { onApprove(.accessibility) }
     }

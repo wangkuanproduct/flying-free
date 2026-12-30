@@ -277,7 +277,7 @@ def test_localized_task_list_requires_a_new_confirmation_and_stops_on_decline(mo
     script = f'{risky}\ndone "ok"\n'
     as_brain_host(monkeypatch, platform)
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: FakeProvider(script=script))
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk":0,"step_done":1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk":0,"step_done":1.0}')
 
     async def run():
         async with client("background", target_app="FixtureApp", platform=platform) as (ws, session):

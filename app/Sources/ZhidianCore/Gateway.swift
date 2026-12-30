@@ -8,7 +8,7 @@ public enum Gateway: String, Sendable, CaseIterable {
 
     public var name: String { self == .ant ? "蚂蚁数科" : "自定义中转站" }
     public var account: String { rawValue.uppercased() + "_API_KEY" }
-    public var baseVariable: String { "FREEFALL_" + rawValue.uppercased() + "_BASE_URL" }
+    public var baseVariable: String { "FLYINGFREE_" + rawValue.uppercased() + "_BASE_URL" }
     public static let antBase = "https://maas-api.antdigital.com/v1"
 
     public func base(_ input: String?) -> String? {

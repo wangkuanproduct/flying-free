@@ -61,8 +61,8 @@ CRASH_PREFIXES = ("Notes-", "Safari-", "com.apple.WebKit.")
 
 def is_base_app(name: str) -> bool:
     """An app of the base state, as local_reset.sh's is_base_app: Finder,
-    Freefall, and Python (the suite itself is never quit)."""
-    return name in ("Finder", "Freefall") or name.lower().startswith("python")
+    FlyingFree, and Python (the suite itself is never quit)."""
+    return name in ("Finder", "FlyingFree") or name.lower().startswith("python")
 
 
 WEB_PROBE_S = 10.0  # a local page Safari must load before a web case (check_web_before_reset)
@@ -100,12 +100,12 @@ def popen(argv: list[str], env: dict[str, str], log: Path) -> subprocess.Popen:
 
 
 BRAIN_PORT = 8765  # the brain's default port (zhidian serve), where the app connects
-# Quits the Freefall app the way local_reset.sh does: a polite quit with an
+# Quits the FlyingFree app the way local_reset.sh does: a polite quit with an
 # 8 s cap, then a hard stop if it is still running.
 QUIT_APP = (
     "/usr/bin/perl -e 'alarm 8; exec @ARGV' /usr/bin/osascript -e "
-    '\'if application "Freefall" is running then tell application "Freefall" to quit\' >/dev/null 2>&1; '
-    "sleep 1; pkill -9 -x Freefall 2>/dev/null; true"
+    '\'if application "FlyingFree" is running then tell application "FlyingFree" to quit\' >/dev/null 2>&1; '
+    "sleep 1; pkill -9 -x FlyingFree 2>/dev/null; true"
 )
 
 
@@ -136,7 +136,7 @@ class LocalMac(TartVM):
     # The run's environment additions for the agent service and the brain:
     # its keys and the decider. Never logged, never written to a file.
     env: dict[str, str] = field(default_factory=dict)
-    python: str = ""  # the Freefall venv's python (default ~/zhidian/.venv/bin/python, as agent_service.sh)
+    python: str = ""  # the FlyingFree venv's python (default ~/zhidian/.venv/bin/python, as agent_service.sh)
     launch: Callable[[list[str], dict[str, str], Path], object] = popen
     run: Callable[[list[str], float], Completed] = field(default_factory=lambda: run_process)
     port_open: Callable[[str, int], bool] = port_open
@@ -149,7 +149,7 @@ class LocalMac(TartVM):
     drive_allow: bool = False
     # The app's mode when the run's first case was reset; None until then.
     app_mode: str | None = None
-    # The mode the run asked for (--app-mode, or FREEFALL_E2E_MODE): every
+    # The mode the run asked for (--app-mode, or FLYINGFREE_E2E_MODE): every
     # case checks the app is in it before and after it runs, so a one-case
     # suite call is guarded too. None: compare with the first case's mode.
     expect_mode: str | None = None
@@ -166,8 +166,8 @@ class LocalMac(TartVM):
     # The last web check ({site, loaded, s, title}), recorded on the case.
     web_probe: dict | None = None
     # The SHA-256 of the build under test, as the build script wrote it after building
-    # this tree (app/build/Freefall.app.sha256); None: no hash check. Read at start().
-    app_sha_file: Path = field(default_factory=lambda: ROOT / "app" / "build" / "Freefall.app.sha256")
+    # this tree (app/build/FlyingFree.app.sha256); None: no hash check. Read at start().
+    app_sha_file: Path = field(default_factory=lambda: ROOT / "app" / "build" / "FlyingFree.app.sha256")
     app_expected: str | None = None
     # The installed app's binary hash after the last reset, recorded on the case.
     app_sha: str | None = None
@@ -175,14 +175,14 @@ class LocalMac(TartVM):
     def __post_init__(self) -> None:
         if not is_test_vm(self.marker):
             raise NotTestVM(
-                f"refusing to run: {self.marker} is missing, so this is not the Freefall e2e test VM "
+                f"refusing to run: {self.marker} is missing, so this is not the FlyingFree e2e test VM "
                 "(tests/e2e_macos/README.md, The agent in the VM)"
             )
         if not self.python:
             self.python = str(self.home / "zhidian" / ".venv" / "bin" / "python")
         self.user = os.environ.get("USER", self.user)
         self.ip = "local"
-        # FREEFALL_E2E_VIDEO=<dir>: one screen recording per case (video.py), test VM only.
+        # FLYINGFREE_E2E_VIDEO=<dir>: one screen recording per case (video.py), test VM only.
         from .video import from_env
 
         self.video = from_env(self, lambda: is_test_vm(self.marker))
@@ -391,11 +391,11 @@ class LocalMac(TartVM):
             )
 
     def check_app_after_reset(self) -> None:
-        """Exactly one Freefall app LaunchServices can open, ~/Applications/Freefall.app,
+        """Exactly one FlyingFree app LaunchServices can open, ~/Applications/FlyingFree.app,
         and it is this run's build (helpers/app_registry.py). 26 Dec, a test Mac had 56
         leftover copies and 37 stale registrations, and System Settings listed a second
-        Freefall. A second copy, or a binary whose SHA-256 is not the one the build script wrote
-        for this tree (app/build/Freefall.app.sha256), fails the case as harness.
+        FlyingFree. A second copy, or a binary whose SHA-256 is not the one the build script wrote
+        for this tree (app/build/FlyingFree.app.sha256), fails the case as harness.
         A check that cannot run is not held against the case."""
         self.app_sha = None
         r = self.exec(f"{shlex.quote(self.python)} {HELPERS}/app_registry.py", timeout=90, check=False)
@@ -411,7 +411,7 @@ class LocalMac(TartVM):
         if registered != [installed]:
             others = [p for p in registered if p != installed]
             raise RuntimeError(
-                f"harness: {len(registered)} Freefall apps are registered with LaunchServices, not only "
+                f"harness: {len(registered)} FlyingFree apps are registered with LaunchServices, not only "
                 f"{installed}: {', '.join(others[:3])}{' ...' if len(others) > 3 else ''} "
                 "(remove the copies on this box: ff_clean_copies.sh)"
             )
@@ -448,7 +448,7 @@ class LocalMac(TartVM):
             raise RuntimeError(f"harness: Finder windows are open after the reset ({', '.join(titles)})")
 
     def check_zhidian_after_reset(self) -> None:
-        """Freefall starts every case as on a fresh install, with the pointer at
+        """FlyingFree starts every case as on a fresh install, with the pointer at
         the fixed spot (helpers/case_start.py; local_reset.sh clears and parks):
         no task in its Recent list (history.json) or its memory (memory.json,
         sent to the model with each request), and the pointer, which places the
@@ -477,11 +477,11 @@ class LocalMac(TartVM):
             left.append(f"the pointer at {pointer[0]:g},{pointer[1]:g}, not {park[0]:g},{park[1]:g}")
         if left:
             raise RuntimeError(
-                f"harness: Freefall's state is left from an earlier case after the reset ({'; '.join(left)})"
+                f"harness: FlyingFree's state is left from an earlier case after the reset ({'; '.join(left)})"
             )
 
     def check_apps_after_reset(self) -> None:
-        """Only the base apps run after the reset: Finder, Freefall, and the
+        """Only the base apps run after the reset: Finder, FlyingFree, and the
         suite's own Python if it shows as a foreground process. Any other
         foreground app is left from the case before (26 Dec: a Chrome window
         from real-031 was in front at the next cases' start). The case then
@@ -534,12 +534,12 @@ class LocalMac(TartVM):
     def restore_mode_command(self, mode: str) -> str:
         """Quit the app, wait until it is gone, write the mode (and Drive's
         consent, as at run start), open the app again in the background."""
-        app = self.home / "Applications" / "Freefall.app"
+        app = self.home / "Applications" / "FlyingFree.app"
         consent = "true" if mode == "drive" else "false"
         return (
-            "osascript -e 'tell application \"Freefall\" to quit' >/dev/null 2>&1; sleep 2; pkill -x Freefall; "
-            "for i in $(seq 1 20); do pgrep -x Freefall >/dev/null || break; sleep 1; done; "
-            "pgrep -x Freefall >/dev/null && { pkill -9 -x Freefall; sleep 2; }; "
+            "osascript -e 'tell application \"FlyingFree\" to quit' >/dev/null 2>&1; sleep 2; pkill -x FlyingFree; "
+            "for i in $(seq 1 20); do pgrep -x FlyingFree >/dev/null || break; sleep 1; done; "
+            "pgrep -x FlyingFree >/dev/null && { pkill -9 -x FlyingFree; sleep 2; }; "
             f"defaults write com.wangkuanproduct.flyingfree mode {shlex.quote(mode)}; "
             f"defaults write com.wangkuanproduct.flyingfree driveConsent -bool {consent}; "
             f"open -g {shlex.quote(str(app))}; sleep 6"
@@ -553,7 +553,7 @@ class LocalMac(TartVM):
 
     def mode_drift(self) -> str | None:
         """After a case: a harness error when the app's mode changed while it
-        ran (a click on Freefall's own panel), None when it did not."""
+        ran (a click on FlyingFree's own panel), None when it did not."""
         before = getattr(self, "_mode_before", None)
         if before is None:
             return None

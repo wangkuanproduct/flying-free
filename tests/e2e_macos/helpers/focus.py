@@ -11,7 +11,7 @@ wanted state; then it closes Control Center. Pressing the Focus module itself (A
 the mode on macOS 26.6.2. Tested on a test Mac (26 Dec): with it on, the moon shows in the menu bar and a
 test notification (osascript display notification) shows no banner.
 
-scripts/e2e/local.py turns it on when the run starts and off when the run ends. Run with the Freefall
+scripts/e2e/local.py turns it on when the run starts and off when the run ends. Run with the FlyingFree
 venv's python (pyobjc). Prints {"error": ...} when Control Center cannot be read."""
 
 import json

@@ -131,7 +131,7 @@ class Recover:
             skipped = [k for k in o.acts if k in self.dead]
             fb.append(
                 f"Not run: {'; '.join(dict.fromkeys(skipped))}. These changed nothing in your last turns, so "
-                "Freefall did not run them again. Write a different action."
+                "FlyingFree did not run them again. Write a different action."
             )
         if self._no_progress(o):
             self._np_streak += 1

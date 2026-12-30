@@ -23,8 +23,8 @@ from pathlib import Path
 
 # Loading a large model on a slow Mac and one long utterance both fit in this.
 TIMEOUT_S = 300
-# What the helper needs: language() reads the locale and FREEFALL_SPEECH_LANGUAGE.
-KEEP_ENV = ("HOME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "LC_MESSAGES", "FREEFALL_SPEECH_LANGUAGE")
+# What the helper needs: language() reads the locale and FLYINGFREE_SPEECH_LANGUAGE.
+KEEP_ENV = ("HOME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "LC_MESSAGES", "FLYINGFREE_SPEECH_LANGUAGE")
 MAX_REQUEST = 4096
 MAX_AUDIO = 16 << 20
 MAX_TEXT = 1 << 20
@@ -53,7 +53,7 @@ def _receive(sock: socket.socket, limit: int) -> bytes:
 
 def interpreter_flags() -> list[str]:
     """The server's own isolation, so the helper imports the same packages.
-    Freefall.dmg runs its brain with -I -B: -B keeps bytecode out of the
+    FlyingFree.dmg runs its brain with -I -B: -B keeps bytecode out of the
     signed bundle, -I keeps the user's Python out."""
     flags = ["-I"] if sys.flags.isolated else ["-E", "-s"]
     if sys.dont_write_bytecode:
@@ -71,7 +71,7 @@ class SpeechWorker:
         self.process: subprocess.Popen | None = None
         self.sock, child = socket.socketpair()
         env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
-        env["FREEFALL_MODELS_DIR"] = str(root.resolve())
+        env["FLYINGFREE_MODELS_DIR"] = str(root.resolve())
         self.sock.settimeout(TIMEOUT_S)
         try:
             with child:

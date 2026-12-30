@@ -37,7 +37,7 @@ public enum DriveDefault {
     }
 
     /// The step's words: short enough to read in one look.
-    public static let title = L10n.tr("Freefall works in Drive")
+    public static let title = L10n.tr("FlyingFree works in Drive")
     public static let lines = [
         L10n.tr("It uses your real mouse and keyboard while it acts."),
         L10n.tr("While it acts, its pill with Stop stays on screen."),

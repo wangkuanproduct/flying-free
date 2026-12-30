@@ -126,7 +126,7 @@ class HostBox:
             raise NotTestBox("--backend host runs on a Windows or Linux test box; on macOS use tart (or the VM's own)")
         marker = self.marker or marker_path(self.platform)
         if not is_test_box(marker):
-            raise NotTestBox(f"refusing to run: {marker} is missing, so this is not a Freefall e2e test box")
+            raise NotTestBox(f"refusing to run: {marker} is missing, so this is not a FlyingFree e2e test box")
         self.runs_dir = Path(self.runs_dir)
 
     def _env(self) -> dict[str, str]:
@@ -213,8 +213,8 @@ class HostBox:
         requests = [(0.0, case["goal"])] + [(float(f["after_s"]), f["text"]) for f in case.get("followups", [])]
         env = {**self._env(), **self.env}
         if provider:
-            env["FREEFALL_PROVIDER"] = provider
-        env["FREEFALL_RUNS_DIR"] = str(self.runs_dir)  # the brain's run logs land here
+            env["FLYINGFREE_PROVIDER"] = provider
+        env["FLYINGFREE_RUNS_DIR"] = str(self.runs_dir)  # the brain's run logs land here
         self.timed_out = False
         self.agent_results = []
         t0 = time.monotonic()

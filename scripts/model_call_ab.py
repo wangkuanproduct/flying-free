@@ -5,7 +5,7 @@
     .venv/bin/python scripts/model_call_ab.py --spec openai:gpt-6-luna --pairs 20 --max-tokens 600
 
 Run it with the route's key in the environment. Every call sends the same
-bytes as scripts/route_probe.py: Freefall's real planner system prompt and
+bytes as scripts/route_probe.py: FlyingFree's real planner system prompt and
 one task line, no screenshot, no element table, nothing from any screen.
 Real paid calls: keep --pairs small.
 

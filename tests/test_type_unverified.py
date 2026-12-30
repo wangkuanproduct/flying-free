@@ -132,7 +132,7 @@ def test_live_act_stops_after_an_unverified_type_and_says_sent_not_failed(monkey
 
 
 def test_the_planner_is_told_an_unverified_type_is_not_proof(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": 0.1, "step_done": 1.0}))
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": 0.1, "step_done": 1.0}))
     planner = FakeProvider(script=['type "hello"\n', 'done "typed hello"\n'])
     monkeypatch.setattr("zhidian.server.session.get_provider", lambda *_: planner)
     as_brain_host(monkeypatch, "windows")

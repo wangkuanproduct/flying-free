@@ -3,7 +3,7 @@ import Testing
 @testable import ZhidianCore
 
 /// `open "name"`: the line instant commands send for "open Safari" and
-/// "open the Downloads folder" (src/freefall/instant.py).
+/// "open the Downloads folder" (src/flyingfree/instant.py).
 @Suite struct OpenCommandTests {
     @Test func parses() throws {
         #expect(CommandParser.parse("open \"Safari\"")?.command == .open(target: "Safari"))

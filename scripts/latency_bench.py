@@ -17,7 +17,7 @@ checkout (this checkout's harness, the measured checkout's brain), so a
 baseline and a comparison differ only in the brain code. No model, no
 network, no screen: the planner and the safety decider are stand-ins with
 fixed waits set to measured real medians (`--ttft-ms`, `--decide-ms`), so
-every number is Freefall's own time plus those fixed waits, never a model's
+every number is FlyingFree's own time plus those fixed waits, never a model's
 speed. Each file it writes says so in its own fields.
 
 What it records, per checkout:
@@ -85,7 +85,7 @@ LABEL = {
     "stub_delay_ms": float(TTFT_MS),
     "stub_decider_ms": float(DECIDE_MS),
     "stub_source": STUB_SOURCE,
-    "measures": "Freefall's own time with stand-in model and decider at fixed waits, not any model's speed",
+    "measures": "FlyingFree's own time with stand-in model and decider at fixed waits, not any model's speed",
 }
 
 
@@ -168,13 +168,13 @@ def summarize(loop: dict, launch: dict) -> dict:
 TIMING = ["--ttft-ms", str(TTFT_MS), "--decide-ms", str(DECIDE_MS)]
 
 
-DROPPED = ("FREEFALL_", "FREEFALL_")
+DROPPED = ("FLYINGFREE_", "FLYINGFREE_")
 
 
 def child_env(src: Path) -> dict:
     """The bench's environment: HOME and USERPROFILE inside SCRATCH (its own
     acting lock, control socket and config folder, never the user's), no API
-    key and no FREEFALL_ or FREEFALL_ setting from the shell, and `src`
+    key and no FLYINGFREE_ or FLYINGFREE_ setting from the shell, and `src`
     as the brain."""
     home = SCRATCH / "h"
     home.mkdir(parents=True, exist_ok=True)
@@ -523,7 +523,7 @@ def main() -> int:
             extra[extra.index("--scenario") + 1] = args.scenario
         result = bench(ROOT / "src", extra, f"part-{args.part}", args.runs, args.port)
         nums = part_numbers(args.part, result)
-        print("Simulator run, stub model and decider at fixed waits: Freefall's own time, not model speed.")
+        print("Simulator run, stub model and decider at fixed waits: FlyingFree's own time, not model speed.")
         print(f"{result['machine']}, {result['date']}, {args.runs} runs")
         print("| number | p50 | p95 | n |\n|---|---:|---:|---:|")
         for k, v in nums.items():
@@ -552,7 +552,7 @@ def main() -> int:
             print(f"wrote {out.relative_to(ROOT)}")
         data = load(args.baseline)
         print(f"{args.baseline} = dev {data['commit']}; {data['machine']}, {data['date']}")
-        print("Simulator run, stub model and decider at fixed waits: Freefall's own time, not model speed.")
+        print("Simulator run, stub model and decider at fixed waits: FlyingFree's own time, not model speed.")
         print(table(data))
         bad = problems(data, args.baseline)
         for b in bad:
@@ -574,7 +574,7 @@ def main() -> int:
     SCRATCH.mkdir(parents=True, exist_ok=True)
     (SCRATCH / "latency-head.json").write_text(json.dumps(head, indent=1) + "\n", encoding="utf-8")
     print(f"{args.compare} = dev {base['commit']}; this checkout = {commit}{' (with local changes)' if dirty else ''}")
-    print("Simulator runs, stub model and decider at fixed waits: Freefall's own time, not model speed.")
+    print("Simulator runs, stub model and decider at fixed waits: FlyingFree's own time, not model speed.")
     print(table(base, head, (args.compare, "this checkout")))
     gaps = faster(base, head)
     for g in gaps:
@@ -596,7 +596,7 @@ def compare_alternate(args) -> int:
         + (" (with local changes)" if data["dirty"] else "")
     )
     print(f"{args.alternate} rounds of {args.runs} runs per task each, in turns (ABBA), one session")
-    print("Simulator runs, stub model and decider at fixed waits: Freefall's own time, not model speed.")
+    print("Simulator runs, stub model and decider at fixed waits: FlyingFree's own time, not model speed.")
     print(table(base, head, (args.compare, "this checkout")))
     print("| round | first | " + args.compare + " step p50 | this checkout step p50 |\n|---:|---|---:|---:|")
     for i in range(args.alternate):

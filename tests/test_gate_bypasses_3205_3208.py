@@ -313,7 +313,7 @@ def test_one_word_on_an_unread_screen_asks_even_with_confirmations_off(monkeypat
 def test_reader_session_one_word_with_no_named_focus_asks_next_to_a_password_field(monkeypatch):
     """No focus report: the word may land in the password field on the
     screen, as a paste may, so it asks whatever the confirmations setting."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -329,7 +329,7 @@ def test_reader_session_one_word_with_no_named_focus_asks_next_to_a_password_fie
 
 
 def test_reader_session_one_word_with_no_named_focus_runs_where_nothing_asks(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):

@@ -156,7 +156,7 @@ class FakeScreen:
 
 
 TITLES = {
-    B: "Freefall - Microsoft Edge",
+    B: "FlyingFree - Microsoft Edge",
     T: "Windows PowerShell",
     O: "notes.txt - Notepad",
     SET: "Settings",
@@ -231,8 +231,8 @@ def run_lines(brain, lines, ask_last=True):
 
 
 # The reporter's batch: click the address bar, type the address, press Return.
-BATCH = ["click 10 10", 'type "freefall"', "press return"]
-BATCH_WITH_SHORTCUT = ["click 10 10", "press cmd+l", 'type "freefall"', "press return"]
+BATCH = ["click 10 10", 'type "flyingfree"', "press return"]
+BATCH_WITH_SHORTCUT = ["click 10 10", "press cmd+l", 'type "flyingfree"', "press return"]
 
 
 # ------------------------------------------------ the three cases the lead ruled on now send
@@ -274,7 +274,7 @@ def test_the_prompt_names_the_app_and_window_the_keys_go_to(came_forward):
     screen.front_win = came_forward
     run_lines(brain, BATCH[-1:])
     assert len(sink.shown) == 1
-    assert " into msedge.exe, Freefall - Microsoft Edge  (" in sink.shown[0]
+    assert " into msedge.exe, FlyingFree - Microsoft Edge  (" in sink.shown[0]
     assert sink.shown[0].endswith("Run it? [y/N] ")
 
 
@@ -310,7 +310,7 @@ def test_an_unbound_keyboard_line_names_where_its_keys_go():
     t = run_lines(brain, ["press return"])
     assert brain._bound is None
     cmd = describe_command(parse_line("press return"))
-    assert sink.shown[0].startswith(f"\n[confirm] {cmd} into msedge.exe, Freefall - Microsoft Edge  (")
+    assert sink.shown[0].startswith(f"\n[confirm] {cmd} into msedge.exe, FlyingFree - Microsoft Edge  (")
     assert sent[-1] == B and "error" not in t.extra
 
 
@@ -411,7 +411,7 @@ def test_a_non_store_app_keeps_the_app_level_check(clicked, in_front, refused):
     else:
         assert "error" not in t.extra and sent[-1] == B
         assert screen.activated == [B] and screen.apps_activated == []
-        assert " into msedge.exe, Freefall - Microsoft Edge  (" in sink.shown[0]
+        assert " into msedge.exe, FlyingFree - Microsoft Edge  (" in sink.shown[0]
 
 
 @pytest.mark.parametrize(
@@ -611,11 +611,11 @@ def test_a_planned_window_that_does_not_come_back_is_refused():
     "lines",
     [
         ["click 10 10", "press return"],  # never seen in front after the click
-        ["click 10 10", "press cmd+o", 'type "freefall"', "press return"],  # may open a window
+        ["click 10 10", "press cmd+o", 'type "flyingfree"', "press return"],  # may open a window
         ["click 10 10", 'type "a\\nb"', "press return"],  # a typed line break may submit
         ["click 10 10", "press escape", "press return"],
         ["click 10 10", "press option+tab", "press return"],
-        ["click 10 10 right", 'type "freefall"', "press return"],  # a context menu
+        ["click 10 10 right", 'type "flyingfree"', "press return"],  # a context menu
         ["press cmd+space", 'type "calc"', "press return"],  # no click at all (21:03)
     ],
 )
@@ -658,7 +658,7 @@ def test_keys_that_went_elsewhere_drop_the_planned_window():
     brain, sink, ks, sent, printed = screen_brain(screen)
     dispatch(brain, "click 10 10")
     screen.front_win = O
-    dispatch(brain, 'type "freefall"')
+    dispatch(brain, 'type "flyingfree"')
     screen.front_win = T
     t = run_lines(brain, ["press return"])
     assert screen.activated == []
@@ -746,7 +746,7 @@ def test_the_reporters_runs_before_and_after(time, lines, at, front, before, aft
 @pytest.mark.parametrize(
     ("line", "platform", "keeps"),
     [
-        ('type "freefall"', "windows", True),
+        ('type "flyingfree"', "windows", True),
         ('type "a\\nb"', "windows", False),
         ("press control+l", "windows", True),
         ("press cmd+l", "windows", False),  # the Win key on Windows
@@ -870,7 +870,7 @@ class FakeUser32:
     def GetGUIThreadInfo(self, thread, ref):
         return 0
 
-    TITLES = {0x10: "Freefall - Microsoft Edge", 0x20: "Windows PowerShell", 0x50: "Character Map"}
+    TITLES = {0x10: "FlyingFree - Microsoft Edge", 0x20: "Windows PowerShell", 0x50: "Character Map"}
 
     def GetWindowTextW(self, hwnd, buf, n):
         buf.value = self.TITLES.get(hwnd, "")[: n - 1]
@@ -941,7 +941,7 @@ def test_windows_window_at_names_the_top_level_app_window(monkeypatch):
     assert app.window_at(5000, 5000) is None
     assert app.front_window() == (0x10, BROWSER)
     assert app.window_alive(0x10, BROWSER) and not app.window_alive(0x10, OTHER) and not app.window_alive(0x99, BROWSER)
-    assert app.window_title(0x10, BROWSER) == "Freefall - Microsoft Edge"
+    assert app.window_title(0x10, BROWSER) == "FlyingFree - Microsoft Edge"
     assert app.window_title(0x10, OTHER) is None  # not that process's window
     assert app.window_title(0x99, BROWSER) is None  # gone
 
@@ -995,15 +995,15 @@ def test_windows_terminal_in_front_through_the_real_reader(monkeypatch):
 
     sink.execute = recording
     dispatch(brain, "click 900 500")
-    dispatch(brain, 'type "freefall"')
+    dispatch(brain, 'type "flyingfree"')
     user32.foreground = 0x20  # the terminal came forward before the prompt
     ask(brain)
     t = dispatch(brain, "press return")
     assert user32.set_foreground == [0x10] and sent[-1] == 0x10
-    assert [s for s, _ in sink.sent] == ["click 900 500", 'type "freefall"', "press return"]
+    assert [s for s, _ in sink.sent] == ["click 900 500", 'type "flyingfree"', "press return"]
     assert "error" not in t.extra and not ks.stopped
     # Windows names the app by its executable (app_name is None there).
-    assert len(shown) == 1 and " into msedge.exe, Freefall - Microsoft Edge  (" in shown[0]
+    assert len(shown) == 1 and " into msedge.exe, FlyingFree - Microsoft Edge  (" in shown[0]
 
 
 # The Windows 11 live run of 26 Dec: Character Map was in
@@ -1046,11 +1046,11 @@ def test_character_map_in_front_at_the_prompt_never_gets_the_line(monkeypatch, r
 
     sink.execute = recording
     dispatch(brain, "click 900 500")  # lands on the browser (below and right of Character Map)
-    dispatch(brain, 'type "freefall"')
+    dispatch(brain, 'type "flyingfree"')
     user32.foreground = 0x50  # Character Map comes forward before the prompt
     ask(brain)
     t = dispatch(brain, "press return")
-    assert [s for s, _ in sink.sent] == ["click 900 500", 'type "freefall"', "press return"]
+    assert [s for s, _ in sink.sent] == ["click 900 500", 'type "flyingfree"', "press return"]
     if reader == "window_readers":
         assert user32.set_foreground == [0x10] and 0x50 not in user32.set_foreground
         assert sent == [0x20, 0x10, 0x10]  # every key went to the browser, none to Character Map
@@ -1132,7 +1132,7 @@ def test_mac_window_readers(monkeypatch):
             "kCGWindowOwnerPID": BROWSER,
             "kCGWindowLayer": 0,
             "kCGWindowAlpha": 1.0,
-            "kCGWindowName": "Freefall - Google Chrome",
+            "kCGWindowName": "FlyingFree - Google Chrome",
             "kCGWindowBounds": {"X": 0, "Y": 24, "Width": 1440, "Height": 876},
         },
     ]
@@ -1152,17 +1152,17 @@ def test_mac_window_readers(monkeypatch):
     assert app.window_alive(4, BROWSER) and not app.window_alive(4, TERMINAL) and not app.window_alive(77, BROWSER)
     assert app.activate_window(4, BROWSER) and activated == [BROWSER]
     assert not app.activate_window(77, BROWSER) and activated == [BROWSER]
-    assert app.window_title(4, BROWSER) == "Freefall - Google Chrome"
+    assert app.window_title(4, BROWSER) == "FlyingFree - Google Chrome"
     assert app.window_title(5, TERMINAL) == ""  # no name (or no Screen Recording): untitled
     assert app.window_title(4, TERMINAL) is None and app.window_title(77, BROWSER) is None
 
 
-# Live on a test Mac (v0.3.3 backport run): the Freefall app's two
+# Live on a test Mac (v0.3.3 backport run): the FlyingFree app's two
 # full-screen click-through overlay windows (layers 999 and 1000, the size of
 # the display) are above every app window, so window_at always read None, no
 # click named a planned window and no line was ever bound: the binding did nothing
 # on macOS while the app ran. Only that overlay is looked through.
-FREEFALL, OVERLAYER, SPOTLIGHT = 900, 910, 920
+FLYINGFREE, OVERLAYER, SPOTLIGHT = 900, 910, 920
 MAIN = (0.0, 0.0, 1440.0, 900.0)
 SECOND = (1440.0, 0.0, 1920.0, 1080.0)
 CHROME = (4, BROWSER, 0, (0, 24, 1440, 876))
@@ -1186,46 +1186,46 @@ def mac_rows(windows):
     ("windows", "point", "displays", "at"),
     [
         pytest.param(
-            [(70, FREEFALL, 1000, (0, 0, 1440, 900)), (71, FREEFALL, 999, (0, 0, 1440, 900)), CHROME],
+            [(70, FLYINGFREE, 1000, (0, 0, 1440, 900)), (71, FLYINGFREE, 999, (0, 0, 1440, 900)), CHROME],
             (700, 500),
             {MAIN},
             (4, BROWSER),
-            id="freefall_overlay_looked_through",
+            id="flyingfree_overlay_looked_through",
         ),
         pytest.param(
-            [(70, FREEFALL, 1000, (1440, 0, 1920, 1080)), CHROME, CHROME_2],
+            [(70, FLYINGFREE, 1000, (1440, 0, 1920, 1080)), CHROME, CHROME_2],
             (2000, 500),
             {MAIN, SECOND},
             (5, BROWSER),
-            id="freefall_overlay_on_a_second_display_looked_through",
+            id="flyingfree_overlay_on_a_second_display_looked_through",
         ),
         pytest.param(
-            [(72, FREEFALL, 1000, (500, 300, 600, 400)), CHROME],
+            [(72, FLYINGFREE, 1000, (500, 300, 600, 400)), CHROME],
             (700, 500),
             {MAIN},
             None,
-            id="freefall_pill_not_looked_through",
+            id="flyingfree_pill_not_looked_through",
         ),
         pytest.param(
-            [(74, FREEFALL, 1000, (0, 0, 1440, 899)), CHROME],
+            [(74, FLYINGFREE, 1000, (0, 0, 1440, 899)), CHROME],
             (700, 500),
             {MAIN},
             None,
-            id="freefall_window_one_point_short_of_the_display_not_looked_through",
+            id="flyingfree_window_one_point_short_of_the_display_not_looked_through",
         ),
         pytest.param(
-            [(75, FREEFALL, 1000, (10, 0, 1440, 900)), CHROME],
+            [(75, FLYINGFREE, 1000, (10, 0, 1440, 900)), CHROME],
             (700, 500),
             {MAIN},
             None,
-            id="freefall_display_sized_window_off_the_display_origin_not_looked_through",
+            id="flyingfree_display_sized_window_off_the_display_origin_not_looked_through",
         ),
         pytest.param(
-            [(70, FREEFALL, 1000, (0, 0, 1440, 1080)), CHROME],
+            [(70, FLYINGFREE, 1000, (0, 0, 1440, 1080)), CHROME],
             (700, 500),
             {MAIN, SECOND},
             None,
-            id="freefall_window_sized_like_another_display_not_looked_through",
+            id="flyingfree_window_sized_like_another_display_not_looked_through",
         ),
         pytest.param(
             [(73, OVERLAYER, 1000, (0, 0, 1440, 900)), CHROME],
@@ -1235,36 +1235,36 @@ def mac_rows(windows):
             id="another_apps_full_display_overlay_not_looked_through",
         ),
         pytest.param(
-            [(70, FREEFALL, 1000, (0, 0, 1440, 900)), (73, OVERLAYER, 999, (0, 0, 1440, 900)), CHROME],
+            [(70, FLYINGFREE, 1000, (0, 0, 1440, 900)), (73, OVERLAYER, 999, (0, 0, 1440, 900)), CHROME],
             (700, 500),
             {MAIN},
             None,
-            id="another_apps_overlay_under_freefalls_still_not_looked_through",
+            id="another_apps_overlay_under_flyingfrees_still_not_looked_through",
         ),
         pytest.param(
-            [(70, FREEFALL, 1000, (0, 0, 1440, 900)), (76, SPOTLIGHT, 0, (400, 200, 640, 400)), CHROME],
+            [(70, FLYINGFREE, 1000, (0, 0, 1440, 900)), (76, SPOTLIGHT, 0, (400, 200, 640, 400)), CHROME],
             (700, 500),
             {MAIN},
             None,
             id="spotlight_under_the_overlay_still_unnamed",
         ),
         pytest.param(
-            [(70, FREEFALL, 1000, (0, 0, 1440, 900)), CHROME],
+            [(70, FLYINGFREE, 1000, (0, 0, 1440, 900)), CHROME],
             (700, 500),
             set(),
             None,
             id="display_bounds_unreadable_fails_closed",
         ),
         pytest.param(
-            [(77, FREEFALL, 0, (200, 100, 800, 600)), CHROME],
+            [(77, FLYINGFREE, 0, (200, 100, 800, 600)), CHROME],
             (700, 500),
             {MAIN},
-            (77, FREEFALL),
-            id="a_normal_freefall_window_is_named_as_before",
+            (77, FLYINGFREE),
+            id="a_normal_flyingfree_window_is_named_as_before",
         ),
     ],
 )
-def test_mac_window_at_and_the_freefall_overlay(monkeypatch, windows, point, displays, at):
+def test_mac_window_at_and_the_flyingfree_overlay(monkeypatch, windows, point, displays, at):
     # Never laxer: only a window of com.wangkuanproduct.flyingfree above layer 0 whose bounds
     # equal a whole display is looked through. A partial one (the pill, a
     # window short of or off the display), another app's overlay, anything
@@ -1276,7 +1276,7 @@ def test_mac_window_at_and_the_freefall_overlay(monkeypatch, windows, point, dis
     monkeypatch.setattr(app, "_display_rects", lambda: displays)
     bundles = {
         BROWSER: "com.google.Chrome",
-        FREEFALL: "com.wangkuanproduct.flyingfree",
+        FLYINGFREE: "com.wangkuanproduct.flyingfree",
         OVERLAYER: "com.example.overlay",
         SPOTLIGHT: "com.apple.Spotlight",
     }
@@ -1303,7 +1303,7 @@ def test_mac_display_rects_reads_every_active_display(monkeypatch):
 
 APP_SOURCES = Path(__file__).resolve().parent.parent / "app" / "Sources"
 SHIPPING = ("ZhidianApp", "ZhidianClient", "ZhidianCore")  # the com.wangkuanproduct.flyingfree bundle
-# Every place the Freefall app makes a window or sets a window level, by file.
+# Every place the FlyingFree app makes a window or sets a window level, by file.
 WINDOW_SITES = {
     ("CommandPanel.swift", "contentRect"): 1,
     ("Shots.swift", "contentRect"): 1,
@@ -1326,12 +1326,12 @@ SITE_PATTERNS = {
 }
 
 
-def test_freefall_full_display_windows_are_the_click_through_overlays():
+def test_flyingfree_full_display_windows_are_the_click_through_overlays():
     # The assumption under MacFrontApp.window_at's look-through (see
-    # FREEFALL_BUNDLE in act/focus.py): the only windows of the Freefall app
+    # FLYINGFREE_BUNDLE in act/focus.py): the only windows of the FlyingFree app
     # above layer 0 that cover a whole display are its two click-through
     # overlays. They take a click only over the pill (which drops input
-    # Freefall posts) or over a drawing (which the click dismisses).
+    # FlyingFree posts) or over a drawing (which the click dismisses).
     #
     # If this fails because a window was added or changed: when it can cover
     # a whole display above layer 0 and take clicks (a modal, a shield),
@@ -1361,7 +1361,7 @@ def test_freefall_full_display_windows_are_the_click_through_overlays():
     assert "ignoresMouseEvents = true" in panel  # click-through from the start
     assert "if Self.dropsInjected(event.type, event.cgEvent) { return }" in panel  # the pill drops posted input
     injected = (APP_SOURCES / "ZhidianClient" / "InjectedInput.swift").read_text(encoding="utf-8")
-    assert "getIntegerValueField(.eventSourceUserData) == Freefall.eventTag" in injected
+    assert "getIntegerValueField(.eventSourceUserData) == FlyingFree.eventTag" in injected
     from zhidian.act.quartz import OUR_TAG
 
     assert OUR_TAG == 0x05C7D1FE and "eventTag: Int64 = 0x05C7_D1FE" in (

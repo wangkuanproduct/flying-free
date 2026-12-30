@@ -11,7 +11,7 @@ from zhidian.config import Config
 
 @pytest.fixture
 def bench(tmp_path):
-    bench = Bench(Config(), freefall=tmp_path / "client", fixture=tmp_path, out_dir=tmp_path)
+    bench = Bench(Config(), flyingfree=tmp_path / "client", fixture=tmp_path, out_dir=tmp_path)
     bench.hub = Mock(sessions=set())
     return bench
 

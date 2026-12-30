@@ -149,7 +149,7 @@ def test_wire_opens_without_planner_and_refuses_unknown_scheme():
         r"C:\Projects\me",
         "D:/data",
         r"c:\temp",
-        r"C:\Program Files\Freefall",
+        r"C:\Program Files\FlyingFree",
         r"C:\sites\exe",
         r"C:\Windows\System32\cmd.exe",
         r"C:\x\SETUP.EXE",

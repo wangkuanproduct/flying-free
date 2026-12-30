@@ -1,13 +1,13 @@
 """Task lists: several tasks in one request, run one after another.
 
 The user writes a numbered or bulleted list, in the app's input, over MCP
-(`freefall_run_task`) or with `--text` once per task on the CLI:
+(`flyingfree_run_task`) or with `--text` once per task on the CLI:
 
     1. open Notes and make a note "milk"
     2. open Safari at example.com
     keep going if one fails
 
-Freefall runs the tasks in order, one at a time. Each one is a task of its
+FlyingFree runs the tasks in order, one at a time. Each one is a task of its
 own: its own planner run, its own done check, and every confirmation rule
 exactly as for a single task (a fresh brain per task, so nothing one task
 was allowed counts for the next). What an earlier task sent does count: a

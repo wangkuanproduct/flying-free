@@ -171,7 +171,7 @@ final class FakeSink: PCMSink {
         var escapes = 0
         tap.onEscape = { escapes += 1 }
         tap.handle(ObservedInput(kind: .keyDown, keyCode: 53, userData: 0, time: 1))
-        tap.handle(ObservedInput(kind: .keyDown, keyCode: 53, userData: Freefall.eventTag, time: 3))
+        tap.handle(ObservedInput(kind: .keyDown, keyCode: 53, userData: FlyingFree.eventTag, time: 3))
         tap.handle(ObservedInput(kind: .keyDown, keyCode: 0, userData: 0, time: 5))
         #expect(escapes == 1)
     }
@@ -182,7 +182,7 @@ final class FakeSink: PCMSink {
 
     /// v0.4.0 does not speak back: a say line, in every mode, only shows its bubble.
     @MainActor @Test func sayLinesOnlyShowTheirBubble() {
-        #expect(!Freefall.voiceOutput)
+        #expect(!FlyingFree.voiceOutput)
         for mode: InputMode in [.dryRun, .background, .guide] {
             var cfg = SessionConfig()
             cfg.mode = mode
@@ -207,7 +207,7 @@ final class FakeSink: PCMSink {
         }
     }
 
-    /// The speech engines themselves, used only when `Freefall.voiceOutput` is on.
+    /// The speech engines themselves, used only when `FlyingFree.voiceOutput` is on.
     @MainActor @Test func speechEnginesForSettings() {
         // Voice off, and default settings (spoken replies are opt-in): no engine at all.
         #expect(Speech.make(SpeechSettings(enabled: false), openAIKey: { "k" }) == nil)
@@ -217,7 +217,7 @@ final class FakeSink: PCMSink {
         #expect(Speech.make(SpeechSettings(enabled: true), openAIKey: { "k" }) is SystemSpeech)
         #expect(Speech.make(SpeechSettings(enabled: true, engine: .openai), openAIKey: { "  " }) is SystemSpeech)
         #expect(Speech.make(SpeechSettings(enabled: true, engine: .openai, voice: "nova"), openAIKey: { "k" }) is OpenAISpeech)
-        // freefall-client and other configs without speech stay silent.
+        // flyingfree-client and other configs without speech stay silent.
         #expect(ClientSession(config: SessionConfig()).speaker == nil)
     }
 

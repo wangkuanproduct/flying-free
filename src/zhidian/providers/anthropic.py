@@ -23,7 +23,7 @@ CLAUDE_GENERATION = re.compile(r"claude-(?:[a-z]+-)?(\d+)")  # claude-haiku-5-5,
 
 def output_budget(model: str, max_tokens: int) -> int:
     """max_tokens for a reply of `max_tokens` visible tokens. Claude 4 and
-    older think only when asked, which Freefall never does, and a model that
+    older think only when asked, which FlyingFree never does, and a model that
     is not Claude (behind a compatible server) may have a lower output cap:
     both get what the caller asked for. A Claude name we cannot read gets the
     room."""

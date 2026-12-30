@@ -2,7 +2,7 @@
 
     python brain_trace.py serve --runs-dir DIR     (scripts/e2e_suite.py --backend local --trace-gate)
 
-Runs `freefall.cli` unchanged, after wrapping three methods so the
+Runs `flyingfree.cli` unchanged, after wrapping three methods so the
 session's own run log (the telemetry JSONL, same `t` session clock, same
 typed-text scrubbing) also gets:
 
@@ -265,7 +265,7 @@ async def ask(self, cmd, verdict):
 # ------------------------------------------------ --drive-allow: the Drive card answered Allow
 # MODE=default (Background with escalation): the harness is the user who
 # allows Drive once per task. After the brain sends drive.request, it finds
-# the card's Allow button by AX identifier in Freefall's windows (never by
+# the card's Allow button by AX identifier in FlyingFree's windows (never by
 # position or title), moves the pointer onto it, waits DRIVE_GRACE_S and
 # moves it 1 px again, lets it rest DRIVE_REST_S (the card counts a press only
 # after 0.8 s of pointer rest, and never in its first 1 s), then presses it
@@ -276,7 +276,7 @@ async def ask(self, cmd, verdict):
 # rest, and ignores the press. A second card in the same task is seen and
 # logged, not answered; Not now is never pressed. The runner writes
 # `drive_allow` into the current case.
-DRIVE_ALLOW_ID = "freefall.drive.allow"
+DRIVE_ALLOW_ID = "flyingfree.drive.allow"
 DRIVE_REST_S = 1.0
 DRIVE_GRACE_S = 0.4  # InjectedInput.grace (0.3 s) plus a margin
 DRIVE_FIND_S = 10.0  # the card is on screen well before this, or it never came
@@ -285,8 +285,8 @@ _AX = """on run argv
 set ident to item 1 of argv
 set act to item 2 of argv
 tell application "System Events"
-if not (exists process "Freefall") then return "none"
-tell process "Freefall"
+if not (exists process "FlyingFree") then return "none"
+tell process "FlyingFree"
 repeat with w in windows
 repeat with e in (entire contents of w)
 try
@@ -591,7 +591,7 @@ def _wrap_decide(orig):
 
 
 def _wrap_deciders() -> None:
-    """Every decider class in freefall.decide, wherever it is called from."""
+    """Every decider class in flyingfree.decide, wherever it is called from."""
     import importlib  # noqa: PLC0415
     import inspect  # noqa: PLC0415
 
@@ -623,8 +623,8 @@ def install() -> None:
     _wrap_deciders()
 
 
-MARKER = Path("/etc/freefall-e2e-vm")  # fixed on purpose, as in scripts/e2e/local.py and agent_service.sh
-MARKER_TEXT = "freefall-e2e-vm"
+MARKER = Path("/etc/flyingfree-e2e-vm")  # fixed on purpose, as in scripts/e2e/local.py and agent_service.sh
+MARKER_TEXT = "flyingfree-e2e-vm"
 
 
 def is_test_vm(marker: Path = MARKER) -> bool:
@@ -640,7 +640,7 @@ def main(argv: list[str], marker: Path = MARKER) -> int:
     (exit 3, as local_reset.sh) before anything is wrapped or started."""
     if not is_test_vm(marker):
         print(
-            f"brain_trace.py: refusing to run: {marker} is missing, so this is not the Freefall e2e test VM "
+            f"brain_trace.py: refusing to run: {marker} is missing, so this is not the FlyingFree e2e test VM "
             "(tests/e2e_macos/README.md, The agent in the VM)",
             file=sys.stderr,
         )

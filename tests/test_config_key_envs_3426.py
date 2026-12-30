@@ -18,7 +18,7 @@ def _no_keys(monkeypatch):
 
 
 def _write(tmp_path, text):
-    path = tmp_path / "freefall.toml"
+    path = tmp_path / "flyingfree.toml"
     path.write_text(text + "\n", encoding="utf-8")
     return path
 
@@ -117,22 +117,22 @@ def test_empty_list_loads_and_reads_no_key(tmp_path, monkeypatch):
 def test_valid_list_still_loads(tmp_path, monkeypatch):
     monkeypatch.delenv("XYZ", raising=False)
     monkeypatch.setenv("X", "dummy-short")
-    monkeypatch.setenv("FREEFALL_TEST_KEY_B", "dummy-second")
-    cfg = load_config(_write(tmp_path, '[key_envs]\nopenai = ["XYZ", "FREEFALL_TEST_KEY_B"]'))
-    assert cfg.key_envs == {"openai": ["XYZ", "FREEFALL_TEST_KEY_B"]}
-    assert cfg.api_key_source("openai") == "FREEFALL_TEST_KEY_B"
+    monkeypatch.setenv("FLYINGFREE_TEST_KEY_B", "dummy-second")
+    cfg = load_config(_write(tmp_path, '[key_envs]\nopenai = ["XYZ", "FLYINGFREE_TEST_KEY_B"]'))
+    assert cfg.key_envs == {"openai": ["XYZ", "FLYINGFREE_TEST_KEY_B"]}
+    assert cfg.api_key_source("openai") == "FLYINGFREE_TEST_KEY_B"
     assert cfg.api_key("openai") == "dummy-second"
 
 
 def test_the_hyphen_spelling_loads_too(tmp_path):
-    cfg = load_config(_write(tmp_path, '[key-envs]\ngemini = ["FREEFALL_TEST_GEMINI"]'))
-    assert cfg.key_envs == {"gemini": ["FREEFALL_TEST_GEMINI"]}
+    cfg = load_config(_write(tmp_path, '[key-envs]\ngemini = ["FLYINGFREE_TEST_GEMINI"]'))
+    assert cfg.key_envs == {"gemini": ["FLYINGFREE_TEST_GEMINI"]}
 
 
 def test_listed_variables_are_scrubbed_from_errors(tmp_path, monkeypatch):
     # A name without a _KEY or _TOKEN ending is scrubbed only once remembered,
     # as a [keys] name is.
     value = "dummy-cred-" + "0123456789"
-    monkeypatch.setenv("FREEFALL_TEST_OPENAI_CRED", value)
-    load_config(_write(tmp_path, '[key_envs]\nopenai = ["FREEFALL_TEST_OPENAI_CRED"]'))
+    monkeypatch.setenv("FLYINGFREE_TEST_OPENAI_CRED", value)
+    load_config(_write(tmp_path, '[key_envs]\nopenai = ["FLYINGFREE_TEST_OPENAI_CRED"]'))
     assert value not in redact(f"provider said: bad key {value}")

@@ -1,10 +1,10 @@
-"""Freefall's "Ask Freefall to do something" field, right after Shift-Cmd-Space opened it: with --focus, give it
+"""FlyingFree's "Ask FlyingFree to do something" field, right after Shift-Cmd-Space opened it: with --focus, give it
 keyboard focus over AX when it does not have it, so the task agent_service.sh types next lands there.
 
 26 Dec, the gate's v0.3.1 run: its menu-bar popover opened with focus on one of its buttons, the space in the
 task pressed it, Settings opened and took the rest, and no task started (0 of 3, never_started). v0.4.0's
 command box opens with the field focused, so this leaves it alone. One JSON line: whether the field was found,
-focused before, and focused after. Prints {"freefall": false} when Freefall is not running. Freefall venv python.
+focused before, and focused after. Prints {"flyingfree": false} when FlyingFree is not running. FlyingFree venv python.
 
 With --expect TEXT (after the task was typed, before Return): also whether the field holds TEXT ("landed").
 27 Dec: a screenshot thumbnail settings-005 left on screen took the typed request, the field stayed empty, and
@@ -17,8 +17,8 @@ import sys
 import time
 from pathlib import Path
 
-MARKER = Path("/etc/freefall-e2e-vm")  # fixed on purpose, as in agent_service.sh
-PLACEHOLDER = "Ask Freefall to do something"  # both versions' TextField title (PopoverView, CommandBoxFocus)
+MARKER = Path("/etc/flyingfree-e2e-vm")  # fixed on purpose, as in agent_service.sh
+PLACEHOLDER = "Ask FlyingFree to do something"  # both versions' TextField title (PopoverView, CommandBoxFocus)
 FIELD_ROLES = ("AXTextField", "AXTextArea", "AXComboBox")
 
 
@@ -43,9 +43,9 @@ def main(focus: bool, expect: str | None = None) -> dict:
         for k in attr(el, "AXChildren") or []:
             yield from walk(k, depth + 1)
 
-    pid = subprocess.run(["/usr/bin/pgrep", "-x", "Freefall"], capture_output=True, text=True).stdout.split()
+    pid = subprocess.run(["/usr/bin/pgrep", "-x", "FlyingFree"], capture_output=True, text=True).stdout.split()
     if not pid:
-        return {"freefall": False}
+        return {"flyingfree": False}
     app = AXUIElementCreateApplication(int(pid[0]))
     # The popover is not in AXWindows on macOS 26: walk the app's children too.
     tops = list(attr(app, "AXWindows") or []) + list(attr(app, "AXChildren") or [])
@@ -60,7 +60,7 @@ def main(focus: bool, expect: str | None = None) -> dict:
         ),
         None,
     )
-    out = {"freefall": True, "field": field is not None}
+    out = {"flyingfree": True, "field": field is not None}
     if field is None:
         return out
     before = bool(attr(field, "AXFocused"))
@@ -101,10 +101,10 @@ def args(argv: list[str]) -> tuple[bool, str | None]:
 
 if __name__ == "__main__":
     try:
-        in_vm = MARKER.read_text().strip() == "freefall-e2e-vm"
+        in_vm = MARKER.read_text().strip() == "flyingfree-e2e-vm"
     except OSError:
         in_vm = False
     if not in_vm:
-        print("focus_ask.py: not the Freefall e2e test VM: nothing focused", file=sys.stderr)
+        print("focus_ask.py: not the FlyingFree e2e test VM: nothing focused", file=sys.stderr)
         sys.exit(3)
     print(json.dumps(main(*args(sys.argv[1:]))))

@@ -140,7 +140,7 @@ def test_the_windows_host_quits_and_binds_whichever_calculator_build_runs(tmp_pa
     from e2e import host
 
     marker = tmp_path / "marker"
-    marker.write_text("freefall-e2e-vm\n")
+    marker.write_text("flyingfree-e2e-vm\n")
     box = host.HostBox(platform="windows", agent_cmd="fw {goal}", runs_dir=tmp_path / "runs", marker=marker)
     sent: list[str] = []
 
@@ -684,14 +684,14 @@ def test_the_host_backend_refuses_a_machine_without_the_marker(tmp_path):
         host.HostBox(platform="linux", agent_cmd="x {goal}", runs_dir=tmp_path, marker=tmp_path / "none")
     with pytest.raises(host.NotTestBox):
         host.HostBox(platform="macos", agent_cmd="x {goal}", runs_dir=tmp_path)
-    assert host.agent_argv("freefall-windows --live --text {goal}", "open Notepad") == [
-        "freefall-windows",
+    assert host.agent_argv("flyingfree-windows --live --text {goal}", "open Notepad") == [
+        "flyingfree-windows",
         "--live",
         "--text",
         "open Notepad",
     ]
     with pytest.raises(ValueError):
-        host.agent_argv("freefall-windows --text", "x")
+        host.agent_argv("flyingfree-windows --text", "x")
     assert (
         host.agent_argv("fw --mode background --private {private} --text {goal}", "add 2 and 2", "CalculatorApp")[4]
         == "CalculatorApp"
@@ -718,13 +718,13 @@ def test_the_host_backend_runs_a_linux_case_end_to_end(tmp_path, monkeypatch):
     (home / "Documents" / "Trips").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))  # every command and the agent see only this home
     marker = tmp_path / "marker"
-    marker.write_text("freefall-e2e-vm\n")
+    marker.write_text("flyingfree-e2e-vm\n")
     runs = tmp_path / "runs"
     agent = tmp_path / "agent.py"
     agent.write_text(
         "import json, os, sys\n"
         "os.makedirs(os.path.join(os.environ['HOME'], 'Documents', 'Trips'), exist_ok=True)\n"
-        "d = os.environ['FREEFALL_RUNS_DIR']\n"
+        "d = os.environ['FLYINGFREE_RUNS_DIR']\n"
         "os.makedirs(d, exist_ok=True)\n"
         "with open(os.path.join(d, 'run.jsonl'), 'w') as f:\n"
         "    f.write(json.dumps({'type': 'task_start', 't': 0.0, 'mode': 'drive', 'text': sys.argv[1]}) + '\\n')\n"
@@ -750,7 +750,7 @@ def test_with_no_run_log_the_clients_exit_status_is_the_claim(tmp_path, monkeypa
 
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     marker = tmp_path / "marker"
-    marker.write_text("freefall-e2e-vm\n")
+    marker.write_text("flyingfree-e2e-vm\n")
     agent = tmp_path / "agent.py"
     agent.write_text("import sys\nprint('no window of Files to bind to', file=sys.stderr)\nsys.exit(1)\n")
     box = host.HostBox(
@@ -778,12 +778,12 @@ def test_a_run_log_with_no_run_done_is_an_error_whatever_the_client_exit(tmp_pat
 
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     marker = tmp_path / "marker"
-    marker.write_text("freefall-e2e-vm\n")
+    marker.write_text("flyingfree-e2e-vm\n")
     runs = tmp_path / "runs"
     agent = tmp_path / "agent.py"
     agent.write_text(
         "import json, os, sys\n"
-        "d = os.environ['FREEFALL_RUNS_DIR']\n"
+        "d = os.environ['FLYINGFREE_RUNS_DIR']\n"
         "os.makedirs(d, exist_ok=True)\n"
         "with open(os.path.join(d, 'run.jsonl'), 'w') as f:\n"
         "    f.write(json.dumps({'type': 'task_start', 't': 0.0, 'mode': 'background', 'text': sys.argv[1]}) + '\\n')\n"
@@ -929,16 +929,16 @@ def test_the_app_in_front_at_the_first_command_is_recorded():
     events = [
         {"type": "trace_verdict", "stage": "finalize", "verb": "wait", "frontmost_app": "Safari"},
         {"type": "trace_verdict", "stage": "assess", "verb": "press", "frontmost_app": "Safari"},
-        {"type": "trace_verdict", "stage": "finalize", "verb": "press", "frontmost_app": "Freefall"},
+        {"type": "trace_verdict", "stage": "finalize", "verb": "press", "frontmost_app": "FlyingFree"},
         {"type": "trace_verdict", "stage": "finalize", "verb": "type", "frontmost_app": "Safari"},
     ]
-    assert outcome.first_front(events) == "Freefall"
+    assert outcome.first_front(events) == "FlyingFree"
     assert outcome.first_front([]) is None
-    r = rec(id="real-010-reload", statuses=["done"], first_front="Freefall")
+    r = rec(id="real-010-reload", statuses=["done"], first_front="FlyingFree")
     r["outcome"] = outcome.classify(r, BY_ID["real-010-reload"], events)
     c = outcome.counts([r])
-    assert c["freefall_front_first_ids"] == ["real-010-reload"]
-    assert "First command with Freefall in front: 1." in outcome.table_md([r], "t")
+    assert c["flyingfree_front_first_ids"] == ["real-010-reload"]
+    assert "First command with FlyingFree in front: 1." in outcome.table_md([r], "t")
 
 
 def test_a_harness_error_after_the_agent_ran_is_harness_not_a_false_done():

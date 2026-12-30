@@ -5,16 +5,16 @@ import ZhidianClient
 import ZhidianCore
 import SwiftUI
 
-// Freefall: menu-bar app. The Drop lives on screen; this shell is the quiet
+// FlyingFree: menu-bar app. The Drop lives on screen; this shell is the quiet
 // utility around it (popover, onboarding, settings, history).
 //
-//   Freefall.app                      normal launch
-//   FreefallApp --shot popover|onboarding|settings|history [--theme light|dark] [--frame-file PATH]
+//   FlyingFree.app                      normal launch
+//   FlyingFreeApp --shot popover|onboarding|settings|history [--theme light|dark] [--frame-file PATH]
 //                                     render one window with sample data for screenshots
 //                                     (no brain connection, no microphone, no prompts)
-//   Freefall --self-test DIR          onboarding to the Demo model and a dry run with the
+//   FlyingFree --self-test DIR          onboarding to the Demo model and a dry run with the
 //                                     app's own brain, settings isolated (see SelfTest.swift)
-//   FreefallApp --render-onboarding DIR
+//   FlyingFreeApp --render-onboarding DIR
 //                                     every onboarding screen to PNG (ImageRenderer, light
 //                                     and dark); needs no visible screen
 
@@ -28,7 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     var openHotkey: Hotkey?
     /// The command box as a floating window, when the menu-bar icon cannot hold the popover.
     var commandPanel: NSPanel?
-    /// Notes each app other than Freefall that becomes active (AppState.appActivated).
+    /// Notes each app other than FlyingFree that becomes active (AppState.appActivated).
     var activationWatch: NSObjectProtocol?
     private var indicatorObserver: AnyCancellable?
     /// Built-in updates (design: src/zhidian/update.py): nothing is asked until the user clicks
@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         updateItem.action = #selector(UpdateController.menuAction)
         appMenu.addItem(updateItem)
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: L10n.tr("Quit Freefall"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: L10n.tr("Quit FlyingFree"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
         let editItem = NSMenuItem()
@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func applicationDidFinishLaunching(_ n: Notification) {
-        // No Accessibility read before Freefall asked on a fresh install (AccessibilityCheck):
+        // No Accessibility read before FlyingFree asked on a fresh install (AccessibilityCheck):
         // on macOS 26 the read itself opens a hidden alert that blocks Screen Recording.
         let store = AppState.store
         AXPermission.mayCheck = {
@@ -89,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         item.button?.target = self
         item.button?.action = #selector(togglePopover)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        item.button?.setAccessibilityLabel(L10n.tr("Freefall"))
+        item.button?.setAccessibilityLabel(L10n.tr("FlyingFree"))
         statusItem = item
 
         popover.behavior = .transient
@@ -111,7 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         state.runOnboarding = { [weak self] in self?.rerunOnboarding() }
         // Drive: an ask closes the box and gives the keyboard back (AppState.returnFocus)
-        // to the last app other than Freefall that became active.
+        // to the last app other than FlyingFree that became active.
         state.noteBoxOpening()
         activationWatch = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
@@ -127,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         state.openCommandBox = { [weak self] in self?.openCommandBox() }
         state.shortcutsChanged = { [weak self] in self?.registerShortcuts() }
         registerShortcuts()
-        state.recordStatus()  // what `freefall-client doctor` reports for this app, not for a terminal
+        state.recordStatus()  // what `flyingfree-client doctor` reports for this app, not for a terminal
         // Look for a signed-in Codex CLI up front, so a user on the Demo model
         // or without a key is offered the ChatGPT plan without opening Settings.
         // A provider the user never chose is the first model that works here
@@ -155,7 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         show("onboarding")
     }
 
-    /// Opening Freefall again (Dock, Finder, Spotlight) opens the command box,
+    /// Opening FlyingFree again (Dock, Finder, Spotlight) opens the command box,
     /// so it is reachable even when the menu-bar icon hides behind the notch.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !state.onboarded { show("onboarding") } else { openCommandBox() }
@@ -164,7 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     /// The open shortcut (and a reopen from the Dock or Finder): the floating
     /// command box, a non-activating panel, so the app in front stays in
-    /// front and the box still takes the keyboard. Activating Freefall here
+    /// front and the box still takes the keyboard. Activating FlyingFree here
     /// lost the keyboard to VS Code, which took the front back within 0.4 s.
     /// A menu-bar click still opens the popover (`showCommandBox`).
     func openCommandBox() {
@@ -190,7 +190,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             return
         }
         commandPanel?.close()
-        // A menu-bar click does not make Freefall the active app; without it
+        // A menu-bar click does not make FlyingFree the active app; without it
         // the popover cannot take the keyboard and typing goes elsewhere.
         NSApp.activate()  // macOS 14 cooperative activation
         popover.contentViewController = commandView(on: screen).makeController()
@@ -378,13 +378,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             b.imagePosition = .imageLeading
             b.title = " " + state.menuBarTitle
             b.toolTip = L10n.tr("@1. Hold @2 to talk.", "\(state.sendingText)", "\(state.companion.talk.display)")
-            b.setAccessibilityLabel(L10n.tr("Freefall@1. @2", "\(word)", "\(state.sendingText)"))
+            b.setAccessibilityLabel(L10n.tr("FlyingFree@1. @2", "\(word)", "\(state.sendingText)"))
         } else {
             item.length = NSStatusItem.squareLength
             b.title = ""
             b.imagePosition = .imageOnly
-            b.toolTip = L10n.tr("Freefall: hold @1 to talk. Not sending anything.", "\(state.companion.talk.display)")
-            b.setAccessibilityLabel(L10n.tr("Freefall@1", "\(word)"))
+            b.toolTip = L10n.tr("FlyingFree: hold @1 to talk. Not sending anything.", "\(state.companion.talk.display)")
+            b.setAccessibilityLabel(L10n.tr("FlyingFree@1", "\(word)"))
         }
     }
 
@@ -414,7 +414,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             check.isEnabled = u.menuEnabled
             m.addItem(check)
             if let old = u.installer.rollbackVersion {
-                let back = NSMenuItem(title: L10n.tr("Go back to Freefall @1…", "\(old)"), action: #selector(UpdateController.rollbackAction),
+                let back = NSMenuItem(title: L10n.tr("Go back to FlyingFree @1…", "\(old)"), action: #selector(UpdateController.rollbackAction),
                                       keyEquivalent: "")
                 back.target = u
                 m.addItem(back)
@@ -424,7 +424,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let settings = NSMenuItem(title: L10n.tr("Settings…"), action: #selector(openSettingsWindow), keyEquivalent: ",")
         settings.target = self
         m.addItem(settings)
-        m.addItem(withTitle: L10n.tr("Quit Freefall"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        m.addItem(withTitle: L10n.tr("Quit FlyingFree"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return m
     }
 
@@ -490,7 +490,7 @@ enum AppWindows {
     static func make(_ name: String, state: AppState, onboardingDone: @escaping () -> Void = {}) -> NSWindow {
         let view: AnyView
         var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable]
-        var title = L10n.tr("Freefall")
+        var title = L10n.tr("FlyingFree")
         switch name {
         case "onboarding":
             // A first run picks up where it left off (a relaunch for Screen
@@ -511,7 +511,7 @@ enum AppWindows {
             style.insert(.fullSizeContentView)
         case "disclosure":
             view = AnyView(DisclosureView(state: state, done: onboardingDone))
-            title = L10n.tr("What Freefall sends")
+            title = L10n.tr("What FlyingFree sends")
         case "drive":
             view = AnyView(DriveStepView(state: state, done: onboardingDone))
             title = L10n.tr("Drive")

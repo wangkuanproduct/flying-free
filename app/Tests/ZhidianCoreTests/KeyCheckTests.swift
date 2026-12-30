@@ -89,7 +89,7 @@ import Testing
             #expect(v.saves)  // setup can finish
         }
         #expect(sent == 0)
-        // Cleartext allowed on purpose (FREEFALL_ALLOW_CLEARTEXT_BASE_URL=1): checked there.
+        // Cleartext allowed on purpose (FLYINGFREE_ALLOW_CLEARTEXT_BASE_URL=1): checked there.
         let v = await KeyCheck.check(provider: "OpenAI", key: "k", baseURL: "http://gateway.example/v1",
                                      allowCleartext: true) { _ in sent += 1; return 200 }
         #expect(v == .valid && sent == 1)
@@ -112,11 +112,11 @@ import Testing
         anthropic = ""
         """
         #expect(Disclosure.baseURL(vendor: "openai", env: [:], configText: config) == "https://gw.example/v1")
-        #expect(Disclosure.baseURL(vendor: "openai", env: ["FREEFALL_OPENAI_BASE_URL": "https://env.example/v1"],
+        #expect(Disclosure.baseURL(vendor: "openai", env: ["FLYINGFREE_OPENAI_BASE_URL": "https://env.example/v1"],
                                    configText: config) == "https://env.example/v1")
         #expect(Disclosure.baseURL(vendor: "anthropic", env: [:], configText: config) == nil)
         #expect(Disclosure.baseURL(vendor: "gemini", env: [:], configText: nil) == nil)
-        #expect(Disclosure.baseURL(vendor: "openai-compatible", env: ["FREEFALL_OPENAI_COMPATIBLE_BASE_URL": "x"],
+        #expect(Disclosure.baseURL(vendor: "openai-compatible", env: ["FLYINGFREE_OPENAI_COMPATIBLE_BASE_URL": "x"],
                                    configText: nil) == "x")
         #expect(Disclosure.baseURL(vendor: "openai", env: [:], configText: "base_urls.openai = \"https://dot.example\"")
             == "https://dot.example")

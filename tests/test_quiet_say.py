@@ -1,4 +1,4 @@
-"""Write only when it must, on screen only: while a task runs, Freefall's say
+"""Write only when it must, on screen only: while a task runs, FlyingFree's say
 lines reach the overlay only when the user must read them (a question, a
 blocker, a report). The planner, its prompt and the run's ends are as before:
 it is told nothing and decides nothing differently. No TCP, no model, no OS

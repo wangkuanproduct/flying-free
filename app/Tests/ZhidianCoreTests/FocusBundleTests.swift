@@ -28,6 +28,6 @@ import Testing
     }
 
     @Test func theClientSaysItsFocusReportsNameTheirApp() {
-        #expect(Freefall.capabilities.contains("focus.bundle"))
+        #expect(FlyingFree.capabilities.contains("focus.bundle"))
     }
 }

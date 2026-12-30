@@ -21,7 +21,7 @@ STT = "openai:gpt-4o-mini-transcribe"
 @pytest.fixture(autouse=True)
 def no_server_addresses(monkeypatch):
     for vendor in ("OLLAMA", "LMSTUDIO", "VLLM", "NEMOTRON", "OPENAI_COMPATIBLE", "DEXTER"):
-        for prefix in ("FREEFALL", "FREEFALL"):
+        for prefix in ("FLYINGFREE", "FLYINGFREE"):
             for name in (f"{prefix}_{vendor}_BASE_URL", f"{prefix}_{vendor}_URL"):
                 monkeypatch.delenv(name, raising=False)
 
@@ -136,7 +136,7 @@ def test_the_probe_from_pr_572(kind):
 
 def test_a_server_address_from_the_shell_counts(monkeypatch):
     """The app cannot see this variable of a brain started by hand; the brain can."""
-    monkeypatch.setenv("FREEFALL_OLLAMA_BASE_URL", "http://gpu-box.lan:11434/v1")
+    monkeypatch.setenv("FLYINGFREE_OLLAMA_BASE_URL", "http://gpu-box.lan:11434/v1")
     assert screen_stays_local(cfg()) is False
 
 
@@ -166,7 +166,7 @@ def test_it_only_reports():
 def test_session_created_reports_it_and_fits_the_protocol(decider, want):
     from jsonschema import Draft202012Validator
 
-    spec = Path(__file__).resolve().parents[1] / "protocol" / "freefall-protocol.v1.json"
+    spec = Path(__file__).resolve().parents[1] / "protocol" / "flyingfree-protocol.v1.json"
     validator = Draft202012Validator(json.loads(spec.read_text(encoding="utf-8")))
     sent = []
 
@@ -192,7 +192,7 @@ def test_session_created_reports_it_and_fits_the_protocol(decider, want):
         # Only the brain's shell has the address: the app and the Rust clients
         # cannot see it, so they go by screen_local (they label nothing "this
         # computer" without it).
-        ({"FREEFALL_OLLAMA_BASE_URL": "https://ollama.example.com"}, {}),
+        ({"FLYINGFREE_OLLAMA_BASE_URL": "https://ollama.example.com"}, {}),
         ({}, {"base_urls": {"ollama": "https://ollama.example.com/v1"}}),
         ({}, {"decider": "structured:vllm:qwen", "base_urls": {"vllm": "https://gpu.example.com/v1"}}),
         ({}, {"provider": "ollama:gemma4:cloud"}),

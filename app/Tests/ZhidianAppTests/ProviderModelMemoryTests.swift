@@ -12,7 +12,7 @@ import Testing
 
 @MainActor
 private func modelState(_ suite: String, provider: String, model: String?) -> (AppState, UserDefaults) {
-    KeychainStore.service = "ai.freefall.provider-model-tests"  // never the real keys
+    KeychainStore.service = "ai.flyingfree.provider-model-tests"  // never the real keys
     let store = UserDefaults(suiteName: suite)!  // never the real settings
     store.removePersistentDomain(forName: suite)
     // Only the two settings older builds wrote.
@@ -27,7 +27,7 @@ private func preselected(_ name: String) -> String { ModelChoice.preselectedMode
 
 @MainActor
 @Test func aCustomModelSurvivesAProviderSwitchAndARelaunch() {
-    let suite = "ai.freefall.app.provider-model-tests.relaunch"
+    let suite = "ai.flyingfree.app.provider-model-tests.relaunch"
     let (state, store) = modelState(suite, provider: "Local", model: "fixture-vision:4b")
     defer { store.removePersistentDomain(forName: suite) }
 
@@ -47,7 +47,7 @@ private func preselected(_ name: String) -> String { ModelChoice.preselectedMode
 
 @MainActor
 @Test func aKeptModelResetsOnceItNoLongerApplies() {
-    let suite = "ai.freefall.app.provider-model-tests.reset"
+    let suite = "ai.flyingfree.app.provider-model-tests.reset"
     let (state, store) = modelState(suite, provider: "Local", model: "fixture-vision:4b")
     defer { store.removePersistentDomain(forName: suite) }
 
@@ -78,7 +78,7 @@ private func preselected(_ name: String) -> String { ModelChoice.preselectedMode
 
 @MainActor
 @Test func theChatGPTPlanAndASavedKeyKeepEachProvidersModel() {
-    let suite = "ai.freefall.app.provider-model-tests.plan"
+    let suite = "ai.flyingfree.app.provider-model-tests.plan"
     let (state, store) = modelState(suite, provider: "OpenRouter", model: "example/fixture-vision")
     defer { store.removePersistentDomain(forName: suite) }
 
@@ -96,7 +96,7 @@ private func preselected(_ name: String) -> String { ModelChoice.preselectedMode
 
 @MainActor
 @Test func aSavedBlankOrPaddedModelLoadsAsTheModelTheBrainRuns() {
-    let suite = "ai.freefall.app.provider-model-tests.load"
+    let suite = "ai.flyingfree.app.provider-model-tests.load"
     for (saved, expected) in [("  \t", BrainLaunch.provider(named: "Local").defaultModel),
                               ("  fixture-vision:4b \n", "fixture-vision:4b")] {
         let (state, store) = modelState(suite, provider: "Local", model: saved)

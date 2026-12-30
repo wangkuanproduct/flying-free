@@ -25,7 +25,7 @@ LOW = 0.1 * 4
 
 
 def test_a_dropped_turns_planned_click_does_not_move_the_focus_the_next_plan_is_gated_on(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 0.1}))
+    monkeypatch.setenv("FLYINGFREE_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 0.1}))
     checks = []
     original = FakeDecider.decide
 

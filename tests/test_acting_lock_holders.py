@@ -58,7 +58,7 @@ except acting.AgentActing:
 
 @pytest.fixture
 def lock(tmp_path, monkeypatch):
-    path = tmp_path / ".freefall" / acting.FILE_NAME
+    path = tmp_path / ".flyingfree" / acting.FILE_NAME
     monkeypatch.setattr(acting, "lock_path", lambda: path)
     return path
 

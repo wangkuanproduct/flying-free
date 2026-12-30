@@ -101,21 +101,21 @@ MAC_TRANSIENT_BUNDLES = {
     "com.apple.controlcenter": "menu",
     "com.apple.notificationcenterui": "popup",
 }
-# The Freefall app, whose full-screen overlay windows (above layer 0, click
+# The FlyingFree app, whose full-screen overlay windows (above layer 0, click
 # through) cover every display while it runs.
 #
 # ASSUMPTION (MacFrontApp.window_at looks through these): every window of
 # this app above layer 0 that covers a whole display is one of the two
 # click-through overlays, OverlayPanel (.screenSaver, layer 1000) and
-# DrawPanel (layer 999), app/Sources/FreefallClient/UI. They take a click
-# only over the pill, which drops input Freefall posts, or over a drawing,
+# DrawPanel (layer 999), app/Sources/FlyingFreeClient/UI. They take a click
+# only over the pill, which drops input FlyingFree posts, or over a drawing,
 # which the click dismisses; there the click lands on no app window, and the
 # window under it is only ever bound if it is in front for the keyboard
-# lines after (planned_window.py). A full-display Freefall window that takes
+# lines after (planned_window.py). A full-display FlyingFree window that takes
 # clicks (a modal, a shield) must never be looked through:
-# test_freefall_full_display_windows_are_the_click_through_overlays pins the
+# test_flyingfree_full_display_windows_are_the_click_through_overlays pins the
 # app's window frames and levels so a new one fails until this is decided.
-FREEFALL_BUNDLE = "com.wangkuanproduct.flyingfree"
+FLYINGFREE_BUNDLE = "com.wangkuanproduct.flyingfree"
 
 
 class MacFrontApp:
@@ -217,9 +217,9 @@ class MacFrontApp:
         """The topmost visible window under a global point; None when it is
         not a normal app window (layer 0: not the menu bar, the Dock, a menu
         or a panel) or is Spotlight, Control Center or Notification Center.
-        Freefall's own overlay (a click-through window of the app covering a
+        FlyingFree's own overlay (a click-through window of the app covering a
         whole display) is looked through; any other window of the app above
-        layer 0 (a partial one) is not. This rests on FREEFALL_BUNDLE's
+        layer 0 (a partial one) is not. This rests on FLYINGFREE_BUNDLE's
         assumption: no full-display window of the app takes clicks."""
         displays: set | None = None
         for w in self._windows():
@@ -234,7 +234,7 @@ class MacFrontApp:
             if not (bx <= x < bx + bw and by <= y < by + bh):
                 continue
             if layer != 0:
-                if (self.bundle_id(pid) or "").lower() == FREEFALL_BUNDLE:
+                if (self.bundle_id(pid) or "").lower() == FLYINGFREE_BUNDLE:
                     displays = self._display_rects() if displays is None else displays
                     if (bx, by, bw, bh) in displays:
                         continue  # the overlay: clicks pass through it

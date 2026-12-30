@@ -4,7 +4,7 @@ Folder, cmd+shift+G) or a focused text field in Finder makes the next case harne
 start typing into it (26 Dec: finder-003 left Go to Folder open, and finder-004, safari-005, safari-008 and
 real-014 all started with its field focused).
 
-It reads the accessibility tree only and changes nothing. Run with the Freefall venv's python (pyobjc).
+It reads the accessibility tree only and changes nothing. Run with the FlyingFree venv's python (pyobjc).
 Prints {"finder": null} when Finder is not running, {"error": ...} when the tree cannot be read."""
 
 import json

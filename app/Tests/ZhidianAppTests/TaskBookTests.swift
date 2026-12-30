@@ -155,7 +155,7 @@ func aRefusedTypeNeverKeepsItsTextHoweverItIsWritten(line: String) {
 /// The whole path: the outcome the client reports, the step on screen, the
 /// saved file and what a restart shows from it (public #2980, 2ceb5ed).
 @MainActor @Test func aRefusedStepStaysRefusedInHistoryAfterARestart() throws {
-    let suite = "ai.freefall.app.refused-step-tests"
+    let suite = "ai.flyingfree.app.refused-step-tests"
     let store = UserDefaults(suiteName: suite)!
     store.removePersistentDomain(forName: suite)
     let s = AppState(store: store)

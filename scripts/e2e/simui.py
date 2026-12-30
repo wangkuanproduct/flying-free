@@ -4,7 +4,7 @@ what a key, an element press, a click or typed text does there.
 `--agent keys` (keys.py) writes the lines an agent writes on the real client
 (`press cmd+shift+d`, `press #7`, `type #3 "..."`), and this module is the
 sim's model of the apps those lines land in, so a send, a delete or a Buy
-button reaches Freefall's real safety gate as it would on a Mac. It models
+button reaches FlyingFree's real safety gate as it would on a Mac. It models
 only what the suite's shortcut, open, navigation and confirm cases need:
 
   everywhere  cmd+space (Spotlight: type a name, Return), cmd+tab (the app

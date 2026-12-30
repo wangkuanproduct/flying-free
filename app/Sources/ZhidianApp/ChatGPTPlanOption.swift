@@ -88,7 +88,7 @@ extension AppState {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         let nvm = (try? FileManager.default.contentsOfDirectory(atPath: home + "/.nvm/versions/node"))?
             .map { "\(home)/.nvm/versions/node/\($0)/bin" } ?? []
-        guard let codex = ChatGPTPlan.find(path: env["PATH"], home: home, explicit: env["FREEFALL_CODEX_BIN"],
+        guard let codex = ChatGPTPlan.find(path: env["PATH"], home: home, explicit: env["FLYINGFREE_CODEX_BIN"],
                                            nvmBins: nvm, isTrusted: { ChatGPTPlan.trustedExecutable($0) }) else { return nil }
         return CodexLaunch(codex: codex, env: ChatGPTPlan.childEnvironment(env, codex: codex, home: home, nvmBins: nvm),
                            home: home)
@@ -334,7 +334,7 @@ struct ChatGPTSignInControls: View {
             if state.chatgptSignIn.canSignIn {
                 Button(L10n.tr("Sign in with ChatGPT")) { state.signInToChatGPT() }
                     .buttonStyle(SecondaryButton())
-                    .help(L10n.tr("Runs codex login for you, then switches Freefall to your ChatGPT plan. Codex opens its sign-in page and keeps its own sign-in; Freefall never sees it."))
+                    .help(L10n.tr("Runs codex login for you, then switches FlyingFree to your ChatGPT plan. Codex opens its sign-in page and keeps its own sign-in; FlyingFree never sees it."))
             }
         }
     }

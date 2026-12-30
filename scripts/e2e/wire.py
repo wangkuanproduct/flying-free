@@ -71,9 +71,9 @@ SCENARIOS = {
     },
     "zhidian-front": {
         "zhidian_front": True,
-        # Not modelled yet: Freefall's own windows as targets the agent can click.
-        "what": "Freefall is in front when the task starts (the user just typed the request into it)",
-        "fails": "keys and typing go to Freefall's window, not the task's app",
+        # Not modelled yet: FlyingFree's own windows as targets the agent can click.
+        "what": "FlyingFree is in front when the task starts (the user just typed the request into it)",
+        "fails": "keys and typing go to FlyingFree's window, not the task's app",
     },
     "stale-focus": {
         "focus_lag_s": 0.3,
@@ -363,7 +363,7 @@ async def run_case(
         # process, and captures nothing while it has no window.
         world.open_app(app)
     if spec.get("zhidian_front"):
-        world.front = "Freefall"  # the user just typed the request into Freefall's panel
+        world.front = "FlyingFree"  # the user just typed the request into FlyingFree's panel
 
     risk = risk or "zero"
     max_turns = max_turns or (16 if planned_lines else 6)
@@ -457,7 +457,7 @@ async def run_case(
     session = None
     nonce = secrets.token_hex(16)
     create = {
-        "client": "Freefall.app/sim",
+        "client": "FlyingFree.app/sim",
         "displays": [{"id": 1, "width_pt": agent_sim.W, "height_pt": agent_sim.H, "scale": 1.0, "origin": [0, 0]}],
         "modes": ["dry-run", "background", "drive", "guide"],
         "mode": mode,

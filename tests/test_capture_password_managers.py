@@ -1,4 +1,4 @@
-"""freefall run on macOS leaves password managers out of its ScreenCaptureKit frames.
+"""flyingfree run on macOS leaves password managers out of its ScreenCaptureKit frames.
 
 No screen is captured here: a stand-in module takes ScreenCaptureKit's place,
 and the test checks which apps the backend's filter excludes.

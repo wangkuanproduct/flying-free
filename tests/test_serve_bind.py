@@ -1,5 +1,5 @@
 """`serve` listens on loopback only unless --allow-remote is passed (public
-#1037) or FREEFALL_ALLOW_REMOTE_WS=1, its alias, is in
+#1037) or FLYINGFREE_ALLOW_REMOTE_WS=1, its alias, is in
 the process environment (public #615). Offline: serve() is replaced, or
 refused before it opens a socket."""
 
@@ -14,8 +14,8 @@ from zhidian.cli import build_parser
 from zhidian.config import Config, _is_loopback, host_kind
 from zhidian.server import check_serve_host
 
-ENV = "FREEFALL_ALLOW_REMOTE_WS"
-TOKEN_ENV = "FREEFALL_MCP_TOKEN"
+ENV = "FLYINGFREE_ALLOW_REMOTE_WS"
+TOKEN_ENV = "FLYINGFREE_MCP_TOKEN"
 TOKEN = "t0k3n-" + "Qx9Lm4Tz7Wq2Zr8Vb5Nc1Kd6" + "Ae3Hf"
 
 
@@ -125,17 +125,17 @@ def test_only_exactly_1_opts_in(served, monkeypatch, value):
 
 
 def test_config_files_and_dotenv_cannot_opt_in(served, monkeypatch, tmp_path, capsys):
-    lines = f'{ENV} = "1"\nallow_remote_ws = true\nfreefall_allow_remote_ws = "1"\n'
+    lines = f'{ENV} = "1"\nallow_remote_ws = true\nflyingfree_allow_remote_ws = "1"\n'
     user = tmp_path / "user.toml"
     user.write_text(lines)
     work = tmp_path / "work"
     work.mkdir()
-    (work / "freefall.toml").write_text(lines)
+    (work / "flyingfree.toml").write_text(lines)
     (work / ".env").write_text(f"{ENV}=1\n")
     monkeypatch.chdir(work)
     monkeypatch.setattr(config, "CONFIG_PATHS", [user, config.CWD_CONFIG])
     # The dev repo's <FIELD> env form is not a way in either: it is not a Config field.
-    # Two literals: the public export rewrites the dev prefix to FREEFALL_, which
+    # Two literals: the public export rewrites the dev prefix to FLYINGFREE_, which
     # would turn one literal into ENV itself and make the test opt itself in.
     field_form = "OPEN_SKY" + "DIVE_ALLOW_REMOTE_WS"
     assert field_form != ENV

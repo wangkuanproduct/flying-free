@@ -173,10 +173,10 @@ private func floating(_ size: CGSize, on visible: CGRect) -> CGRect {
         .contains("Settings > Shortcuts") == true)
 }
 
-@Test func everyFreefallShortcutNeedsItsOwnKeys() {
+@Test func everyFlyingFreeShortcutNeedsItsOwnKeys() {
     let c = ShortcutRules.conflict(Shortcut.defaultTalk, others: [Shortcut.defaultTalk])
     #expect(c?.blocking == true)
-    #expect(c?.message.contains("already a Freefall shortcut") == true)
+    #expect(c?.message.contains("already a FlyingFree shortcut") == true)
     #expect(!ShortcutRules.allowed(Shortcut(keyCode: 53, modifiers: [.control]), others: []))  // Esc
     #expect(!ShortcutRules.allowed(Shortcut("cmd+space")!, others: []))  // Spotlight
 }

@@ -3,7 +3,7 @@
 Calls a Gemini computer-use model (default `gemini-3.5-flash-lite`) with the native
 `computerUse` tool enabled for `ENVIRONMENT_DESKTOP`, maps the model's
 normalized 0-999 grid coordinates into screenshot pixel space, and streams
-Freefall line commands as each action arrives.
+FlyingFree line commands as each action arrives.
 
 Unknown or unsupported actions (and blocked/unconfirmed safety decisions)
 become `say "..."` lines and are never silently dropped.
@@ -29,7 +29,7 @@ GRID_SIZE = 1000
 DEFAULT_SCROLL_MAGNITUDE = 300
 
 # Extra key aliases emitted by Gemini Computer Use (X11 / Playwright / W3C names)
-# mapped into canonical `freefall.act.keys` names.
+# mapped into canonical `flyingfree.act.keys` names.
 _GEMINI_KEY_ALIASES: dict[str, str] = {
     "control_l": "control",
     "control_r": "rightcontrol",
@@ -110,7 +110,7 @@ def denormalize_magnitude(magnitude: int | float, axis_size: int) -> int:
 
 
 def normalize_gemini_key(raw: str) -> str | None:
-    """Normalize a Gemini Computer Use key name to `freefall.act.keys`."""
+    """Normalize a Gemini Computer Use key name to `flyingfree.act.keys`."""
     if not isinstance(raw, str):
         return None
     if raw == " ":
@@ -156,10 +156,10 @@ def action_to_lines(
     height: int,
     require_confirmation_blocks: bool = True,
 ) -> list[str]:
-    """Convert one Gemini Computer Use function call into Freefall command lines.
+    """Convert one Gemini Computer Use function call into FlyingFree command lines.
 
     Every returned line conforms to the command grammar and parses
-    cleanly with `freefall.commands.parse_line(..., width=width, height=height)`.
+    cleanly with `flyingfree.commands.parse_line(..., width=width, height=height)`.
     """
     action = (name or "").strip().lower()
     data: Mapping[str, Any] = args if isinstance(args, Mapping) else {}

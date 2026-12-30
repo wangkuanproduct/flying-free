@@ -6,7 +6,7 @@ import Testing
 /// disclosure and the memory file. No microphone, no registered hotkeys.
 @Suite struct CompanionTests {
     func freshDefaults() -> UserDefaults {
-        let name = "freefall.tests.\(UUID().uuidString)"
+        let name = "flyingfree.tests.\(UUID().uuidString)"
         let d = UserDefaults(suiteName: name)!
         d.removePersistentDomain(forName: name)
         return d
@@ -162,7 +162,7 @@ import Testing
     func scratchDir() -> URL {
         // Inside the package build folder, never /tmp.
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent(".build/test-scratch/\(UUID().uuidString)/.freefall")
+            .deletingLastPathComponent().appendingPathComponent(".build/test-scratch/\(UUID().uuidString)/.flyingfree")
         return root
     }
 

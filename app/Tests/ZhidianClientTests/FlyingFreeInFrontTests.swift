@@ -4,17 +4,17 @@ import Testing
 @testable import ZhidianCore
 
 /// Drive with no shared app: a line about to post keys or clicks while
-/// Freefall itself is in front (its command box, or macOS activating it
+/// FlyingFree itself is in front (its command box, or macOS activating it
 /// after the box asked) gives the keyboard back to the user's app first and
 /// is refused with stale_target, so the brain plans it again with that app
 /// in front. Nothing is posted and no app is activated here: the front app
 /// and activation are seams, and the refused line never reaches the executor.
-@Suite struct FreefallInFrontTests {
+@Suite struct FlyingFreeInFrontTests {
     static let own: pid_t = 900
     static let safari: pid_t = 501
 
     final class Probe {
-        var front: pid_t? = FreefallInFrontTests.own
+        var front: pid_t? = FlyingFreeInFrontTests.own
         var activated: [pid_t] = []
         var comesForward = true
     }
@@ -49,11 +49,11 @@ import Testing
         return got
     }
 
-    @MainActor @Test func aKeyLineWithFreefallInFrontGivesTheKeyboardBackAndPostsNothing() async {
+    @MainActor @Test func aKeyLineWithFlyingFreeInFrontGivesTheKeyboardBackAndPostsNothing() async {
         let (s, p) = session()
         let out = await run(s, "press cmd+t")
         #expect(out?.ok == false && out?.error == "stale_target")
-        #expect(out?.observed["detail"]?.contains("Freefall was in front") == true)
+        #expect(out?.observed["detail"]?.contains("FlyingFree was in front") == true)
         #expect(p.activated == [Self.safari] && p.front == Self.safari)
         #expect(s.executor.postedCount == 0)
     }
@@ -62,10 +62,10 @@ import Testing
         let (s, _) = session()
         let parse = { (line: String) in CommandParser.parse(line)!.command! }
         for line in ["press cmd+t", "type \"hello\"", "click 10 10", "scroll 10 10 0 -3", "hold shift"] {
-            #expect(s.freefallInFront(parse(line), backend: s.executor) == Self.safari, "\(line)")
+            #expect(s.flyingfreeInFront(parse(line), backend: s.executor) == Self.safari, "\(line)")
         }
         for line in ["wait 100", "release all", "say \"hi\""] {
-            #expect(s.freefallInFront(parse(line), backend: s.executor) == nil, "\(line)")
+            #expect(s.flyingfreeInFront(parse(line), backend: s.executor) == nil, "\(line)")
         }
     }
 
@@ -73,15 +73,15 @@ import Testing
         let parse = { (line: String) in CommandParser.parse(line)!.command! }
         let (s, p) = session()
         p.front = Self.safari
-        #expect(s.freefallInFront(parse("press cmd+t"), backend: s.executor) == nil)
+        #expect(s.flyingfreeInFront(parse("press cmd+t"), backend: s.executor) == nil)
         let (bg, _) = session(.background)
-        #expect(bg.freefallInFront(parse("press cmd+t"), backend: bg.executor) == nil)
+        #expect(bg.flyingfreeInFront(parse("press cmd+t"), backend: bg.executor) == nil)
         let (shared, _) = session(target: "Safari")
-        #expect(shared.freefallInFront(parse("press cmd+t"), backend: shared.executor) == nil, "Private Drive brings the target forward itself")
+        #expect(shared.flyingfreeInFront(parse("press cmd+t"), backend: shared.executor) == nil, "Private Drive brings the target forward itself")
         let (none, _) = session()
         none.appToGiveBack = { nil }
-        #expect(none.freefallInFront(parse("press cmd+t"), backend: none.executor) == nil)
-        #expect(s.freefallInFront(parse("press cmd+t"), backend: s.simulation) == nil, "dry-run posts nothing")
+        #expect(none.flyingfreeInFront(parse("press cmd+t"), backend: none.executor) == nil)
+        #expect(s.flyingfreeInFront(parse("press cmd+t"), backend: s.simulation) == nil, "dry-run posts nothing")
     }
 
     /// An app that will not come forward is not asked again for every line.
@@ -97,10 +97,10 @@ import Testing
         #expect(s.lastGiveBack.map { $0 <= s.clock.now() } == true)
         let parse = { (line: String) in CommandParser.parse(line)!.command! }
         s.lastGiveBack = s.clock.now()
-        #expect(s.freefallInFront(parse("press cmd+t"), backend: s.executor) == nil)
+        #expect(s.flyingfreeInFront(parse("press cmd+t"), backend: s.executor) == nil)
         // Once the window has passed, the app is asked again.
         s.lastGiveBack = s.clock.now() - ClientSession.giveBackEvery - 1
-        #expect(s.freefallInFront(parse("press cmd+t"), backend: s.executor) == Self.safari)
+        #expect(s.flyingfreeInFront(parse("press cmd+t"), backend: s.executor) == Self.safari)
     }
 
     /// The command box, a non-activating panel, has the keyboard while

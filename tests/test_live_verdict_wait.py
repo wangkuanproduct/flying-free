@@ -2,7 +2,7 @@
 
 OpenAI Realtime sends the final user transcript on its own schedule, often
 after the reply's function call. A short act (one click) then ran before the
-transcript showed that the words were Freefall's own reply coming back, and
+transcript showed that the words were FlyingFree's own reply coming back, and
 cancelling it was too late. While that transcript is due and the speech may be
 an echo, a call other than find and check waits for it, and is refused when it
 does not come in time.

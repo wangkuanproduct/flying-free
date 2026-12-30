@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import ZhidianCore
 
-/// 26 Dec, a new user watched on a test Mac (v0.3.2): Freefall was missing
-/// from Screen Recording because an Accessibility alert Freefall had put up
+/// 26 Dec, a new user watched on a test Mac (v0.3.2): FlyingFree was missing
+/// from Screen Recording because an Accessibility alert FlyingFree had put up
 /// was still open; they wandered other apps' privacy pages; and after Done
 /// nothing said how to start a task (docs/onboarding.md).
 
@@ -13,8 +13,8 @@ import Testing
     }
     for p in [OnboardingPermission.accessibility, .screenRecording, .inputMonitoring] {
         let s = PermissionPrompt.steps(p)
-        #expect(s.contains(PermissionPrompt.onlyFreefall), "only Freefall's switch, never other apps' rows")
-        #expect(s.contains("password") && s.contains("never to Freefall"))
+        #expect(s.contains(PermissionPrompt.onlyFlyingFree), "only FlyingFree's switch, never other apps' rows")
+        #expect(s.contains("password") && s.contains("never to FlyingFree"))
     }
     #expect(PermissionPrompt.steps(.screenRecording).contains("Quit & Reopen"))
     #expect(PermissionPrompt.steps(.microphone).contains("Allow"))
@@ -30,20 +30,20 @@ import Testing
 
 @Test func setupComesBackOnceTheAwaitedSwitchTurnsOn() {
     let off = [false, false, false, false], axOn = [true, false, false, false]
-    #expect(PermissionReturn.bringBack(awaiting: .accessibility, before: off, after: axOn, freefallActive: false))
-    #expect(!PermissionReturn.bringBack(awaiting: .accessibility, before: off, after: axOn, freefallActive: true),
+    #expect(PermissionReturn.bringBack(awaiting: .accessibility, before: off, after: axOn, flyingfreeActive: false))
+    #expect(!PermissionReturn.bringBack(awaiting: .accessibility, before: off, after: axOn, flyingfreeActive: true),
             "already in front")
-    #expect(!PermissionReturn.bringBack(awaiting: .accessibility, before: axOn, after: axOn, freefallActive: false),
+    #expect(!PermissionReturn.bringBack(awaiting: .accessibility, before: axOn, after: axOn, flyingfreeActive: false),
             "no change")
-    #expect(!PermissionReturn.bringBack(awaiting: nil, before: off, after: axOn, freefallActive: false),
+    #expect(!PermissionReturn.bringBack(awaiting: nil, before: off, after: axOn, flyingfreeActive: false),
             "the user did not go there from setup")
-    #expect(!PermissionReturn.bringBack(awaiting: .inputMonitoring, before: off, after: axOn, freefallActive: false),
+    #expect(!PermissionReturn.bringBack(awaiting: .inputMonitoring, before: off, after: axOn, flyingfreeActive: false),
             "another switch changed")
     #expect(!PermissionReturn.bringBack(awaiting: .screenRecording, before: off, after: [false, true, false, false],
-                                        freefallActive: false))
+                                        flyingfreeActive: false))
     #expect(PermissionReturn.bringBack(awaiting: .inputMonitoring, before: [true, true, true, false],
-                                       after: [true, true, true, true], freefallActive: false))
-    #expect(!PermissionReturn.bringBack(awaiting: .inputMonitoring, before: [true], after: [true], freefallActive: false),
+                                       after: [true, true, true, true], flyingfreeActive: false))
+    #expect(!PermissionReturn.bringBack(awaiting: .inputMonitoring, before: [true], after: [true], flyingfreeActive: false),
             "short arrays never crash")
 }
 
@@ -52,7 +52,7 @@ final class AskLog {
     var events: [String] = []
 }
 
-@MainActor @Test func theSystemAlertOpensThePageAndFreefallNeverOpensItToo() async {
+@MainActor @Test func theSystemAlertOpensThePageAndFlyingFreeNeverOpensItToo() async {
     let log = AskLog()
     let opened = await PermissionAsk.ask(alreadyAllowed: false, request: { log.events.append("request") },
                                          wait: { log.events.append("wait") },
@@ -62,23 +62,23 @@ final class AskLog {
     #expect(log.events == ["request", "wait"], "no second way in: the alert stays the only one, and is answered")
 }
 
-@MainActor @Test func noAlertMeansFreefallOpensThePageItself() async {
+@MainActor @Test func noAlertMeansFlyingFreeOpensThePageItself() async {
     let log = AskLog()
     let opened = await PermissionAsk.ask(alreadyAllowed: false, request: { log.events.append("request") },
                                          wait: {}, alertShown: { false }, openSettings: { log.events.append("open") })
     #expect(opened == .openedPage)
-    #expect(log.events == ["request", "open"], "asked once before (no alert): the page opens, and lists Freefall")
+    #expect(log.events == ["request", "open"], "asked once before (no alert): the page opens, and lists FlyingFree")
 }
 
 @MainActor @Test func aLateAlertIsStillTheOnlyWayIn() async {
-    // Test Mac log: the Accessibility alert came up after the wait, and Freefall opened the page too.
+    // Test Mac log: the Accessibility alert came up after the wait, and FlyingFree opened the page too.
     let log = AskLog()
     var looks = 0
     let opened = await PermissionAsk.ask(alreadyAllowed: false, request: { log.events.append("request") },
                                          wait: {}, alertShown: { looks += 1; return looks >= 3 }, alertOpen: { true },
                                          poll: { log.events.append("poll") }, openSettings: { log.events.append("open") })
     #expect(opened == .alertShown)
-    #expect(!log.events.contains("open"), "the alert came up late: Freefall does not open the page over it")
+    #expect(!log.events.contains("open"), "the alert came up late: FlyingFree does not open the page over it")
     #expect(Array(log.events.prefix(3)) == ["request", "poll", "poll"])
 }
 
@@ -117,7 +117,7 @@ final class AskLog {
 }
 
 @Test func theSampleTaskIsAnInstantCommandThatSendsNothing() {
-    // Matched before any model call (src/freefall/instant.py `open <app>`),
+    // Matched before any model call (src/flyingfree/instant.py `open <app>`),
     // so it runs with the Demo model and no key, through the gate and the mode.
     #expect(FirstTask.sample.hasPrefix("open "))
     let name = FirstTask.sample.dropFirst("open ".count)

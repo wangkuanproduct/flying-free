@@ -105,7 +105,7 @@ def test_the_issue_table(text, accepted):
         "Like I said we need to leave by six",
         "can you pause it, maya",  # a name in lowercase
         "Ольга, close the window",  # a name in another script
-        "Freefall is my favorite ride at the fair",  # the name, not said to it
+        "FlyingFree is my favorite ride at the fair",  # the name, not said to it
         "Kannst du mir bitte das Salz geben?",  # "please" alone asks nothing
         "Abra, use teleport!",  # a name, though "abra" is Portuguese for open
     ],
@@ -117,7 +117,7 @@ def test_speech_to_a_person_is_ignored(text):
 @pytest.mark.parametrize(
     "text",
     [
-        "freefall, what is this",
+        "flyingfree, what is this",
         "Okay, so open the downloads folder.",
         "Please open the browser",
         "Could you please archive this?",
@@ -125,8 +125,8 @@ def test_speech_to_a_person_is_ignored(text):
         "Look up the train times to Porto.",
         "Pause it, please.",
         "Reply with thank you.",
-        "Open the report, freefall.",
-        "Hola freefall, pon música",
+        "Open the report, flyingfree.",
+        "Hola flyingfree, pon música",
         "open gmail",
         "Stop.",  # a stop word only ends what runs
         "Open the find bar.",  # the speed benchmark's spoken requests

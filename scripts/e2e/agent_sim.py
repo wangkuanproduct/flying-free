@@ -1,10 +1,10 @@
-"""Run Freefall's real agent loop on the sim world, in this process.
+"""Run FlyingFree's real agent loop on the sim world, in this process.
 
 The brain is built as the server builds it for the app (recall.py
 product_session, product_gate, product_brain): a Session with the product
 Config in Drive mode, its WireGate, and per task a SessionBrain on the
 session's WireSink. The model is the fake provider (`fake:scripted`, or a
-script file through FREEFALL_FAKE_SCRIPT_FILE), the decider is the fake
+script file through FLYINGFREE_FAKE_SCRIPT_FILE), the decider is the fake
 decider, and the client on the session's connection is the sim (SimClient):
 it runs each posted line in the sim, reports focus (client.state) and answers
 with the result. Frames are rendered from SimWorld with PIL (no screen is

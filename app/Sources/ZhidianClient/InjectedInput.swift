@@ -3,8 +3,8 @@ import AppKit
 import Foundation
 import ZhidianCore
 
-/// Input Freefall posts itself, so nothing it posts can answer its own
-/// question (the confirmation pill): events carry `Freefall.eventTag`, and
+/// Input FlyingFree posts itself, so nothing it posts can answer its own
+/// question (the confirmation pill): events carry `FlyingFree.eventTag`, and
 /// the executor marks the time it spends acting, plus a short grace for
 /// events still in flight once it returns.
 public final class InjectedInput: @unchecked Sendable {
@@ -39,10 +39,10 @@ public final class InjectedInput: @unchecked Sendable {
         return active > 0 || clock() - lastEnd < Self.grace
     }
 
-    /// An event Freefall posted (kCGEventSourceUserData is its tag).
-    /// Key and button events a Freefall window must never act on: input
-    /// Freefall posted itself (the agent cannot answer its own question or
-    /// press its own controls). Every Freefall panel drops them in sendEvent.
+    /// An event FlyingFree posted (kCGEventSourceUserData is its tag).
+    /// Key and button events a FlyingFree window must never act on: input
+    /// FlyingFree posted itself (the agent cannot answer its own question or
+    /// press its own controls). Every FlyingFree panel drops them in sendEvent.
     public static let inputTypes: Set<NSEvent.EventType> = [
         .keyDown, .keyUp, .flagsChanged, .leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
         .otherMouseDown, .otherMouseUp,
@@ -53,6 +53,6 @@ public final class InjectedInput: @unchecked Sendable {
     }
 
     public static func isOurs(_ event: CGEvent?) -> Bool {
-        event?.getIntegerValueField(.eventSourceUserData) == Freefall.eventTag
+        event?.getIntegerValueField(.eventSourceUserData) == FlyingFree.eventTag
     }
 }

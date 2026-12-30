@@ -90,7 +90,7 @@ struct BrainReportedRecipientsTests {
         #expect(state.pendingText.isEmpty)  // sent
     }
 
-    /// A brain started with its own FREEFALL_OLLAMA_BASE_URL (a remote
+    /// A brain started with its own FLYINGFREE_OLLAMA_BASE_URL (a remote
     /// host the app cannot see) says screen_local false: the app closes and
     /// asks, though the user accepted "this Mac" before.
     @Test func aBrainWithARemoteOllamaOnlyItKnowsClosesAndAsks() {
@@ -104,7 +104,7 @@ struct BrainReportedRecipientsTests {
     /// Public #2045: the menu bar and its tooltip tell a cloud planner from
     /// cloud speech-to-text alone, only on the brain's word.
     @Test func cloudSpeechToTextAloneReadsAsVoice() {
-        func voice(screenLocal: Bool?, decider: String = "local", brain: String = Freefall.defaultBrainURL) -> AppState {
+        func voice(screenLocal: Bool?, decider: String = "local", brain: String = FlyingFree.defaultBrainURL) -> AppState {
             let state = onboardingState()
             state.provider = "Local"
             state.model = "qwen2.5vl:7b"

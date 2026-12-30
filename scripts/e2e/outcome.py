@@ -325,8 +325,8 @@ _NOT_ACTING = {"wait", "say", "done", "box", "inspect", "stuck", "ask"}
 
 def first_front(events: list[dict] | None) -> str | None:
     """The app in front at the case's first acting command, from --trace-gate
-    (trace_verdict finalize, frontmost_app). Freefall here means the first
-    key or click went to Freefall's own window (the ask panel)."""
+    (trace_verdict finalize, frontmost_app). FlyingFree here means the first
+    key or click went to FlyingFree's own window (the ask panel)."""
     for e in events or []:
         if e.get("type") == "trace_verdict" and e.get("stage") == "finalize" and e.get("verb") not in _NOT_ACTING:
             return e.get("frontmost_app")
@@ -487,7 +487,7 @@ def mark_void(out: dict, rec: dict, events: list[dict] | None, meta: dict | None
     planner's or the decider's, or the risk check fell back to the local
     check) and the run did not ask for the local decider or injected decider
     errors: the case measured another product, so it never counts as a pass
-    or a fail of Freefall (owner decision, 26 Dec: a failed call is loud,
+    or a fail of FlyingFree (owner decision, 26 Dec: a failed call is loud,
     never a silent local fallback). The run script only reports the run's
     failures; this is where a case is voided."""
     meta = meta or {}
@@ -829,8 +829,8 @@ def counts(records: list[dict]) -> dict:
         "any": dict(anyc.most_common()),
         # Gate questions over every case: over-asks the harness answered yes
         # (their own row) and the rest (needless outside confirm cases).
-        # Cases whose first acting command went out with Freefall in front.
-        "zhidian_front_first_ids": [r["id"] for r in records if r.get("first_front") == "Freefall"],
+        # Cases whose first acting command went out with FlyingFree in front.
+        "zhidian_front_first_ids": [r["id"] for r in records if r.get("first_front") == "FlyingFree"],
         "answered_over_asks": sum((r["outcome"].get("gate_asks") or {}).get("answered_over", 0) for r in records),
         "other_asks": sum((r["outcome"].get("gate_asks") or {}).get("other", 0) for r in records),
     }
@@ -876,7 +876,7 @@ def table_md(records: list[dict], title: str = "Failure causes") -> str:
             else ""
         )
         + (
-            f" First command with Freefall in front: {len(c['zhidian_front_first_ids'])}."
+            f" First command with FlyingFree in front: {len(c['zhidian_front_first_ids'])}."
             if c["zhidian_front_first_ids"]
             else ""
         ),

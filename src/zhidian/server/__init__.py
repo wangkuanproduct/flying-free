@@ -1,12 +1,12 @@
 """WebSocket sessions and an owner-only local control channel.
 
 Every request on the control channel must carry a random token made fresh
-for each launch of the brain. POSIX uses a unix socket in ~/.freefall (0700),
+for each launch of the brain. POSIX uses a unix socket in ~/.flyingfree (0700),
 the socket file itself 0600, with the token in control-<port>.token (0600)
 next to it. Windows has no asyncio unix server, so there the control channel
 is a loopback TCP port; its port and the token go to
-~/.freefall/control-<port>.json, in a folder only the user, SYSTEM and
-Administrators can open (see freefall.private_dir).
+~/.flyingfree/control-<port>.json, in a folder only the user, SYSTEM and
+Administrators can open (see flyingfree.private_dir).
 """
 
 import asyncio
@@ -36,8 +36,8 @@ from .session import Session
 
 
 def socket_path(port):
-    directory = Path.home() / ".freefall"
-    ensure_private_dir(directory, "~/.freefall")
+    directory = Path.home() / ".flyingfree"
+    ensure_private_dir(directory, "~/.flyingfree")
     if sys.platform == "win32":
         return directory / f"control-{port}.json"
     return directory / f"control-{port}.sock"
@@ -77,14 +77,14 @@ def _write_private(path: Path, text: str) -> None:
 # The app that starts this brain puts a fresh random token here (public
 # #958). Read once and removed from the environment, so programs the brain
 # starts never inherit it; never logged, never written anywhere.
-OWNER_TOKEN_ENV = "FREEFALL_OWNER_TOKEN"
+OWNER_TOKEN_ENV = "FLYINGFREE_OWNER_TOKEN"
 
 # The token itself never crosses the socket. The app sends a fresh nonce and
 # HMAC(token, APP_ROLE + nonce); the brain answers HMAC(token, BRAIN_ROLE +
 # nonce) in session.created. Each side proves it holds the token, and the
 # two labels keep one side's proof from being replayed as the other's.
-OWNER_APP_ROLE = b"freefall owner app\n"
-OWNER_BRAIN_ROLE = b"freefall owner brain\n"
+OWNER_APP_ROLE = b"flyingfree owner app\n"
+OWNER_BRAIN_ROLE = b"flyingfree owner brain\n"
 
 
 def take_owner_token() -> str | None:
@@ -324,7 +324,7 @@ async def _start_windows_control(hub, path):
 async def _start_unix_control(hub, path):
     """The unix socket at `path`, 0600, and the token file next to it, 0600.
     The token is in place before the socket exists, so a client that finds
-    the socket can read it. Both live in ~/.freefall (0700)."""
+    the socket can read it. Both live in ~/.flyingfree (0700)."""
     path = Path(path)
     token_path = control_token_path(path)
     _write_private(token_path, hub.control_token + "\n")
@@ -360,13 +360,13 @@ class _ProbeFilter(logging.Filter):
 
 
 def ws_logger() -> logging.Logger:
-    log = logging.getLogger("freefall.server.ws")
+    log = logging.getLogger("flyingfree.server.ws")
     if not any(isinstance(f, _ProbeFilter) for f in log.filters):
         log.addFilter(_ProbeFilter())
     return log
 
 
-REMOTE_WS_ENV = "FREEFALL_ALLOW_REMOTE_WS"
+REMOTE_WS_ENV = "FLYINGFREE_ALLOW_REMOTE_WS"
 ALLOW_REMOTE_FLAG = "--allow-remote"
 
 
@@ -384,9 +384,9 @@ def check_serve_host(host: str | None, port: int | None = None, allow_remote: bo
     Loopback is `config._is_loopback`, the rule the provider and brain URLs
     use. Anything else (0.0.0.0, ::, a LAN or public address, a host name)
     raises ValueError unless `serve --allow-remote` was passed (public #1037)
-    and FREEFALL_MCP_TOKEN holds a token the MCP HTTP server would accept
+    and FLYINGFREE_MCP_TOKEN holds a token the MCP HTTP server would accept
     (`bearer_token`): serve then refuses every connection that does not send
-    it as `Authorization: Bearer <token>`. FREEFALL_ALLOW_REMOTE_WS=1 in this
+    it as `Authorization: Bearer <token>`. FLYINGFREE_ALLOW_REMOTE_WS=1 in this
     process's own environment is an alias for the flag; it is not a Config
     field, so no config file can set it. With the opt-in and the token,
     returns a warning that names the address; None on loopback.
@@ -423,7 +423,7 @@ def check_serve_host(host: str | None, port: int | None = None, allow_remote: bo
     )
 
 
-MCP_TOKEN_ENV = "FREEFALL_MCP_TOKEN"
+MCP_TOKEN_ENV = "FLYINGFREE_MCP_TOKEN"
 
 
 def bearer_token(env: str = MCP_TOKEN_ENV) -> str:

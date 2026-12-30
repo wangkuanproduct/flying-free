@@ -7,7 +7,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Flying Free</string>
 	<key>CFBundleExecutable</key>
-	<string>Freefall</string>
+	<string>FlyingFree</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
@@ -21,7 +21,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.4.0</string>
 	<key>CFBundleVersion</key>
-	<string>3</string>
+	<string>4</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key>

@@ -14,9 +14,9 @@ def test_invalid_language_returns_a_notes_error_before_accessing_storage(
 ):
     path = tmp_path / "settings.toml"
     path.write_text('stt_language = "invalid"\n' if source == "config" else "", encoding="utf-8")
-    monkeypatch.delenv("FREEFALL_STT_LANGUAGE", raising=False)
+    monkeypatch.delenv("FLYINGFREE_STT_LANGUAGE", raising=False)
     if source == "environment":
-        monkeypatch.setenv("FREEFALL_STT_LANGUAGE", "invalid")
+        monkeypatch.setenv("FLYINGFREE_STT_LANGUAGE", "invalid")
     monkeypatch.setattr("zhidian.app_notes.AppNotes.in_data_dir", lambda *_: pytest.fail("opened notes"))
     assert main(["notes", "--config", str(path), "--json", *command]) == 2
     output = capsys.readouterr()
@@ -24,14 +24,14 @@ def test_invalid_language_returns_a_notes_error_before_accessing_storage(
     result = json.loads(output.out)
     assert not result["ok"] and result["app"] is None and result["apps"] == {}
     assert result["enabled"] is True and "unknown language" in result["error"]
-    assert "FREEFALL_STT_LANGUAGE" in result["error"]
+    assert "FLYINGFREE_STT_LANGUAGE" in result["error"]
 
 
 def test_valid_language_override_still_allows_notes(tmp_path, monkeypatch, capsys):
     path = tmp_path / "settings.toml"
     path.write_text('stt_language = "invalid"\n', encoding="utf-8")
-    monkeypatch.setenv("FREEFALL_STT_LANGUAGE", "pt-BR")
-    monkeypatch.setenv("FREEFALL_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("FLYINGFREE_STT_LANGUAGE", "pt-BR")
+    monkeypatch.setenv("FLYINGFREE_DATA_DIR", str(tmp_path / "data"))
     assert main(["notes", "--config", str(path), "--json", "list"]) == 0
     assert json.loads(capsys.readouterr().out)["ok"]
 

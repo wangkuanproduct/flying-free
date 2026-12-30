@@ -135,9 +135,9 @@ public struct SessionCreate: Codable, Equatable, Sendable {
     /// for this Mac (Cmd+Delete would not ask).
     public var platform: String?
 
-    public init(client: String = Freefall.clientName, displays: [DisplayInfo], mode: InputMode, inputBackend: String, targetApp: String? = nil,
+    public init(client: String = FlyingFree.clientName, displays: [DisplayInfo], mode: InputMode, inputBackend: String, targetApp: String? = nil,
                 capture: CaptureMode = .defaultMode, confirmations: Bool = true,
-                capabilities: [String]? = Freefall.capabilities) {
+                capabilities: [String]? = FlyingFree.capabilities) {
         self.client = client
         self.displays = displays
         self.modes = mode == .dryRun ? ["dry-run"] : ["dry-run", mode.rawValue]
@@ -154,7 +154,7 @@ public struct SessionCreate: Codable, Equatable, Sendable {
 // MARK: - Live mode (README: Live mode)
 
 /// Live backends the app may start. Untested ones (the Qwen Omni stub) and
-/// the offline fake stay reachable from `freefall-client` for development only.
+/// the offline fake stay reachable from `flyingfree-client` for development only.
 public enum LiveProviders {
     public static let appDefault = "gemini-live:gemini-live-1"
     public static let appVendors: Set<String> = ["gemini-live", "gemini", "gemini-duplex", "openai-realtime", "realtime", "openai"]
@@ -196,7 +196,7 @@ public struct LocalSpeechModel: Equatable, Sendable, Identifiable {
     }
 }
 
-/// One line of `freefall speech-model install` output.
+/// One line of `flyingfree speech-model install` output.
 public enum SpeechModelState: Equatable, Sendable {
     case checking, unavailable, missing, ready
     case downloading(Double)
@@ -216,7 +216,7 @@ public enum SpeechModelState: Equatable, Sendable {
         }
     }
 
-    /// Why `freefall speech-model remove` failed, or nil when it removed the
+    /// Why `flyingfree speech-model remove` failed, or nil when it removed the
     /// model (exit status 0). The tool prints `error <reason>` and exits 1
     /// when files stay behind; without such a line the reason is a general one.
     public static func removalError(succeeded: Bool, output: [String]) -> String? {
@@ -922,14 +922,14 @@ public struct ErrorEvent: Codable, Equatable, Sendable {
     }
 }
 
-public enum Freefall {
+public enum FlyingFree {
     public static let version = "0.4.0"
-    public static let clientName = "Freefall.app/0.4"
-    /// Value put in kCGEventSourceUserData on every event Freefall posts, so the
+    public static let clientName = "FlyingFree.app/0.4"
+    /// Value put in kCGEventSourceUserData on every event FlyingFree posts, so the
     /// listen-only tap can tell agent input from user input. Same as the Python core.
     public static let eventTag: Int64 = 0x05C7_D1FE
     public static let defaultBrainURL = "ws://127.0.0.1:8765/v1/session"
-    /// Freefall speaks back: spoken replies and Live's voice. Off in v0.4.0:
+    /// FlyingFree speaks back: spoken replies and Live's voice. Off in v0.4.0:
     /// answers are written on screen only. With it off the client never
     /// claims voice.out, never asks Live for its voice, and makes no speaker
     /// (no SystemSpeech, OpenAISpeech or VoicePlayer).

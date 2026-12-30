@@ -5,16 +5,16 @@ import Testing
 @testable import ZhidianClient
 @testable import ZhidianCore
 
-/// Drive: the command box makes Freefall the active app, so the first key
-/// line of a task went to Freefall, not the app the user was in (a real-task
-/// set: all 47 Drive cases that acted had Freefall in front at their first
+/// Drive: the command box makes FlyingFree the active app, so the first key
+/// line of a task went to FlyingFree, not the app the user was in (a real-task
+/// set: all 47 Drive cases that acted had FlyingFree in front at their first
 /// action). An ask from the box now closes it and brings that app forward
 /// first, and the ask goes to the brain only once it is in front (or after a
 /// short wait), after a fresh state report. No app is activated here: the
 /// front app, activation and timing are seams.
 @MainActor
 @Suite(.serialized) struct AskReturnsFocusTests {
-    static let freefall: pid_t = 900
+    static let flyingfree: pid_t = 900
     static let safari: pid_t = 501
     static let safariID = ProcessIdentity(pid: safari, startSec: 1, startUsec: 0)
 
@@ -33,7 +33,7 @@ import Testing
     }
 
     func makeState(_ mode: InputMode, _ suite: String) -> (AppState, Probe, UserDefaults) {
-        KeychainStore.service = "ai.freefall.ask-returns-focus-tests"
+        KeychainStore.service = "ai.flyingfree.ask-returns-focus-tests"
         let store = UserDefaults(suiteName: suite)!
         store.removePersistentDomain(forName: suite)
         let s = AppState(store: store)
@@ -52,7 +52,7 @@ import Testing
         s.status = .connected
 
         let p = Probe()
-        s.ownPID = Self.freefall
+        s.ownPID = Self.flyingfree
         s.frontmostPID = { p.front }
         s.processIdentity = { pid in pid == Self.safari && p.alive ? Self.safariID : nil }
         s.activateApp = { pid in
@@ -73,16 +73,16 @@ import Testing
         return (s, p, store)
     }
 
-    /// The box opens over Safari, Freefall becomes active, the user asks.
+    /// The box opens over Safari, FlyingFree becomes active, the user asks.
     func openBoxOverSafari(_ s: AppState, _ p: Probe) {
         p.front = Self.safari
         s.noteBoxOpening()
-        p.front = Self.freefall  // NSApp.activate for the box
+        p.front = Self.flyingfree  // NSApp.activate for the box
     }
 
     @Test func aDriveAskGivesTheKeyboardBackBeforeItIsSent() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-1")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-1") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-1")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-1") }
         openBoxOverSafari(s, p)
         s.draft = "open a new tab"
         s.ask("open a new tab")
@@ -94,8 +94,8 @@ import Testing
     }
 
     @Test func theAskWaitsUntilTheAppIsInFront() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-2")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-2") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-2")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-2") }
         openBoxOverSafari(s, p)
         p.comesForwardAfter = 3
         s.ask("press cmd+t")
@@ -104,8 +104,8 @@ import Testing
     }
 
     @Test func anAppThatNeverComesForwardStillGetsTheAskAfterTheWait() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-3")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-3") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-3")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-3") }
         openBoxOverSafari(s, p)
         p.comesForwardAfter = 10_000
         s.ask("press cmd+t")
@@ -115,8 +115,8 @@ import Testing
     }
 
     @Test func anAppThatQuitIsNotActivatedAndTheAskGoesOut() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-4")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-4") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-4")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-4") }
         openBoxOverSafari(s, p)
         p.alive = false  // quit, or its pid now belongs to another process
         s.ask("press cmd+t")
@@ -126,7 +126,7 @@ import Testing
 
     @Test func backgroundAndDryRunKeepTheBoxAndTheKeyboard() {
         for mode in [InputMode.background, .dryRun] {
-            let suite = "ai.freefall.ask-returns-focus-5-\(mode.rawValue)"
+            let suite = "ai.flyingfree.ask-returns-focus-5-\(mode.rawValue)"
             let (s, p, store) = makeState(mode, suite)
             defer { store.removePersistentDomain(forName: suite) }
             openBoxOverSafari(s, p)
@@ -143,7 +143,7 @@ import Testing
     /// state report; no app is activated. Other modes keep the box.
     @Test func anAskFromTheNonActivatingBoxClosesItFirst() {
         for mode in [InputMode.drive, .background, .dryRun] {
-            let suite = "ai.freefall.ask-returns-focus-panel-\(mode.rawValue)"
+            let suite = "ai.flyingfree.ask-returns-focus-panel-\(mode.rawValue)"
             let (s, p, store) = makeState(mode, suite)
             defer { store.removePersistentDomain(forName: suite) }
             p.front = Self.safari
@@ -165,8 +165,8 @@ import Testing
 
     /// Once the user's app is in front, a later ask leaves the keyboard alone.
     @Test func anAskWithTheUsersAppInFrontDoesNotMoveTheKeyboard() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-6")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-6") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-6")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-6") }
         openBoxOverSafari(s, p)
         s.ask("press cmd+t")
         #expect(p.front == Self.safari)
@@ -177,15 +177,15 @@ import Testing
 
     /// The floating window: the user clicks into Safari, then back into the
     /// window (no box-opening path runs). The note follows the last app other
-    /// than Freefall that became active.
+    /// than FlyingFree that became active.
     @Test func aClickBackIntoTheFloatingWindowStillGivesTheKeyboardBack() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-7")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-7") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-7")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-7") }
         openBoxOverSafari(s, p)
         p.front = Self.safari
         s.appActivated(Self.safari)
-        p.front = Self.freefall
-        s.appActivated(Self.freefall)  // Freefall itself is never noted
+        p.front = Self.flyingfree
+        s.appActivated(Self.flyingfree)  // FlyingFree itself is never noted
         #expect(s.appBeforeBox == Self.safariID)
         s.ask("press cmd+t")
         #expect(p.activated == [Self.safari] && p.sent.first?.front == Self.safari)
@@ -194,8 +194,8 @@ import Testing
     /// Esc twice during the wait: the ask is not sent (that would start the
     /// task again); the request goes back into the field.
     @Test func aStopDuringTheWaitPutsTheRequestBack() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-8")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-8") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-8")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-8") }
         openBoxOverSafari(s, p)
         p.comesForwardAfter = 2
         p.onPoll = { s.session?.userStop() }
@@ -206,8 +206,8 @@ import Testing
 
     /// A new session during the wait gets the ask the usual way, never dropped.
     @Test func aNewSessionDuringTheWaitGetsTheAsk() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-9")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-9") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-9")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-9") }
         openBoxOverSafari(s, p)
         p.comesForwardAfter = 2
         p.onPoll = {
@@ -223,8 +223,8 @@ import Testing
 
     /// The box closes only on submit: a half-typed request stays as it was.
     @Test func notingAppsNeverTouchesTheDraft() {
-        let (s, p, store) = makeState(.drive, "ai.freefall.ask-returns-focus-10")
-        defer { store.removePersistentDomain(forName: "ai.freefall.ask-returns-focus-10") }
+        let (s, p, store) = makeState(.drive, "ai.flyingfree.ask-returns-focus-10")
+        defer { store.removePersistentDomain(forName: "ai.flyingfree.ask-returns-focus-10") }
         s.draft = "open the rep"
         openBoxOverSafari(s, p)
         s.appActivated(Self.safari)

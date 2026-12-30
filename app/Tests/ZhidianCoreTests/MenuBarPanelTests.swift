@@ -60,7 +60,7 @@ import Testing
         #expect(Self.panel([Self.win(pid: 61, layer: 0, bundle: "com.example.editor")]) == nil)
     }
 
-    @Test func theFrontAppFreefallAndHiddenWindowsAreNot() {
+    @Test func theFrontAppFlyingFreeAndHiddenWindowsAreNot() {
         #expect(Self.panel([Self.win(pid: Self.front)]) == nil)
         #expect(Self.panel([Self.win(pid: Self.own)]) == nil)
         #expect(Self.panel([Self.win(alpha: 0)]) == nil)

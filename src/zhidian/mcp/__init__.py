@@ -1,4 +1,4 @@
-"""Freefall MCP tools. The app is the only live input backend."""
+"""FlyingFree MCP tools. The app is the only live input backend."""
 
 import asyncio
 import hmac
@@ -92,7 +92,7 @@ class Bridge:
         return reader, writer, token
 
     async def call(self, op, **args):
-        path = socket_path(int(os.getenv("FREEFALL_PORT", "8765")))
+        path = socket_path(int(os.getenv("FLYINGFREE_PORT", "8765")))
         if sys.platform == "win32":
             conn = await self._open_windows(path)
         else:
@@ -132,7 +132,7 @@ class Bridge:
         if not self.local:
             cfg = load_config()
             if notice := gate_profile_notice(cfg):
-                print(f"freefall: {notice}", file=sys.stderr, flush=True)  # stdout is the MCP stream
+                print(f"flyingfree: {notice}", file=sys.stderr, flush=True)  # stdout is the MCP stream
             self.local = Session(cfg)
         return await self.local.call(op, **args)
 
@@ -159,7 +159,7 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
     )
 
     @m.tool()
-    async def freefall_observe():
+    async def flyingfree_observe():
         """Return the latest JPEG, frame sequence, mode, label and task states."""
         data = await bridge.call("observe")
         jpeg = data.pop("jpeg")
@@ -169,14 +169,14 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         ]
 
     @m.tool()
-    async def freefall_run_task(
+    async def flyingfree_run_task(
         text: str,
         mode: Mode | None = None,
         provider: str | None = None,
         decider: str | None = None,
     ) -> dict:
         """Start a task in `mode`, or in the app's current mode (Background by default; dry-run
-        without the app). Poll freefall_task_status with task_id. Drive needs explicit app consent.
+        without the app). Poll flyingfree_task_status with task_id. Drive needs explicit app consent.
         A task list: `text` with one numbered or bulleted line per task (two or more) runs them
         one after another, each checked and confirmed on its own; `list` holds every task_id.
         A failed task stops the list unless a line says "keep going if one fails"; the tasks
@@ -184,8 +184,8 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return await bridge.call("run_task", text=text, mode=mode, provider=provider, decider=decider)
 
     @m.tool()
-    async def freefall_task_status(id: int) -> dict:
-        """Look up one task by the numeric task_id freefall_run_task returned, as `id`: its state,
+    async def flyingfree_task_status(id: int) -> dict:
+        """Look up one task by the numeric task_id flyingfree_run_task returned, as `id`: its state,
         notes and outcome ("needs_input" when it ended on a question for the user,
         "completed", "stopped", or null while running). Treat the id as an opaque number. After a reconnect, a brain restart
         or an upgrade an earlier id may be unknown; then its outcome is unavailable, so check
@@ -194,23 +194,23 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return await bridge.call("task_status", id=id)
 
     @m.tool()
-    async def freefall_tasks() -> list[dict]:
+    async def flyingfree_tasks() -> list[dict]:
         """List this session's active, queued, done and stopped tasks. Each has `outcome`:
         "needs_input" (done on a question for the user: bring it back to them), "completed",
         "stopped", or null while active or queued."""
         return await bridge.call("tasks")
 
     @m.tool()
-    async def freefall_act(lines: list[str]) -> list[str]:
+    async def flyingfree_act(lines: list[str]) -> list[str]:
         """Run validated command lines in order through safety in the current mode. Coordinates are
         JPEG pixels. At most 12 lines per call (the shared act cap); a longer batch is refused
         whole and no line runs."""
         return await bridge.call("act", lines=lines)
 
     @m.tool()
-    async def freefall_point(instruction: str) -> list[str]:
+    async def flyingfree_point(instruction: str) -> list[str]:
         """Hand one short mouse step, e.g. 'Click the "Apply" button', to the pointer lane (Dexter).
-        Its clicks, moves and scrolls run through safety in the current mode. Needs FREEFALL_POINTER
+        Its clicks, moves and scrolls run through safety in the current mode. Needs FLYINGFREE_POINTER
         and a client capturing one target app."""
         if not isinstance(instruction, str) or not instruction.strip() or not instruction.isprintable():
             # Otherwise the line reaches the command parser and comes back as
@@ -221,17 +221,17 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return await bridge.call("act", lines=[f'point "{quoted}"'])
 
     @m.tool()
-    async def freefall_decide(questions: list[Decision]) -> list[dict]:
+    async def flyingfree_decide(questions: list[Decision]) -> list[dict]:
         """Ask predicate, choice (options) or score (levels) questions about the screen without acting."""
         return await bridge.call("decide", questions=[q.model_dump() for q in questions])
 
     @m.tool()
-    async def freefall_stop() -> dict:
+    async def flyingfree_stop() -> dict:
         """Cancel the current task and pending commands. A fresh frame is required to resume."""
         return await bridge.call("stop")
 
     @m.tool()
-    async def freefall_set_mode(mode: Mode) -> dict:
+    async def flyingfree_set_mode(mode: Mode) -> dict:
         """Select a supported input mode while idle. Only the app can grant drive consent."""
         return await bridge.call("set_mode", mode=mode)
 

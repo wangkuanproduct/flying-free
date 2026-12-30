@@ -35,7 +35,7 @@ struct SettingsView: View {
             List(selection: $pane) {
                 HStack(spacing: 9) {
                     BrandMark(size: 24)
-                    Text(L10n.tr("Freefall")).font(.system(size: 18, weight: .semibold))
+                    Text(L10n.tr("FlyingFree")).font(.system(size: 18, weight: .semibold))
                 }
                 .padding(.vertical, 12)
                 .accessibilityElement(children: .combine)
@@ -113,7 +113,7 @@ struct SettingsView: View {
             Section(header: FormHeader(L10n.tr("Drawing on screen"))) {
                 Toggle(isOn: $state.drawingOn) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.tr("Let Freefall draw on my screen"))
+                        Text(L10n.tr("Let FlyingFree draw on my screen"))
                         Text(L10n.tr("Boxes, arrows, numbered steps, notes and written answers. Esc clears them; click one to dismiss it."))
                             .font(T.callout).foregroundStyle(P.ink2)
                     }
@@ -151,13 +151,13 @@ struct SettingsView: View {
             Toggle(isOn: $state.confirmRisky) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.tr("Ask before sending, deleting, paying or entering a password"))
-                    Text(L10n.tr("Off: Freefall asks only before quitting an app or closing a window or tab.")).font(T.callout).foregroundStyle(P.ink2)
+                    Text(L10n.tr("Off: FlyingFree asks only before quitting an app or closing a window or tab.")).font(T.callout).foregroundStyle(P.ink2)
                 }
             }
             Stepper(value: $state.countdown, in: 1...10) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack { Text(L10n.tr("Countdown")); Spacer(); Text(L10n.tr("@1 s", "\(state.countdown)")).font(T.mono.monospacedDigit()).foregroundStyle(P.ink2) }
-                    Text(L10n.tr("How long a confirmation waits. If you don't choose Now, Freefall does not do it.")).font(T.callout).foregroundStyle(P.ink2)
+                    Text(L10n.tr("How long a confirmation waits. If you don't choose Now, FlyingFree does not do it.")).font(T.callout).foregroundStyle(P.ink2)
                 }
             }
             Toggle(isOn: $state.driveConsent) {
@@ -203,7 +203,7 @@ struct SettingsView: View {
             Toggle(isOn: $state.autoStartBrain) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.tr("Start the brain automatically"))
-                    Text(L10n.tr("When nothing answers at a local brain URL, Freefall starts one with your model and keys."))
+                    Text(L10n.tr("When nothing answers at a local brain URL, FlyingFree starts one with your model and keys."))
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
@@ -265,7 +265,7 @@ struct SettingsView: View {
                     }
                 }
                 if keyDraft.saveFailed { Text(L10n.tr("Could not save to Keychain. Try again.")).foregroundStyle(.red) }
-                Text(L10n.tr("Keys stay in your login Keychain. Freefall hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this Mac, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain. A brain you start yourself, or a remote one, uses its own environment."))
+                Text(L10n.tr("Keys stay in your login Keychain. FlyingFree hands the selected model's key (and the OpenAI key, for voice) only to the brain it starts on this Mac, as that process's environment: never over the network, never to files or logs. Saving a key or changing the model restarts that brain. A brain you start yourself, or a remote one, uses its own environment."))
                     .font(T.callout).foregroundStyle(P.ink2)
             }
         }
@@ -288,8 +288,8 @@ struct SettingsView: View {
                 }
                 Text(state.sendingText + "。").font(T.callout).foregroundStyle(P.ink2)
                 Text(state.captureMode == .screen
-                     ? L10n.tr("Every window on the display you are using streams to the model while Freefall runs, plus the text and controls of the app you ask Freefall to use, even when another window covers it, and your voice.")
-                     : L10n.tr("Only that app's windows are sent; everything else is blacked out, and Freefall reads and acts in that app only."))
+                     ? L10n.tr("Every window on the display you are using streams to the model while FlyingFree runs, plus the text and controls of the app you ask FlyingFree to use, even when another window covers it, and your voice.")
+                     : L10n.tr("Only that app's windows are sent; everything else is blacked out, and FlyingFree reads and acts in that app only."))
                     .font(T.callout).foregroundStyle(P.ink2)
                 if state.companion.memoryEnabled {
                     Text(state.shownRecipients.isEmpty ? Disclosure.memoryLocal : Disclosure.memorySent)
@@ -301,7 +301,7 @@ struct SettingsView: View {
                 }
             }
             Section(header: FormHeader(L10n.tr("What the model sees"))) {
-                Toggle(L10n.tr("Let the model see Freefall"), isOn: $state.letModelSeeFreefall)
+                Toggle(L10n.tr("Let the model see FlyingFree"), isOn: $state.letModelSeeFlyingFree)
                 Text(L10n.tr("Off: the buddy, pills and popover are hidden from screen capture.")).font(T.callout).foregroundStyle(P.ink2)
                 Toggle(L10n.tr("Hide password managers"), isOn: $state.hidePasswordManagers)
                 Text(L10n.tr("On: the visible part of 1Password, Bitwarden, KeePassXC, KeePassium, Strongbox, MacPass, Dashlane, LastPass, Proton Pass, Keychain Access, Passwords and password prompt windows is black in every frame. Browser extension popups are not covered."))
@@ -422,12 +422,12 @@ struct SettingsView: View {
                 })) {
                     ForEach(BrainLaunch.Voice.languages, id: \.code) { Text($0.name).tag($0.code) }
                 }
-                Text(L10n.tr("The language you speak. It goes to speech to text and tells the model how to read your request. Applies to the brain Freefall starts."))
+                Text(L10n.tr("The language you speak. It goes to speech to text and tells the model how to read your request. Applies to the brain FlyingFree starts."))
                     .font(T.callout).foregroundStyle(P.ink2)
             }
             SpeechRecognitionSection(state: state)
-            // Only chooses an output voice: hidden while Freefall does not speak back.
-            if Freefall.voiceOutput { spokenReplies }
+            // Only chooses an output voice: hidden while FlyingFree does not speak back.
+            if FlyingFree.voiceOutput { spokenReplies }
         }
         .onAppear { microphoneList = state.microphones.inputDevices() }
     }
@@ -484,7 +484,7 @@ struct SettingsView: View {
 
     var startupSection: some View {
         Section(header: FormHeader(L10n.tr("Startup"))) {
-            Toggle(L10n.tr("Open Freefall at login"), isOn: Binding(get: { launchAtLogin }, set: { on in
+            Toggle(L10n.tr("Open FlyingFree at login"), isOn: Binding(get: { launchAtLogin }, set: { on in
                 state.loginItem.set(on)
                 launchAtLogin = state.loginItem.isOn
                 launchNote = state.loginItem.note
@@ -493,7 +493,7 @@ struct SettingsView: View {
             Toggle(isOn: $state.updateDaily) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.tr("Check for updates once a day"))
-                    Text(L10n.tr("Asks GitHub for a newer signed release and only tells you; nothing downloads without your OK. Off: Freefall checks only when you pick Check for Updates in the menu-bar icon's right-click menu."))
+                    Text(L10n.tr("Asks GitHub for a newer signed release and only tells you; nothing downloads without your OK. Off: FlyingFree checks only when you pick Check for Updates in the menu-bar icon's right-click menu."))
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
@@ -511,7 +511,7 @@ struct SettingsView: View {
             Toggle(isOn: $state.companion.memoryEnabled) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.tr("Remember my recent tasks and preferences"))
-                    Text(L10n.tr("Kept only on this Mac in ~/.freefall/memory.json (readable by you alone). A short summary goes to the model you picked with each request, so it plans with your context. Nothing else leaves the Mac."))
+                    Text(L10n.tr("Kept only on this Mac in ~/.flyingfree/memory.json (readable by you alone). A short summary goes to the model you picked with each request, so it plans with your context. Nothing else leaves the Mac."))
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
@@ -535,10 +535,10 @@ struct SettingsView: View {
     }
 
     /// Per-app notes (#143): the brain keeps them and sends an app's notes
-    /// only while that app is the one Freefall works in or the one in front.
+    /// only while that app is the one FlyingFree works in or the one in front.
     var appNotesSection: some View {
         Section(header: FormHeader(L10n.tr("Notes for one app"))) {
-            Text(L10n.tr("Instructions the model follows in one app only, such as how to sign emails in your mail app. An app's notes are sent only with requests while that app is the one Freefall works in or the one in front, never for other apps. They never turn confirmations off."))
+            Text(L10n.tr("Instructions the model follows in one app only, such as how to sign emails in your mail app. An app's notes are sent only with requests while that app is the one FlyingFree works in or the one in front, never for other apps. They never turn confirmations off."))
                 .font(T.callout).foregroundStyle(P.ink2)
             Text(Disclosure.appNotesLine(recipient: state.notesRecipient)).font(T.callout).foregroundStyle(P.ink2)
             if !appNotes.answer.enabled {
@@ -601,8 +601,8 @@ struct SettingsView: View {
                 HStack(spacing: 12) {
                     BrandMark(size: 36)
                     VStack(alignment: .leading) {
-                        Text(L10n.tr("Freefall")).font(T.title)
-                        Text(L10n.tr("Version @1. Open source, model-agnostic.", "\(Freefall.version)")).font(T.callout).foregroundStyle(P.ink2)
+                        Text(L10n.tr("FlyingFree")).font(T.title)
+                        Text(L10n.tr("Version @1. Open source, model-agnostic.", "\(FlyingFree.version)")).font(T.callout).foregroundStyle(P.ink2)
                     }
                 }
             }

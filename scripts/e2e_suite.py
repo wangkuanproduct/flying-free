@@ -5,14 +5,14 @@
     python3 scripts/e2e_suite.py --tag queue,wait --check    # only the queue and wait cases
     python3 scripts/e2e_suite.py --agent scripted --check    # the loop with replies from each case's oracle
     python3 scripts/e2e_suite.py --agent oracle --check      # harness self-test on the sim
-    python3 scripts/e2e_suite.py --src ../other/src --check  # Freefall from another checkout
+    python3 scripts/e2e_suite.py --src ../other/src --check  # FlyingFree from another checkout
     python3 scripts/e2e_suite.py --backend tart --provider <spec> --live   # in the macOS VM
     python3 scripts/e2e_suite.py --backend local --provider <spec> --live  # on a machine that is the VM
     python3 scripts/e2e_suite.py --cases 100 --check --results runs/macos-real/latest.json  # re-check a recorded run
     python3 scripts/e2e_suite.py --tag real --platform macos --check --results FILE  # only the macOS real cases
 
 --dry-run needs only the system python3. A run with the stub or scripted
-agent re-runs itself with the repo's .venv (Python 3.11+ and Freefall).
+agent re-runs itself with the repo's .venv (Python 3.11+ and FlyingFree).
 Details: tests/e2e_macos/README.md.
 """
 
@@ -23,7 +23,7 @@ from pathlib import Path
 
 
 def _src(argv: list[str]) -> Path:
-    """--src PATH: the Freefall source tree under test (default: this checkout's src)."""
+    """--src PATH: the FlyingFree source tree under test (default: this checkout's src)."""
     for i, a in enumerate(argv):
         if a == "--src" and i + 1 < len(argv):
             return Path(argv[i + 1]).resolve()

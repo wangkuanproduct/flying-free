@@ -23,7 +23,7 @@ import Testing
     }
 
     @Test func aNewInstallStartsInBackgroundAndGetsTheStep() {
-        let (s, asked) = state(store("ai.freefall.drive-default.new"))
+        let (s, asked) = state(store("ai.flyingfree.drive-default.new"))
         #expect(s.mode == .background)
         #expect(!s.driveConsent && !s.modeChosen)
         #expect(s.offersDriveStep)
@@ -31,7 +31,7 @@ import Testing
     }
 
     @Test func useDriveAllowsDriveAsksForInputMonitoringAndSticks() {
-        let d = store("ai.freefall.drive-default.use")
+        let d = store("ai.flyingfree.drive-default.use")
         let (s, asked) = state(d)
         s.answerDriveStep(useDrive: true)
         #expect(s.driveConsent && s.mode == .drive && s.modeChosen)
@@ -42,7 +42,7 @@ import Testing
     }
 
     @Test func useBackgroundGivesNoConsentAndSticks() {
-        let d = store("ai.freefall.drive-default.bg")
+        let d = store("ai.flyingfree.drive-default.bg")
         let (s, asked) = state(d)
         s.answerDriveStep(useDrive: false)
         #expect(!s.driveConsent && s.mode == .background && s.modeChosen)
@@ -52,7 +52,7 @@ import Testing
     }
 
     @Test func closingTheStepKeepsBackgroundAndDoesNotAskAgain() {
-        let d = store("ai.freefall.drive-default.closed")
+        let d = store("ai.flyingfree.drive-default.closed")
         let (s, asked) = state(d)
         #expect(s.driveStepClosed())
         #expect(!s.driveConsent && s.mode == .background && !s.modeChosen)
@@ -64,19 +64,19 @@ import Testing
 
     @Test func anExistingBackgroundPickIsKept() {
         // Before the chosen flag the mode was saved only when the user changed it.
-        let d = store("ai.freefall.drive-default.legacy-bg", ["mode": "background", "driveConsent": true, "onboarded": true])
+        let d = store("ai.flyingfree.drive-default.legacy-bg", ["mode": "background", "driveConsent": true, "onboarded": true])
         let (s, _) = state(d)
         #expect(s.modeChosen && s.mode == .background && !s.offersDriveStep)
     }
 
     @Test func anExistingNeverPickedUserWithConsentGetsDriveWithNoStep() {
-        let d = store("ai.freefall.drive-default.legacy-consent", ["driveConsent": true, "onboarded": true])
+        let d = store("ai.flyingfree.drive-default.legacy-consent", ["driveConsent": true, "onboarded": true])
         let (s, _) = state(d)
         #expect(!s.modeChosen && s.mode == .drive && !s.offersDriveStep)
     }
 
     @Test func anExistingNeverPickedUserWithoutConsentGetsTheStepOnce() {
-        let d = store("ai.freefall.drive-default.legacy-none", ["onboarded": true])
+        let d = store("ai.flyingfree.drive-default.legacy-none", ["onboarded": true])
         let (s, _) = state(d)
         #expect(s.mode == .background && s.offersDriveStep)
         s.driveStepClosed()
@@ -85,7 +85,7 @@ import Testing
     }
 
     @Test func turningDriveConsentOffIsNotAPickAndEndsTheStep() {
-        let d = store("ai.freefall.drive-default.consent-off", ["driveConsent": true])
+        let d = store("ai.flyingfree.drive-default.consent-off", ["driveConsent": true])
         let (s, _) = state(d)
         #expect(s.mode == .drive)
         s.driveConsent = false
@@ -98,21 +98,21 @@ import Testing
     }
 
     @Test func allowingDriveInSettingsKeepsAPickedMode() {
-        let d = store("ai.freefall.drive-default.allow-picked", ["mode": "guide"])
+        let d = store("ai.flyingfree.drive-default.allow-picked", ["mode": "guide"])
         let (s, _) = state(d)
         s.driveConsent = true
         #expect(s.mode == .guide && s.modeChosen)
     }
 
     @Test func theStepConnectsOnceAndNeverOverASessionBeingOpened() {
-        let (s, _) = state(store("ai.freefall.drive-default.connect"))
+        let (s, _) = state(store("ai.flyingfree.drive-default.connect"))
         #expect(s.connectsAfterDriveStep)
         s.status = .connecting
         #expect(!s.connectsAfterDriveStep)
     }
 
     @Test func aPickerChangeIsAPick() {
-        let d = store("ai.freefall.drive-default.picker", ["driveConsent": true])
+        let d = store("ai.flyingfree.drive-default.picker", ["driveConsent": true])
         let (s, _) = state(d)
         s.modePick.wrappedValue = .guide
         #expect(s.modeChosen && s.mode == .guide)

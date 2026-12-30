@@ -32,7 +32,7 @@ public enum OwnWindows {
     /// What each click-taking source is right now ("pill", "confirmation
     /// pill", "answer card"), for a refusal that names the window.
     private static var takingKinds: [String: String] = [:]
-    /// What each of Freefall's windows is, by window number ("command box",
+    /// What each of FlyingFree's windows is, by window number ("command box",
     /// "overlay", "draw layer").
     private static var kinds: [Int: String] = [:]
 
@@ -49,7 +49,7 @@ public enum OwnWindows {
         return kinds[number]
     }
 
-    /// The kind of the click-taking part of a Freefall window at a global
+    /// The kind of the click-taking part of a FlyingFree window at a global
     /// point, or nil when none is there.
     public static func takingClicksKind(at p: CGPoint) -> String? {
         lock.lock()
@@ -62,7 +62,7 @@ public enum OwnWindows {
 
     private static var yieldUntil = 0.0
 
-    /// Freefall is about to click: for a moment the status pill lets clicks
+    /// FlyingFree is about to click: for a moment the status pill lets clicks
     /// through, so it never blocks or takes Zhidian's own. A confirmation
     /// pill does not yield.
     public static func yieldPill(for seconds: Double = 0.4) {

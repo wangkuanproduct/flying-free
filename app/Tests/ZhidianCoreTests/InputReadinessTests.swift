@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import ZhidianCore
 
-/// X, 16 Dec: an AI agent installed Freefall, and then it "does not take
-/// input". The grants were on the agent's terminal, not on Freefall.app, and
+/// X, 16 Dec: an AI agent installed FlyingFree, and then it "does not take
+/// input". The grants were on the agent's terminal, not on FlyingFree.app, and
 /// the request went out with no frame to follow it. Each missing grant is now
-/// named before the request, and says it is Freefall, not the terminal.
+/// named before the request, and says it is FlyingFree, not the terminal.
 @Suite struct InputReadinessTests {
     typealias P = InputReadiness.Permissions
     let all = P(screenRecording: true, accessibility: true, microphone: .allowed)
@@ -15,15 +15,15 @@ import Testing
         #expect(InputReadiness.blocking(all, for: .spoken) == nil)
     }
 
-    @Test func screenRecordingOffStopsBothInputsAndNamesFreefallNotTheTerminal() {
+    @Test func screenRecordingOffStopsBothInputsAndNamesFlyingFreeNotTheTerminal() {
         var p = all
         p.screenRecording = false
         for input in [InputReadiness.Input.typed, .spoken] {
             let problem = InputReadiness.blocking(p, for: input)
             #expect(problem?.id == "screen-recording")
             #expect(problem?.full.contains("Screen & System Audio Recording") == true)
-            #expect(problem?.full.contains("turn on Freefall (not your terminal)") == true)
-            #expect(problem?.full.contains("quit and reopen Freefall") == true)
+            #expect(problem?.full.contains("turn on FlyingFree (not your terminal)") == true)
+            #expect(problem?.full.contains("quit and reopen FlyingFree") == true)
         }
     }
 
@@ -32,7 +32,7 @@ import Testing
         p.accessibility = false
         let old = InputReadiness.blocking(p, for: .typed, controlName: "Accessibility", page: "Accessibility")
         #expect(old?.id == "accessibility")
-        #expect(old?.short == "Allow Accessibility for Freefall")
+        #expect(old?.short == "Allow Accessibility for FlyingFree")
         #expect(old?.full.contains("Privacy & Security > Accessibility") == true)
         #expect(old?.full.contains("add this copy with +") == true)
         let new = InputReadiness.blocking(p, for: .spoken, controlName: ControlPermission.overrideName,
@@ -53,11 +53,11 @@ import Testing
         for version in [v(27, 0), v(27, 2)] {
             let problem = InputReadiness.blocking(p, for: .typed, controlName: ControlPermission.name(version),
                                                   page: ControlPermission.page(version))
-            #expect(problem?.short == "Allow Accessibility for Freefall")
-            #expect(problem?.full == "Freefall cannot read or use other apps: Accessibility is off for Freefall, "
+            #expect(problem?.short == "Allow Accessibility for FlyingFree")
+            #expect(problem?.full == "FlyingFree cannot read or use other apps: Accessibility is off for FlyingFree, "
                 + "so no screen is sent and nothing is clicked or typed. Open System Settings > Privacy & Security > "
-                + "Device Control and Data Access, turn on Freefall (not your terminal). If it is already on, turn it "
-                + "off and on again, or remove Freefall with - and add this copy with +.")
+                + "Device Control and Data Access, turn on FlyingFree (not your terminal). If it is already on, turn it "
+                + "off and on again, or remove FlyingFree with - and add this copy with +.")
         }
     }
 
@@ -73,8 +73,8 @@ import Testing
         for version in [v(27, 3), v(28, 0)] {
             let problem = InputReadiness.blocking(p, for: .typed, controlName: ControlPermission.name(version),
                                                   page: ControlPermission.page(version))
-            #expect(problem?.short == "Allow Freefall in Protection Override")
-            #expect(problem?.full.contains("System & App Protection Override is off for Freefall") == true)
+            #expect(problem?.short == "Allow FlyingFree in Protection Override")
+            #expect(problem?.full.contains("System & App Protection Override is off for FlyingFree") == true)
             #expect(problem?.full.contains("Privacy & Security > System & App Protection Override, turn on") == true)
         }
     }
@@ -113,9 +113,9 @@ import Testing
     @Test func statusFileHasNoKeysAndListsEveryProblemForDoctor() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("readiness-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
-        let url = dir.appendingPathComponent("Freefall/readiness.json")
+        let url = dir.appendingPathComponent("FlyingFree/readiness.json")
         let p = P(screenRecording: false, accessibility: true, microphone: .denied)
-        let status = InputReadiness.Status(checkedAt: Date(timeIntervalSince1970: 0), appPath: "/Applications/Freefall.app",
+        let status = InputReadiness.Status(checkedAt: Date(timeIntervalSince1970: 0), appPath: "/Applications/FlyingFree.app",
                                            permissions: p, provider: "OpenAI", modelKey: "missing",
                                            talkShortcutProblem: "⌥Space is already used by another app.")
         InputReadiness.write(status, to: url)
@@ -123,7 +123,7 @@ import Testing
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(json["version"] as? Int == 1)
         #expect(json["checked_at"] as? String == "1970-01-01T00:00:00Z")
-        #expect(json["app_path"] as? String == "/Applications/Freefall.app")
+        #expect(json["app_path"] as? String == "/Applications/FlyingFree.app")
         #expect(json["screen_recording"] as? Bool == false)
         #expect(json["accessibility"] as? Bool == true)
         #expect(json["microphone"] as? String == "denied")
@@ -162,36 +162,36 @@ import Testing
         var p = all
         p.screenRecording = false
         let screen = InputReadiness.staleGrantNote(p, page: "Accessibility")
-        #expect(screen?.contains("In Screen Recording, select Freefall, remove it with -, add this copy with +") == true)
+        #expect(screen?.contains("In Screen Recording, select FlyingFree, remove it with -, add this copy with +") == true)
         #expect(screen?.contains("an older copy after an update or a rebuild") == true)
         p.screenFramesSeen = true
         #expect(InputReadiness.staleGrantNote(p, page: "Accessibility") == nil, "capture works: nothing to fix")
         p.accessibility = false
         let control = InputReadiness.staleGrantNote(p, page: ControlPermission.overrideName)
-        #expect(control?.contains("In \(ControlPermission.overrideName), select Freefall") == true)
+        #expect(control?.contains("In \(ControlPermission.overrideName), select FlyingFree") == true)
         p.screenFramesSeen = false
         #expect(InputReadiness.staleGrantNote(p, page: "Accessibility")?
             .contains("In Screen Recording and Accessibility") == true)
     }
 
-    /// Public #1582, #1595: on macOS 27.0 to 27.2 Freefall is listed under
+    /// Public #1582, #1595: on macOS 27.0 to 27.2 FlyingFree is listed under
     /// Device Control and Data Access, so the note names that page.
     @Test func staleGrantNoteNamesDeviceControlOnMacOS27BeforePoint3() {
         var p = all
         p.accessibility = false
         let note = InputReadiness.staleGrantNote(p, page: ControlPermission.page(v(27, 2)))
-        #expect(note?.contains("In Device Control and Data Access, select Freefall") == true)
+        #expect(note?.contains("In Device Control and Data Access, select FlyingFree") == true)
         #expect(InputReadiness.staleGrantNote(p, page: ControlPermission.page(v(26, 6)))?
-            .contains("In Accessibility, select Freefall") == true)
+            .contains("In Accessibility, select FlyingFree") == true)
     }
 
     @Test func screenRecordingProblemSaysWhatToDoWhenTheSwitchIsAlreadyOn() {
-        #expect(InputReadiness.screenRecording().full.contains("If it is already on, remove Freefall with - and add this copy with +.") == true)
+        #expect(InputReadiness.screenRecording().full.contains("If it is already on, remove FlyingFree with - and add this copy with +.") == true)
     }
 
     @Test func statusFileRecordsAPreflightThatDisagreesWithCapture() throws {
         let p = P(screenRecording: false, accessibility: true, microphone: .allowed, screenFramesSeen: true)
-        let status = InputReadiness.Status(checkedAt: Date(timeIntervalSince1970: 0), appPath: "/Applications/Freefall.app",
+        let status = InputReadiness.Status(checkedAt: Date(timeIntervalSince1970: 0), appPath: "/Applications/FlyingFree.app",
                                            permissions: p, provider: "OpenAI", modelKey: "saved", talkShortcutProblem: nil)
         let data = try JSONEncoder().encode(status)
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -200,9 +200,9 @@ import Testing
         #expect(json["problems"] as? [String] == [], "capture works, so doctor reports no Screen Recording problem")
     }
 
-    @Test func statusPathIsInFreefallsApplicationSupport() {
+    @Test func statusPathIsInFlyingFreesApplicationSupport() {
         let home = URL(fileURLWithPath: "/Users/" + "someone")  // split: the export drops a file with a home path
-        #expect(InputReadiness.statusURL(home: home).path == home.path + "/Library/Application Support/Freefall/readiness.json")
+        #expect(InputReadiness.statusURL(home: home).path == home.path + "/Library/Application Support/FlyingFree/readiness.json")
     }
 
     /// Drive and Live need Input Monitoring (public #2862, #2379); typed and
@@ -216,14 +216,14 @@ import Testing
             #expect(problem?.id == "input-monitoring")
             #expect(problem?.full.hasPrefix(InputReadiness.driveNeedsInputMonitoring) == true)
             #expect(problem?.full.contains("Privacy & Security > Input Monitoring") == true)
-            #expect(problem?.full.contains("turn on Freefall (not your terminal)") == true)
+            #expect(problem?.full.contains("turn on FlyingFree (not your terminal)") == true)
             #expect(problem.map { $0.short.count <= 40 } == true)
         }
         #expect(InputReadiness.blocking(all, for: .typed, driveOrLive: true) == nil)
         // More basic grants come first.
         p.accessibility = false
         #expect(InputReadiness.problems(p, for: .typed, driveOrLive: true).map(\.id) == ["accessibility", "input-monitoring"])
-        // The status file for `freefall-client doctor` is unchanged: it never lists it.
+        // The status file for `flyingfree-client doctor` is unchanged: it never lists it.
         #expect(!InputReadiness.problems(p, for: .spoken).map(\.id).contains("input-monitoring"))
     }
 }

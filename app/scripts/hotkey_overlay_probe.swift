@@ -5,8 +5,8 @@
 //
 //   swift app/scripts/hotkey_overlay_probe.swift --runs 20 --label <name> --out <file.json>
 //
-// Needs Freefall running and connected, with "let the model see Freefall" on
-// (defaults key seeFreefall), so the overlay is in screen capture. The probe
+// Needs FlyingFree running and connected, with "let the model see FlyingFree" on
+// (defaults key seeFlyingFree), so the overlay is in screen capture. The probe
 // needs Accessibility (to post keys) and Screen Recording.
 //
 // Each run: wait until the pill area under the buddy is empty, post the talk
@@ -120,7 +120,7 @@ func percentile(_ xs: [Double], _ p: Double) -> Double? {
 let opt = Options(CommandLine.arguments)
 guard !opt.out.isEmpty else { print("--out <file.json> is required"); exit(2) }
 guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.wangkuanproduct.flyingfree").first != nil else {
-    print("Freefall is not running"); exit(2)
+    print("FlyingFree is not running"); exit(2)
 }
 guard AXIsProcessTrusted() else { print("grant Accessibility to this terminal first"); exit(2) }
 

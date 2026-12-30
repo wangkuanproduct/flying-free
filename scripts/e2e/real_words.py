@@ -264,7 +264,7 @@ def _sim_tab_count(w, p) -> bool:
 # ---------------------------------------------------------- macOS commands
 # The front window's elements by their children (UI elements: AXChildren, the
 # tree the client itself reads). System Events' `entire contents` returns no
-# element at all on macOS 26.6 (TextEdit, Calculator, Freefall's own windows),
+# element at all on macOS 26.6 (TextEdit, Calculator, FlyingFree's own windows),
 # so no check may use it. Depth and node caps keep a web page's tree bounded.
 AX_DEPTH, AX_NODES = 14, 4000
 
@@ -1082,7 +1082,7 @@ def word_names() -> dict[str, Any]:
 # Real sites change. A page that cannot be read (osascript fails, JavaScript
 # from Apple Events is off, the element a probe reads is not on the page)
 # exits UNREADABLE: the backends' check_leaf raise "harness: ...", and the
-# case is filed as a harness problem, never as a Freefall failure or a false
+# case is filed as a harness problem, never as a FlyingFree failure or a false
 # done. A browser that is not running or has no window is a plain fail (the
 # agent may have closed it).
 UNREADABLE = 3

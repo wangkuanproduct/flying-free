@@ -15,11 +15,11 @@ import sys
 import time
 from pathlib import Path
 
-MARKER = Path("/etc/freefall-e2e-vm")
+MARKER = Path("/etc/flyingfree-e2e-vm")
 
 
 def main(argv: list[str]) -> int:
-    if not (MARKER.is_file() and MARKER.read_text().strip() == "freefall-e2e-vm"):
+    if not (MARKER.is_file() and MARKER.read_text().strip() == "flyingfree-e2e-vm"):
         print("type_text.py: not the e2e VM: nothing typed", file=sys.stderr)
         return 3
     if len(argv) != 1:

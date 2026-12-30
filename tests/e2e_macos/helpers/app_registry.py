@@ -1,9 +1,9 @@
-"""Which Freefall apps can LaunchServices open, and is the installed one the run's build? One JSON line.
+"""Which FlyingFree apps can LaunchServices open, and is the installed one the run's build? One JSON line.
 
-26 Dec, a test Mac: 56 leftover Freefall copies (update-test temp folders, a DMG volume, the build output) and
-37 stale LaunchServices paths; System Settings listed a second Freefall, and anything opening the app by name
+26 Dec, a test Mac: 56 leftover FlyingFree copies (update-test temp folders, a DMG volume, the build output) and
+37 stale LaunchServices paths; System Settings listed a second FlyingFree, and anything opening the app by name
 could have started the wrong build. scripts/e2e/local.py checks after every reset that exactly one registered
-Freefall*.app exists on disk, that it is ~/Applications/Freefall.app, and that its binary's SHA-256 is the one
+FlyingFree*.app exists on disk, that it is ~/Applications/FlyingFree.app, and that its binary's SHA-256 is the one
 the run started with (the build under test). Registered paths that no longer exist cannot be opened and
 are only counted (stale). Read only. Exit 0 with {"registered": [...], "stale": n, "installed": path,
 "sha256": hex or null}; 3 outside the VM.
@@ -18,14 +18,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-MARKER = Path("/etc/freefall-e2e-vm")  # fixed on purpose, as in agent_service.sh
+MARKER = Path("/etc/flyingfree-e2e-vm")  # fixed on purpose, as in agent_service.sh
 LSREGISTER = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
-INSTALLED = Path.home() / "Applications" / "Freefall.app"
-PATH_LINE = re.compile(r"^path:\s+(.*?Freefall[^/]*\.app)(?:\s+\(0x[0-9a-f]+\))?\s*$")
+INSTALLED = Path.home() / "Applications" / "FlyingFree.app"
+PATH_LINE = re.compile(r"^path:\s+(.*?FlyingFree[^/]*\.app)(?:\s+\(0x[0-9a-f]+\))?\s*$")
 
 
 def binary_sha256(app: Path) -> str | None:
-    exe = app / "Contents" / "MacOS" / "Freefall"
+    exe = app / "Contents" / "MacOS" / "FlyingFree"
     try:
         return hashlib.sha256(exe.read_bytes()).hexdigest()
     except OSError:
@@ -49,11 +49,11 @@ def main() -> dict:
 
 if __name__ == "__main__":
     try:
-        in_vm = MARKER.read_text().strip() == "freefall-e2e-vm"
+        in_vm = MARKER.read_text().strip() == "flyingfree-e2e-vm"
     except OSError:
         in_vm = False
     if not in_vm:
-        print("app_registry.py: not the Freefall e2e test VM: nothing read", file=sys.stderr)
+        print("app_registry.py: not the FlyingFree e2e test VM: nothing read", file=sys.stderr)
         sys.exit(3)
     if "--sha" in sys.argv:  # the hash of one app's binary, for the run's start
         print(binary_sha256(Path(sys.argv[sys.argv.index("--sha") + 1])) or "")

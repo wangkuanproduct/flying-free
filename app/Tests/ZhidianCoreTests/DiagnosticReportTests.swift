@@ -27,7 +27,7 @@ import Testing
     task 2 failed: Model call failed (openai:gpt-6-luna): HTTP 401 from api.openai.com: Incorrect API key provided: \(DiagnosticReportTests.fakeKey)
     push to talk: I could not hear that
     Traceback (most recent call last):
-      File "\(DiagnosticReportTests.home)/freefall/src/freefall/server/session.py", line 1340, in start
+      File "\(DiagnosticReportTests.home)/flyingfree/src/flyingfree/server/session.py", line 1340, in start
         backend = make_backend(cfg)
     ImportError: python-socks is required to use a SOCKS proxy
     refused run_task: busy with 'open the Downloads folder'
@@ -53,7 +53,7 @@ import Testing
         #expect(text.contains("task 2 failed: Model call failed (openai:gpt-6-luna)\n"))  // up to the first ": "
         #expect(text.contains("push to talk: I could not hear that"))
         #expect(text.contains("Traceback (most recent call last):"))
-        #expect(text.contains("File \"~/freefall/src/freefall/server/session.py\", line 1340"))
+        #expect(text.contains("File \"~/flyingfree/src/flyingfree/server/session.py\", line 1340"))
         #expect(text.contains("ImportError: python-socks is required"))
         #expect(text.contains("refused run_task: busy with '…'"))
         // never

@@ -52,7 +52,7 @@ public struct ExecOutcome: Sendable {
 /// * drive: real `CGEventPost` to the HID stream (moves the pointer).
 ///
 /// Tracks held keys and buttons and releases them on stop, NACK or crash.
-/// Every posted event carries `Freefall.eventTag`.
+/// Every posted event carries `FlyingFree.eventTag`.
 public final class Executor {
     public var mode: InputMode
     /// App name or bundle id to aim background input at; nil = the app under the point.
@@ -127,7 +127,7 @@ public final class Executor {
                            windowServer: pid_t? = WindowServerProcess.pid,
                            dock: (pid: pid_t, displays: [CGRect], bar: [CGRect]?)? = nil) -> [StackedWindow] {
         var out = ownTakingClicks.map {
-            StackedWindow(x: Double($0.minX), y: Double($0.minY), w: Double($0.width), h: Double($0.height), isTarget: false, owner: "Freefall")
+            StackedWindow(x: Double($0.minX), y: Double($0.minY), w: Double($0.width), h: Double($0.height), isTarget: false, owner: "FlyingFree")
         }
         for w in info {
             guard let b = w[kCGWindowBounds as String] as? [String: CGFloat] else { continue }
@@ -156,9 +156,9 @@ public final class Executor {
         return out
     }
     /// Drive: why these HID events would reach Zhidian's own windows, or nil.
-    /// A press, drag, scroll or release at a point where Freefall's window is
+    /// A press, drag, scroll or release at a point where FlyingFree's window is
     /// the frontmost one there (its click-through overlay does not count, its
-    /// pill does), or a key while Freefall is the app in front (unless keys go
+    /// pill does), or a key while FlyingFree is the app in front (unless keys go
     /// to a pid). Releasing held keys is never refused.
     func ownWindowRefusal(_ planned: [OSEvent], keysToPID: Bool) -> String? {
         for e in planned {
@@ -180,28 +180,28 @@ public final class Executor {
         }
         return nil
     }
-    static let ownWindowPoint = "a Freefall window is at that point; nothing was posted"
-    static let ownPillPoint = "the Freefall pill is at that point and could not move clear of it; nothing was posted"
+    static let ownWindowPoint = "a FlyingFree window is at that point; nothing was posted"
+    static let ownPillPoint = "the FlyingFree pill is at that point and could not move clear of it; nothing was posted"
 
     /// Why a press at `p` would reach Zhidian's own window, or nil. Only the
     /// companion pill moves (real-402: it sat over a Reminders time
     /// suggestion after flying to the target, and the press was refused
     /// three times): once per command it flies to the screen corner farthest
     /// from the target app's window (`moveOwnPill`) and stays there until the
-    /// command ends, and the point is checked again against every Freefall
+    /// command ends, and the point is checked again against every FlyingFree
     /// window for up to `pillMoveWait`. The press goes out only if nothing of
-    /// Freefall's is there. The command box, the draw layer, a confirmation
+    /// FlyingFree's is there. The command box, the draw layer, a confirmation
     /// pill and any other window never move: the press is refused as before.
     func ownPointRefusal(_ p: CGPoint) -> String? {
         guard ownWindowAt(p) else { return nil }
         if !ownPillAt(p), ownOverlayOnlyAt(p) {
             // The companion overlay is a full-screen panel that lets clicks
             // through except while the real pointer is over the pill; then the
-            // whole panel takes them, and a press anywhere else met "a Freefall
+            // whole panel takes them, and a press anywhere else met "a FlyingFree
             // window" (real-402 on set g C: the pill had flown next to the
             // pointer, and `press #31` beside it was refused). Outside the pill
             // the overlay is not in the way once the pill yields: yield, wait
-            // for the point to clear, and check it again. Any other Freefall
+            // for the point to clear, and check it again. Any other FlyingFree
             // window there then (the command box, a confirmation, the draw
             // layer) is refused as before.
             yieldOverlay()
@@ -225,7 +225,7 @@ public final class Executor {
         return ownPillAt(p) ? Self.ownPillPoint : ownWindowRefused(at: p)
     }
 
-    /// The refusal for a Freefall window at `p` that does not move, naming
+    /// The refusal for a FlyingFree window at `p` that does not move, naming
     /// which one it is (T8 mail-005: nine refusals and no way to tell), and
     /// the same for the client log (`onOwnWindowRefusal`).
     func ownWindowRefused(at p: CGPoint) -> String {
@@ -234,14 +234,14 @@ public final class Executor {
         return Self.ownWindowPointNaming(kind)
     }
 
-    /// "a Freefall window (command box) is at that point; ...", or the plain
+    /// "a FlyingFree window (command box) is at that point; ...", or the plain
     /// text when the kind is not known.
     static func ownWindowPointNaming(_ kind: String?) -> String {
         guard let kind, !kind.isEmpty else { return ownWindowPoint }
-        return "a Freefall window (\(kind)) is at that point; nothing was posted"
+        return "a FlyingFree window (\(kind)) is at that point; nothing was posted"
     }
 
-    /// What Freefall window is at a global point: the kind of a click-taking
+    /// What FlyingFree window is at a global point: the kind of a click-taking
     /// part there (the pill, a confirmation pill, an answer card), else of
     /// the window on top there (the command box, the overlay, the draw
     /// layer; "window" for one not named), or nil. Replaceable in tests.
@@ -253,9 +253,9 @@ public final class Executor {
         return OwnWindows.kind(of: n) ?? "window"
     }
 
-    /// The number of Freefall's window on top at `p` (Quartz global points),
+    /// The number of FlyingFree's window on top at `p` (Quartz global points),
     /// or nil when another app's window is on top there or none is. Rows
-    /// with alpha 0, the pointer and Freefall's click-through windows are
+    /// with alpha 0, the pointer and FlyingFree's click-through windows are
     /// skipped, as in `topOwner`.
     static func topOwnWindow(_ info: [[String: Any]], at p: CGPoint, own: pid_t, ownClickThrough: Set<Int>) -> Int? {
         for w in info {
@@ -287,7 +287,7 @@ public final class Executor {
     /// overlay turns click-through on its next step. Replaceable in tests.
     public var yieldOverlay: () -> Void = { OwnWindows.yieldPill() }
 
-    /// Told the kind of each Freefall window a press was refused at, for the
+    /// Told the kind of each FlyingFree window a press was refused at, for the
     /// client log. Set by ClientSession.
     public var onOwnWindowRefusal: (String) -> Void = { _ in }
 
@@ -336,8 +336,8 @@ public final class Executor {
         }
         return frames.first { $0.contains(p) } ?? frames.first ?? fallback
     }
-    static let ownWindowKeys = "Freefall is the app in front, so keys would go to it; nothing was posted"
-    static let ownBoxKeys = "the Freefall command box has the keyboard, so keys would go to it; nothing was posted"
+    static let ownWindowKeys = "FlyingFree is the app in front, so keys would go to it; nothing was posted"
+    static let ownBoxKeys = "the FlyingFree command box has the keyboard, so keys would go to it; nothing was posted"
     /// The command box, a non-activating panel, is the key window: keys go
     /// to it though another app is in front. Replaceable in tests.
     public var commandBoxHasKeyboard: () -> Bool = { CommandBoxKeyboard.shared.held }
@@ -354,8 +354,8 @@ public final class Executor {
 
     /// The pid owning the frontmost window at `p` (Quartz global points), with
     /// the same rows dropped as `clickStack`: alpha 0, the pointer row, and
-    /// Freefall's click-through windows; the parts of those that still take
-    /// clicks (`ownTakingClicks`) count as Freefall's, on top.
+    /// FlyingFree's click-through windows; the parts of those that still take
+    /// clicks (`ownTakingClicks`) count as FlyingFree's, on top.
     static func topOwner(_ info: [[String: Any]], at p: CGPoint, own: pid_t, ownClickThrough: Set<Int>,
                          ownTakingClicks: [CGRect], pointer: (x: Double, y: Double)? = nil,
                          windowServer: pid_t? = WindowServerProcess.pid) -> pid_t? {
@@ -688,7 +688,7 @@ public final class Executor {
                 }
                 // Zhidian's own pill is over the point: it yields within a frame or two.
                 let deadline = Date().addingTimeInterval(pillWait)
-                while CaptureSource.offTarget(planned, stack: stack, pointer: pointerLocation())?.blocker?.owner == "Freefall",
+                while CaptureSource.offTarget(planned, stack: stack, pointer: pointerLocation())?.blocker?.owner == "FlyingFree",
                       Date() < deadline {
                     usleep(10_000)
                     stack = windowStack() ?? []
@@ -732,7 +732,7 @@ public final class Executor {
                 // A release goes where its key went down.
                 keysTo = keyPID.map { .process($0) }
             }
-            // Never Freefall itself: a click on its command box or Settings
+            // Never FlyingFree itself: a click on its command box or Settings
             // switched the app to Dry-run once. Private Drive refuses its
             // windows above as another app's; elsewhere HID events land on
             // whatever is on top, and keys on the app in front.
@@ -900,10 +900,10 @@ public final class Executor {
         }
 
         guard let pid = targetPID(at: cursor) else { return fail("no_target_app") }
-        // Never Freefall itself (a shared app named Freefall, a pid it was told).
+        // Never FlyingFree itself (a shared app named FlyingFree, a pid it was told).
         if pid == ownPID {
             return ExecOutcome(ok: false, error: "stale_target", via: "none",
-                               observed: ["detail": "the events would go to Freefall itself; nothing was posted"])
+                               observed: ["detail": "the events would go to FlyingFree itself; nothing was posted"])
         }
         if !held.isEmpty && lastPID != pid {
             releaseAll()
@@ -1262,8 +1262,8 @@ public final class Executor {
     }
 
     /// The item of an open menu at a global point, of an app other than
-    /// Freefall, or nil. The app answers its own hit test first, so
-    /// Freefall's overlay cannot hide its menu: while the pointer is over a
+    /// FlyingFree, or nil. The app answers its own hit test first, so
+    /// FlyingFree's overlay cannot hide its menu: while the pointer is over a
     /// pill the overlay takes mouse events, and a system-wide hit test
     /// then fails anywhere on that screen (probe on a test Mac: error -25208,
     /// while Safari's own element still found its menu item). Replaceable
@@ -1295,8 +1295,8 @@ public final class Executor {
     }
 
     /// Whose element answers the menu hit test at a point: the shared app,
-    /// else the app whose window is under it (Freefall excluded). Never
-    /// Freefall itself: its overlay covers every screen.
+    /// else the app whose window is under it (FlyingFree excluded). Never
+    /// FlyingFree itself: its overlay covers every screen.
     static func menuHitPID(target: pid_t?, under: pid_t?, own: pid_t) -> pid_t? {
         guard let pid = target ?? under, pid != own, pid > 0 else { return nil }
         return pid
@@ -2393,7 +2393,7 @@ public final class Executor {
             .contains { Bundle(url: $0)?.bundleIdentifier?.lowercased() == id }
     }
     public var defaultHandler: (URL) -> URL? = { NSWorkspace.shared.urlForApplication(toOpen: $0) }
-    /// The app in front, never Freefall itself, for a web link without a
+    /// The app in front, never FlyingFree itself, for a web link without a
     /// browser of its own task. Replaceable in tests.
     public lazy var frontApp: () -> URL? = { [unowned self] in
         guard let pid = self.frontmostPID(), pid != self.ownPID else { return nil }
@@ -2764,7 +2764,7 @@ public final class Executor {
     /// target app. With the whole screen shared and no target app, the app
     /// commands go to: in Background and dry-run the app the last command
     /// went to while it runs, else the app in front; in Drive and Guide the
-    /// app in front. Never Freefall, so with Freefall in front there is none.
+    /// app in front. Never FlyingFree, so with FlyingFree in front there is none.
     public func elementApp() -> pid_t? {
         if let name = targetApp { return Apps.find(name)?.processIdentifier }
         if mode == .background || mode == .dryRun, let last = lastPID, last != ownPID, isRunning(last) { return last }
