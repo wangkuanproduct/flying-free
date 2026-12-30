@@ -96,7 +96,7 @@ def test_newest_of_several_picked_and_bad_tags_skipped(gh, feed_dir, key):
             "tag_name": "v9.0.0-beta",
             "draft": False,
             "prerelease": False,
-            "assets": [{"name": "flyingfree-update.json"}, {"name": "flyingfree-update.json.sig"}],
+            "assets": [{"name": "zhidian-update.json"}, {"name": "zhidian-update.json.sig"}],
         }
     )
     listing.append({"tag_name": "v8.0.0", "draft": False, "prerelease": False, "assets": []})  # no manifest
@@ -140,8 +140,8 @@ def test_invalid_signature_refused(gh, feed_dir, key):
 def test_tampered_manifest_refused(gh, feed_dir, key):
     priv, keys = key
     d = release(feed_dir, "0.3.0", priv)
-    m = (d / "flyingfree-update.json").read_bytes()
-    (d / "flyingfree-update.json").write_bytes(m.replace(hashlib.sha256(DMG).hexdigest().encode(), b"0" * 64))
+    m = (d / "zhidian-update.json").read_bytes()
+    (d / "zhidian-update.json").write_bytes(m.replace(hashlib.sha256(DMG).hexdigest().encode(), b"0" * 64))
     with pytest.raises(UpdateError, match="not signed by FlyingFree"):
         update.check("0.2.0", "macos-arm64", feed(gh, keys))
 

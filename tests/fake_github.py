@@ -27,7 +27,7 @@ from loopback_http import LoopbackHTTPServer
 
 from zhidian.update import FEED_REPO as REPO  # the one place the feed repo is named
 
-MANIFEST = "flyingfree-update.json"
+MANIFEST = "zhidian-update.json"
 NAMES = {
     "macos-arm64": "FlyingFree-macOS.dmg",
     "windows-x64": "FlyingFree-windows-x64.msi",

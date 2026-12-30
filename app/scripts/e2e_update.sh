@@ -82,10 +82,10 @@ refused() {  # refused NAME WORDS: install must fail with WORDS and change nothi
 }
 
 # ------------------------------------------------------------- tamper cases
-cp "$REL/flyingfree-update.json.sig" "$W/good.sig"
-"$PY" -I -c 'import base64,sys; sys.stdout.write(base64.b64encode(bytes(64)).decode())' > "$REL/flyingfree-update.json.sig"
+cp "$REL/zhidian-update.json.sig" "$W/good.sig"
+"$PY" -I -c 'import base64,sys; sys.stdout.write(base64.b64encode(bytes(64)).decode())' > "$REL/zhidian-update.json.sig"
 refused "bad signature" "not signed by FlyingFree"
-cp "$W/good.sig" "$REL/flyingfree-update.json.sig"
+cp "$W/good.sig" "$REL/zhidian-update.json.sig"
 
 cp "$REL/FlyingFree-macOS.dmg" "$W/good.dmg"
 printf 'X' | dd of="$REL/FlyingFree-macOS.dmg" bs=1 seek=2000 conv=notrunc 2>/dev/null

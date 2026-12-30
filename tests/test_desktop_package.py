@@ -26,6 +26,7 @@ def test_distribution_identity(contents):
     info = plistlib.loads((contents / "Info.plist").read_bytes())
     assert info["CFBundleIdentifier"] == "com.wangkuanproduct.flyingfree"
     assert info["CFBundleName"] == info["CFBundleDisplayName"] == "Flying Free"
+    assert (contents / "Resources/LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
     assert info["CFBundleIconFile"] == "AppIcon"
     assert (contents / "Resources/AppIcon.icns").read_bytes() == (ROOT / "app/Resources/AppIcon.icns").read_bytes()
     assert (contents / "MacOS" / info["CFBundleExecutable"]).is_file()
