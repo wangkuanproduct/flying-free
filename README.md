@@ -12,7 +12,7 @@ Flying Free 是一款常驻 macOS 菜单栏的中文 AI 桌面助手，支持文
 
 ## 下载安装
 
-**[下载 Flying Free 测试版 DMG](https://github.com/wangkuanproduct/flying-free/releases/tag/v0.4.0-beta.3)**　适用于 Apple 芯片 Mac，macOS 14 及以上。
+**[下载 Flying Free 测试版 DMG](https://github.com/wangkuanproduct/flying-free/releases/tag/v0.4.0-beta.4)**　适用于 Apple 芯片 Mac，macOS 14 及以上。
 
 在发布页的 Assets 中选择 `.dmg`，打开后将 Flying Free 拖到「应用程序」，弹出镜像后从「应用程序」启动。GitHub 的 Download ZIP 仅包含源码，双击其中的启动脚本前需要先编译。
 
