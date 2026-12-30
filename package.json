@@ -1,0 +1,8 @@
+{
+  "name": "flying-free-desktop-checks",
+  "private": true,
+  "scripts": {
+    "desktop:smoke": "scripts/check_dmg.sh",
+    "test": ".venv/bin/python scripts/check_desktop.py"
+  }
+}
