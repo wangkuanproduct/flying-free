@@ -1307,6 +1307,7 @@ SHIPPING = ("ZhidianApp", "ZhidianClient", "ZhidianCore")  # the com.wangkuanpro
 WINDOW_SITES = {
     ("CommandPanel.swift", "contentRect"): 1,
     ("Shots.swift", "contentRect"): 1,
+    ("Shots.swift", "contentViewController"): 1,  # --shot buddy preview only
     ("Overlay.swift", "contentRect"): 1,
     ("DrawOverlay.swift", "contentRect"): 1,
     ("SelfTest.swift", "contentViewController"): 1,
@@ -1348,6 +1349,10 @@ def test_freefall_full_display_windows_are_the_click_through_overlays():
                     if pat.search(line):
                         found[(path.name, kind)] = found.get((path.name, kind), 0) + 1
     assert found == WINDOW_SITES
+    shots = (APP_SOURCES / "ZhidianApp" / "Shots.swift").read_text(encoding="utf-8")
+    buddy = shots.split('case "buddy":', 1)[1].split('case "popover-draft"', 1)[0]
+    assert "NSWindow(contentViewController: NSHostingController(rootView: samples))" in buddy
+    assert "screen.frame" not in buddy
 
     overlay = (APP_SOURCES / "ZhidianClient" / "UI" / "Overlay.swift").read_text(encoding="utf-8")
     panel = overlay.split("final class OverlayPanel: NSPanel", 1)[1].split("\n}\n", 1)[0]

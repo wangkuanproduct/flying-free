@@ -3,12 +3,20 @@
   <h1>Flying Free · 智点</h1>
   <p><strong>用中文描述任务，在 Mac 上查看计划、跟随操作或授权执行。</strong></p>
   <p>macOS 14+　·　SwiftUI　·　Python　·　MIT</p>
-  <p><a href="#从源码运行">从源码运行</a>　 · 　<a href="docs/使用说明.md">使用说明</a>　 · 　<a href="#接入自己的模型">接入模型</a></p>
+  <p><a href="#下载安装">下载 DMG</a>　 · 　<a href="#从源码运行">从源码运行</a>　 · 　<a href="docs/使用说明.md">使用说明</a>　 · 　<a href="#接入自己的模型">接入模型</a></p>
 </div>
 
 Flying Free 是一款常驻 macOS 菜单栏的中文 AI 桌面助手，支持文字和语音输入。你可以先看操作计划，或在需要时让助手结合指定窗口的内容给出下一步指引。
 
 <p align="center"><img src="docs/onboarding-gateway.png" width="720" alt="首次引导和自定义中转站配置界面"></p>
+
+## 下载安装
+
+**[下载 Flying Free 测试版 DMG](https://github.com/wangkuanproduct/flying-free/releases/tag/v0.4.0-beta.3)**　适用于 Apple 芯片 Mac，macOS 14 及以上。
+
+在发布页的 Assets 中选择 `.dmg`，打开后将 Flying Free 拖到「应用程序」，弹出镜像后从「应用程序」启动。GitHub 的 Download ZIP 仅包含源码，双击其中的启动脚本前需要先编译。
+
+本版使用临时签名，未使用 Developer ID 签名，未经 Apple 公证。macOS 可能阻止打开，详见 [Apple 安全说明](https://support.apple.com/zh-cn/102445)。新版使用独立标识，请先退出旧版，再按需为 Flying Free 授权和配置密钥。
 
 ## 能做什么
 
@@ -32,7 +40,7 @@ make open
 
 首次进入「选择智能体」，点「先试一下“向下滚动”」查看模拟反馈，或选择演示模型完成引导。演示不会实际操作桌面。已完成引导的用户可以在「设置 → 通用 → 重新运行设置向导」返回。
 
-这是源码试用版。构建使用本机临时签名，重新构建后 macOS 可能要求重新授权。与原版共用应用标识，请先退出原版。内置更新渠道沿用上游，建议从本仓库拉取源码后重新构建。
+源码构建使用本机临时签名，重新构建后 macOS 可能要求重新授权。内置更新渠道沿用上游，更新中文版请使用本仓库的发布页。
 
 ## 接入自己的模型
 
