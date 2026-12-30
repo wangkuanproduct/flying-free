@@ -6,7 +6,7 @@
   <p><a href="#从源码运行">从源码运行</a>　 · 　<a href="docs/使用说明.md">使用说明</a>　 · 　<a href="#接入自己的模型">接入模型</a></p>
 </div>
 
-Flying Free 是基于 [Freefall](https://github.com/walidboulanouar/freefall) 的中文 macOS 桌面助手。它常驻菜单栏，支持文字和语音输入。你可以先看操作计划，或在需要时让助手结合指定窗口的内容给出下一步指引。
+Flying Free 是一款常驻 macOS 菜单栏的中文 AI 桌面助手，支持文字和语音输入。你可以先看操作计划，或在需要时让助手结合指定窗口的内容给出下一步指引。
 
 <p align="center"><img src="docs/onboarding-gateway.png" width="720" alt="首次引导和自定义中转站配置界面"></p>
 
@@ -64,4 +64,4 @@ app/scripts/test.sh --filter 'ZhidianAppTests|BrainLaunchTests|KeyCheckTests|Mod
 - `src/zhidian/` 包含本地任务服务、模型适配、语音和安全检查。
 - `protocol/`、`tests/` 和 `app/Tests/` 包含通信规范、回归测试和示例数据。
 
-本仓库聚焦 macOS 中文客户端，保留部分 Freefall 命令名、配置名与通信协议。感谢 Freefall 原作者及贡献者。代码按 [MIT 许可证](LICENSE) 分发。
+本仓库聚焦 macOS 中文客户端，保留部分 Freefall 命令名、配置名与通信协议。感谢 [Freefall](https://github.com/walidboulanouar/freefall) 原作者及贡献者。代码按 [MIT 许可证](LICENSE) 分发。
