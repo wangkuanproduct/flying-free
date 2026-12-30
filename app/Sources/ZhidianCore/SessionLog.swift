@@ -60,9 +60,9 @@ public struct LogLine: ExpressibleByStringInterpolation, Equatable, Sendable {
 /// The app's session lines in the unified log. `NSLog` stored each one as
 /// `<private>`, so no text filter found them (macOS 26.6).
 ///
-///     /usr/bin/log show --info --predicate 'subsystem == "ai.freefall.app"'
+///     /usr/bin/log show --info --predicate 'subsystem == "com.wangkuanproduct.flyingfree"'
 public enum SessionLog {
-    public static let subsystem = "ai.freefall.app"
+    public static let subsystem = "com.wangkuanproduct.flyingfree"
     private static let logger = Logger(subsystem: subsystem, category: "session")
 
     /// What is written: `shown` is readable by anyone who reads the system

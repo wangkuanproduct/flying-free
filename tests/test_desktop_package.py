@@ -24,7 +24,10 @@ def test_distribution_omits_source_install(contents):
 
 def test_distribution_identity(contents):
     info = plistlib.loads((contents / "Info.plist").read_bytes())
-    assert info["CFBundleDisplayName"] == "Flying Free"
+    assert info["CFBundleIdentifier"] == "com.wangkuanproduct.flyingfree"
+    assert info["CFBundleName"] == info["CFBundleDisplayName"] == "Flying Free"
+    assert info["CFBundleIconFile"] == "AppIcon"
+    assert (contents / "Resources/AppIcon.icns").read_bytes() == (ROOT / "app/Resources/AppIcon.icns").read_bytes()
     assert (contents / "MacOS" / info["CFBundleExecutable"]).is_file()
 
 

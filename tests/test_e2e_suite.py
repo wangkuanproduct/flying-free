@@ -732,7 +732,7 @@ def test_local_backend_runs_guest_commands_here_and_resets_from_the_base_copy(tm
     assert vm.commands[3][2].endswith(f"{tart.HELPERS}/banners.py")  # and no banner on screen
     assert vm.commands[4][2].endswith(f"{tart.HELPERS}/case_start.py")  # and Freefall fresh, pointer parked
     assert vm.commands[5][2].endswith(f"{tart.HELPERS}/app_registry.py")  # and only the build under test
-    assert vm.commands[6] == ["/bin/bash", "-c", "defaults read ai.freefall.app mode"]
+    assert vm.commands[6] == ["/bin/bash", "-c", "defaults read com.wangkuanproduct.flyingfree mode"]
     assert vm.commands[7] == ["/bin/bash", "-c", tart.SEED_DAY]  # a Calendar case: the base's seed day first
     assert vm.commands[8][:2] == ["/bin/bash", "-c"] and vm.commands[8][2].startswith("open -a Calendar && ")
     assert not any(a[0] == "ssh" for a in vm.commands)
@@ -1190,7 +1190,7 @@ def test_local_backend_fails_a_case_as_harness_when_the_app_mode_changed(tmp_pat
     mode = {"now": "drive\n"}
 
     def fake(argv, timeout):
-        if "defaults read ai.freefall.app mode" in " ".join(argv):
+        if "defaults read com.wangkuanproduct.flyingfree mode" in " ".join(argv):
             return tart.Completed(0, mode["now"], "")
         return tart.Completed(0, "", "")
 
@@ -1570,8 +1570,8 @@ def test_local_backend_drive_allow_clears_drive_consent_before_every_case(tmp_pa
     assert vm.commands[3][2].endswith("banners.py")  # then the banner check
     assert vm.commands[4][2].endswith("case_start.py")  # then Freefall's state and the pointer
     assert vm.commands[5][2].endswith("app_registry.py")  # then the one registered Freefall
-    assert vm.commands[6] == ["/bin/bash", "-c", "defaults write ai.freefall.app driveConsent -bool false"]
-    assert vm.commands[7] == ["/bin/bash", "-c", "defaults read ai.freefall.app mode"]  # the guard still reads it
+    assert vm.commands[6] == ["/bin/bash", "-c", "defaults write com.wangkuanproduct.flyingfree driveConsent -bool false"]
+    assert vm.commands[7] == ["/bin/bash", "-c", "defaults read com.wangkuanproduct.flyingfree mode"]  # the guard still reads it
     assert json.loads((tmp_path / "E2E" / "current-case.json").read_text())["drive_allow"] is True
 
 
@@ -2310,7 +2310,7 @@ def _mode_box(tmp_path, mode, **kw):
     from e2e import local
 
     def fake(argv, timeout):
-        if "defaults read ai.freefall.app mode" in " ".join(argv):
+        if "defaults read com.wangkuanproduct.flyingfree mode" in " ".join(argv):
             return tart.Completed(0, mode["now"], "")
         return tart.Completed(0, "", "")
 
@@ -2338,9 +2338,9 @@ def test_local_backend_puts_the_run_mode_back_and_records_it(tmp_path):
     def fake(argv, timeout):
         line = " ".join(argv)
         commands.append(line)
-        if "defaults read ai.freefall.app mode" in line:
+        if "defaults read com.wangkuanproduct.flyingfree mode" in line:
             return tart.Completed(0, mode["now"], "")
-        if "defaults write ai.freefall.app mode drive" in line:
+        if "defaults write com.wangkuanproduct.flyingfree mode drive" in line:
             mode["now"] = "drive\n"  # the app quit, the setting written, the app opened again
         return tart.Completed(0, "", "")
 
@@ -2351,7 +2351,7 @@ def test_local_backend_puts_the_run_mode_back_and_records_it(tmp_path):
     mode["now"] = "background\n"  # left in Background by the case before (loop-9588)
     vm.reset()
     assert vm.mode_restored == {"found": "background", "wanted": "drive", "after_case": "finder-003-rename"}
-    restore = next(c for c in commands if "defaults write ai.freefall.app mode drive" in c)
+    restore = next(c for c in commands if "defaults write com.wangkuanproduct.flyingfree mode drive" in c)
     assert 'tell application "Freefall" to quit' in restore and "driveConsent -bool true" in restore
     assert "open -g" in restore and restore.index("quit") < restore.index("defaults write") < restore.index("open -g")
     assert vm.mode_drift() is None  # the case runs from the mode put back
@@ -2370,7 +2370,7 @@ def test_local_backend_catches_a_mode_flip_during_a_one_case_call(tmp_path):
     assert vm.mode_drift() is None
     mode["now"] = "dry-run\n"  # a click on Freefall's own panel, mid-case
     assert vm.mode_drift() == (
-        "harness: the app's mode changed during the case, 'drive' to 'dry-run' (defaults ai.freefall.app mode)"
+        "harness: the app's mode changed during the case, 'drive' to 'dry-run' (defaults com.wangkuanproduct.flyingfree mode)"
     )
 
 

@@ -12,7 +12,7 @@
 # unless its folder is passed as a plugin path (#119). Extra arguments go to
 # swift test (for example: scripts/test.sh --filter ParserTests).
 set -eu
-# Never the real ai.freefall.app Keychain items: a suite that forgets to set
+# Never the real com.wangkuanproduct.flyingfree Keychain items: a suite that forgets to set
 # KeychainStore.service still reads and writes a throwaway one.
 export FREEFALL_KEYCHAIN_SERVICE="${FREEFALL_KEYCHAIN_SERVICE:-ai.freefall.tests}"
 cd "$(dirname "$0")/.."

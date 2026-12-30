@@ -306,7 +306,7 @@ class LocalMac(TartVM):
 
     def app_mode_now(self) -> str:
         """The app's mode setting (Dry-run, Background, Drive, Guide), "" when unset."""
-        r = self.exec("defaults read ai.zhidian.app mode", timeout=30, check=False)
+        r = self.exec("defaults read com.wangkuanproduct.flyingfree mode", timeout=30, check=False)
         return r.stdout.strip() if r.returncode == 0 else ""
 
     def reset(self) -> None:
@@ -330,7 +330,7 @@ class LocalMac(TartVM):
         self.check_app_after_reset()
         if self.drive_allow:
             # MODE=default: no Drive consent carried from the last case.
-            self.exec("defaults write ai.zhidian.app driveConsent -bool false", timeout=30)
+            self.exec("defaults write com.wangkuanproduct.flyingfree driveConsent -bool false", timeout=30)
         found = self.app_mode_now()
         self.mode_restored = None
         want = self.wanted_mode()
@@ -352,7 +352,7 @@ class LocalMac(TartVM):
             raise RuntimeError(
                 f"harness: the app's mode is {found or 'unset'!r}, the run "
                 + ("asked for" if self.expect_mode else "started in")
-                + f" {want or 'unset'!r} (defaults ai.zhidian.app mode); an earlier case or run changed it"
+                + f" {want or 'unset'!r} (defaults com.wangkuanproduct.flyingfree mode); an earlier case or run changed it"
                 + (", and putting it back did not hold" if self.mode_restored else "")
             )
 
@@ -540,8 +540,8 @@ class LocalMac(TartVM):
             "osascript -e 'tell application \"Freefall\" to quit' >/dev/null 2>&1; sleep 2; pkill -x Freefall; "
             "for i in $(seq 1 20); do pgrep -x Freefall >/dev/null || break; sleep 1; done; "
             "pgrep -x Freefall >/dev/null && { pkill -9 -x Freefall; sleep 2; }; "
-            f"defaults write ai.zhidian.app mode {shlex.quote(mode)}; "
-            f"defaults write ai.zhidian.app driveConsent -bool {consent}; "
+            f"defaults write com.wangkuanproduct.flyingfree mode {shlex.quote(mode)}; "
+            f"defaults write com.wangkuanproduct.flyingfree driveConsent -bool {consent}; "
             f"open -g {shlex.quote(str(app))}; sleep 6"
         )
 
@@ -562,7 +562,7 @@ class LocalMac(TartVM):
             return None
         return (
             f"harness: the app's mode changed during the case, {before or 'unset'!r} to {now or 'unset'!r} "
-            "(defaults ai.zhidian.app mode)"
+            "(defaults com.wangkuanproduct.flyingfree mode)"
         )
 
     def task_mode_mismatch(self, events: list[dict]) -> str | None:

@@ -1265,7 +1265,7 @@ def mac_rows(windows):
     ],
 )
 def test_mac_window_at_and_the_freefall_overlay(monkeypatch, windows, point, displays, at):
-    # Never laxer: only a window of ai.freefall.app above layer 0 whose bounds
+    # Never laxer: only a window of com.wangkuanproduct.flyingfree above layer 0 whose bounds
     # equal a whole display is looked through. A partial one (the pill, a
     # window short of or off the display), another app's overlay, anything
     # under the overlay that is itself not an app window, or unreadable
@@ -1276,7 +1276,7 @@ def test_mac_window_at_and_the_freefall_overlay(monkeypatch, windows, point, dis
     monkeypatch.setattr(app, "_display_rects", lambda: displays)
     bundles = {
         BROWSER: "com.google.Chrome",
-        FREEFALL: "ai.freefall.app",
+        FREEFALL: "com.wangkuanproduct.flyingfree",
         OVERLAYER: "com.example.overlay",
         SPOTLIGHT: "com.apple.Spotlight",
     }
@@ -1302,7 +1302,7 @@ def test_mac_display_rects_reads_every_active_display(monkeypatch):
 
 
 APP_SOURCES = Path(__file__).resolve().parent.parent / "app" / "Sources"
-SHIPPING = ("ZhidianApp", "ZhidianClient", "ZhidianCore")  # the ai.freefall.app bundle
+SHIPPING = ("ZhidianApp", "ZhidianClient", "ZhidianCore")  # the com.wangkuanproduct.flyingfree bundle
 # Every place the Freefall app makes a window or sets a window level, by file.
 WINDOW_SITES = {
     ("CommandPanel.swift", "contentRect"): 1,

@@ -119,7 +119,7 @@ func percentile(_ xs: [Double], _ p: Double) -> Double? {
 
 let opt = Options(CommandLine.arguments)
 guard !opt.out.isEmpty else { print("--out <file.json> is required"); exit(2) }
-guard NSRunningApplication.runningApplications(withBundleIdentifier: "ai.freefall.app").first != nil else {
+guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.wangkuanproduct.flyingfree").first != nil else {
     print("Freefall is not running"); exit(2)
 }
 guard AXIsProcessTrusted() else { print("grant Accessibility to this terminal first"); exit(2) }
